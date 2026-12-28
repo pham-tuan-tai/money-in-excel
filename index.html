@@ -2,11 +2,12 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sổ tiền">
+<meta name="apple-mobile-web-app-title" content="Money in Excel">
 <meta name="theme-color" content="#F3F7F5">
-<title>Sổ tiền (bản mẫu)</title>
+<title>Money in Excel</title>
 <style>
 :root { --dam:#034D57; --vua:#4B8791; --nhat:#D7E3DC; --nen:#F3F7F5; --ke:#BCCBC4; --chu:#333333; --phu:#5F6B68; --am:#9D5116; --nhap:#E3ECF8; --chunhap:#2B5597; }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -78,139 +79,166 @@ nav .bat { color:var(--dam); font-weight:700; border-top-color:var(--dam); }
 #tin button { min-height:42px; padding:0 12px; color:#A8D5CC; font-weight:600; }
 [hidden] { display:none !important; }
 :focus-visible { outline:2px solid var(--vua); outline-offset:2px; }
+textarea { display:block; width:100%; min-height:76px; margin:10px 0; padding:10px 12px; border:1px solid var(--ke); border-radius:11px; font-size:16px; font-family:inherit; color:var(--chunhap); background:var(--nhap); resize:vertical; }
+.lon { width:100%; min-height:48px; border-radius:12px; background:var(--nhat); color:var(--dam); font-weight:600; margin-top:8px; }
+.lon.dam { background:var(--dam); color:#fff; }
+.lon.do { background:none; color:var(--am); }
+.lon:disabled { opacity:.45; }
+.buoc { margin:0; padding-left:20px; }
+.buoc li { padding:4px 0; }
+button.dong { width:100%; text-align:left; }
+summary { list-style:none; cursor:pointer; }
+summary::-webkit-details-marker { display:none; }
+summary > span:first-child::before { content:"›"; display:inline-block; width:16px; color:var(--vua); }
+details[open] > summary > span:first-child::before { transform:rotate(90deg); }
+details > div.dong { padding-left:16px; font-size:15px; }
+.phai { text-align:right; }
+nav button { font-size:14px; }
+.bon button { padding:0 2px; font-size:14px; }
 </style>
 </head>
 <body>
 <main id="trang"></main>
 <div id="tin" role="status" hidden></div>
-<nav><div><button data-tab="nhap">Nhập</button><button data-tab="tong">Tổng quan</button></div></nav>
+<nav><div><button data-tab="nhap">Nhập</button><button data-tab="tong">Tổng quan</button><button data-tab="bao">Báo cáo</button><button data-tab="dong">Đồng bộ</button></div></nav>
 <div id="man" hidden><div id="bang" role="dialog" aria-modal="true"></div></div>
 <script>
-// Danh mục mẫu, không phải dữ liệu thật
-const NH = {
-  TIEN: ["Tiền", ["Tiền mặt [Mang theo]", "Tiền mặt [Ở nhà]", "Thẻ ngân hàng [Tài khoản A]", "Thẻ ngân hàng [Tài khoản B]", "Ví điện tử [Ví 1]"]],
-  MUON: ["Tiền", ["Tiền cho mượn [Bạn A]", "Tiền cho mượn [Bạn B]"]],
-  DT: ["Tài sản đầu tư", ["Tiền gửi tiết kiệm [Ngân hàng A]", "Bảo hiểm [Công ty A]", "Chứng khoán [CTCK A]", "Bất động sản [Căn hộ]", "Kinh doanh [Quán ăn]", "Vàng và đồ quý [Vàng]"]],
-  THE: ["Thẻ tín dụng", ["Thẻ tín dụng [Thẻ 1]"]],
-  VAY: ["Khoản vay", ["Vay thế chấp [Vay mua nhà]", "Vay tín chấp [Vay tiêu dùng]", "Mượn người quen [Bạn A]"]],
-  TN: ["Thu nhập chủ động", ["Lương", "Thưởng", "Làm thêm", "Quà tặng", "Thu nhập khác"]],
-  LAI: ["Lãi đầu tư", ["Tiền gửi tiết kiệm", "Bảo hiểm", "Chứng khoán", "Bất động sản", "Kinh doanh", "Vàng và đồ quý"]],
-  C1: ["Chi tiêu thiết yếu", ["Ăn uống", "Không gian sống", "Đi lại", "Sức khỏe", "Sự nghiệp", "Ngoại hình", "Thuế", "Gia đình"]],
-  C2: ["Chi tiêu linh hoạt", ["Giải trí", "Du lịch", "Cho tặng", "Phí bảo hiểm"]],
-  C3: ["Chi phí tài chính", ["Lãi vay", "Dịch vụ tài chính"]],
-  C4: ["Chi tiêu ngoài dự kiến", ["Chi tiêu khác", "Không rõ"]],
-  LO: ["Lỗ đầu tư", ["Tiền gửi tiết kiệm", "Bảo hiểm", "Chứng khoán", "Bất động sản", "Kinh doanh", "Vàng và đồ quý"]],
-  KC: ["Không có", ["Không có"]]
+const BAN = "1.0", KHO = "money-in-excel";
+const CHI = "Thanh toán chi tiêu", THU = "Nhận thu nhập chủ động", CHUYEN = "Chuyển tiền nội bộ";
+// Mỗi dòng danh mục: [mã, nhóm, loại, tên nhập trong Nhật ký]
+const LOC = {
+  TIEN: (d) => d[1] === "Tiền" && d[2] !== "Tiền cho mượn", MUON: (d) => d[2] === "Tiền cho mượn", DT: (d) => d[1] === "Tài sản đầu tư",
+  THE: (d) => d[1] === "Thẻ tín dụng", VAY: (d) => d[1] === "Khoản vay", TN: (d) => d[1] === "Thu nhập chủ động", LAI: (d) => d[1] === "Lãi đầu tư",
+  CHI: (d) => d[0] === "CT" && d[1] !== "Lỗ đầu tư", LO: (d) => d[1] === "Lỗ đầu tư", KC: (d) => d[0] === "KC"
 };
 // Loại giao dịch: [bên Nợ, bên Có], cùng quy tắc với Nhật ký
-const CHI = "Thanh toán chi tiêu", THU = "Nhận thu nhập chủ động", CHUYEN = "Chuyển tiền nội bộ";
 const LOAI = {
-  [CHI]: [["C1", "C2", "C3", "C4"], ["TIEN", "THE"]], [THU]: [["TIEN"], ["TN"]], [CHUYEN]: [["TIEN", "THE"], ["TIEN"]],
+  [CHI]: [["CHI"], ["TIEN", "THE"]], [THU]: [["TIEN"], ["TN"]], [CHUYEN]: [["TIEN", "THE"], ["TIEN"]],
   "Trả nợ": [["VAY"], ["TIEN"]], "Vay nợ": [["TIEN"], ["VAY"]], "Đảo nợ": [["VAY"], ["VAY"]],
   "Cho mượn": [["MUON"], ["TIEN"]], "Nhận lại tiền cho mượn": [["TIEN"], ["MUON"]],
   "Tăng vốn đầu tư": [["DT"], ["TIEN"]], "Rút vốn đầu tư": [["TIEN"], ["DT"]],
   "Ghi nhận lãi đầu tư": [["DT"], ["LAI"]], "Ghi nhận lỗ đầu tư": [["LO"], ["DT"]],
   "Tài sản khởi đầu": [["TIEN", "MUON", "DT"], ["KC"]], "Nợ khởi đầu": [["KC"], ["VAY", "THE"]]
 };
-// Mỗi kiểu nhập hỏi theo lời thường: [ô hỏi trước, nhãn], [ô hỏi sau, nhãn]
 const HOI = {
   chi: [["no", "Chi cho"], ["co", "Trả bằng"]], thu: [["co", "Nguồn thu"], ["no", "Nhận vào"]],
   chuyen: [["co", "Từ"], ["no", "Đến"]], khac: [["no", "Bên Nợ"], ["co", "Bên Có"]]
 };
+const KIEU = { [CHI]: "chi", [THU]: "thu", [CHUYEN]: "chuyen" };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const hai = (n) => String(n).padStart(2, "0");
 const iso = (d) => d.getFullYear() + "-" + hai(d.getMonth() + 1) + "-" + hai(d.getDate());
 const lui = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
-const so = (n) => Math.round(n).toLocaleString("en-US");
+const so = (n) => (Math.round(n) || 0).toLocaleString("en-US");
 const soMau = (n) => `<span class="so${n < 0 ? " am" : ""}">${so(n)}</span>`;
+const vn = (d) => d.split("-").reverse().join("/");
+const gio = (t) => { const d = new Date(t); return hai(d.getHours()) + ":" + hai(d.getMinutes()) + " ngày " + vn(iso(d)); };
 const cap3 = (x) => x.split(" [")[0];
 const khongDau = (s) => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+const cong = (a) => a.reduce((s, x) => s + x.so, 0);
 
-let NK = duLieuMau(), moi = [], hen = 0;
-let S = { tab: "nhap", thang: iso(new Date()).slice(0, 7), kieu: "chi", loai: CHI, cach: "rieng", no: "", co: "", ngay: lui(0), nd: "", tien: 0, phan: 0, hoan: false };
-
-function duLieuMau() {
-  const k = [], n = new Date(), A = "Thẻ ngân hàng [Tài khoản A]", V = "Tiền mặt [Mang theo]", T = "Thẻ tín dụng [Thẻ 1]";
-  const them = (lui, ngay, nd, loai, tien, no, co) => {
-    const d = new Date(n.getFullYear(), n.getMonth() - lui, ngay);
-    if (d <= n) k.push({ ngay: iso(d), nd, loai, tien, no: [nhomCua(loai, 0, no), no], co: [nhomCua(loai, 1, co), co] });
-  };
-  [["Tiền mặt [Mang theo]", 3e6], ["Tiền mặt [Ở nhà]", 1e7], [A, 45e6], ["Thẻ ngân hàng [Tài khoản B]", 18e6], ["Ví điện tử [Ví 1]", 4e5], ["Tiền gửi tiết kiệm [Ngân hàng A]", 12e7], ["Chứng khoán [CTCK A]", 7e7], ["Bất động sản [Căn hộ]", 15e8]]
-    .forEach(([x, t]) => them(3, 28, "số dư đầu kỳ", "Tài sản khởi đầu", t, x, "Không có"));
-  [["Vay thế chấp [Vay mua nhà]", 6e8], [T, 85e5]].forEach(([x, t]) => them(3, 28, "số dư đầu kỳ", "Nợ khởi đầu", t, "Không có", x));
-  [2, 1, 0].forEach((m, i) => {
-    them(m, 1, "ăn sáng", CHI, 45e3, "Ăn uống", V);
-    them(m, 2, "tiền điện nước", CHI, 112e4 + i * 9e4, "Không gian sống", A);
-    them(m, 3, "đi siêu thị", CHI, 145e4 - i * 12e4, "Ăn uống", T);
-    them(m, 5, "lương tháng", THU, 35e6, A, "Lương");
-    them(m, 6, "đổ xăng", CHI, 32e4, "Đi lại", V);
-    them(m, 8, "biếu bố mẹ", CHI, 3e6, "Gia đình", A);
-    them(m, 10, "trả góp nhà: gốc", "Trả nợ", 26e5, "Vay thế chấp [Vay mua nhà]", A);
-    them(m, 10, "trả góp nhà: lãi", CHI, 44e5, "Lãi vay", A);
-    them(m, 12, "xem phim", CHI, 26e4, "Giải trí", T);
-    them(m, 14, "rút tiền mặt", CHUYEN, 3e6, V, A);
-    them(m, 16, "ăn trưa", CHI, 9e4, "Ăn uống", V);
-    them(m, 18, "mua áo", CHI, 65e4 + i * 2e5, "Ngoại hình", T);
-    them(m, 20, "trả nợ thẻ", CHUYEN, 45e5, T, A);
-    them(m, 21, "cổ phiếu tăng", "Ghi nhận lãi đầu tư", 12e5 + i * 4e5, "Chứng khoán [CTCK A]", "Chứng khoán");
-    them(m, 24, "cà phê", CHI, 65e3, "Ăn uống", "Ví điện tử [Ví 1]");
+// Tính báo cáo từ các dòng nhật ký, cùng cách cộng với Báo cáo tài chính
+function lapBaoCao(rows, dm, t) {
+  const th = (x) => x.ngay.slice(0, 7), tong = (f) => rows.reduce((s, x) => s + f(x), 0);
+  const du = (f) => tong((x) => (th(x) > t ? 0 : (f(x.no) ? x.tien : 0) - (f(x.co) ? x.tien : 0)));
+  const phat = (ben, f) => tong((x) => (th(x) === t && f(x[ben]) ? x.tien : 0));
+  const luyKe = (ben, ct, loai) => tong((x) => (th(x) <= t && x[ben][1] === ct && (!loai || x.loai === loai) ? x.tien : 0));
+  const cay = (ma, gia) => [...new Set(dm.filter((d) => d[0] === ma).map((d) => d[1]))].map((n) => {
+    const ds = dm.filter((d) => d[0] === ma && d[1] === n);
+    return { ten: n, so: gia((x) => x[0] === n), loai: [...new Set(ds.map((d) => d[2]))].map((l) => ({
+      ten: l, so: gia((x) => x[0] === n && cap3(x[1]) === l), khoan: ds.filter((d) => d[2] === l).map((d) => ({ ten: d[3], so: gia((x) => x[0] === n && x[1] === d[3]) })) })) };
   });
-  return k;
+  const b = { taiSan: cay("TS", du), no: cay("NO", (f) => -du(f)), thu: cay("TN", (f) => phat("co", f)), chi: cay("CT", (f) => phat("no", f)) };
+  b.tongTS = cong(b.taiSan); b.tongNo = cong(b.no); b.rong = b.tongTS - b.tongNo; b.tongThu = cong(b.thu); b.tongChi = cong(b.chi);
+  b.dauTu = dm.filter(LOC.DT).map((d) => ({ ten: d[3], dau: luyKe("no", d[3], "Tài sản khởi đầu"), nop: luyKe("no", d[3], "Tăng vốn đầu tư"), rut: luyKe("co", d[3], "Rút vốn đầu tư"), lai: luyKe("no", d[3], "Ghi nhận lãi đầu tư") - luyKe("co", d[3], "Ghi nhận lỗ đầu tư") }));
+  b.dauTu.forEach((x) => (x.so = x.dau + x.nop - x.rut + x.lai));
+  b.theoNo = dm.filter((d) => d[0] === "NO").map((d) => ({ ten: d[3], dau: luyKe("co", d[3], "Nợ khởi đầu"), them: luyKe("co", d[3]) - luyKe("co", d[3], "Nợ khởi đầu"), tra: luyKe("no", d[3]) }));
+  b.theoNo.forEach((x) => (x.so = x.dau + x.them - x.tra));
+  return b;
 }
-function nhomCua(loai, ben, ten) { const k = LOAI[loai][ben].find((x) => NH[x][1].includes(ten)); return k ? NH[k][0] : ""; }
+
+// Dữ liệu chỉ nằm trong máy này: dm danh mục, nk nhật ký từ Excel, moi giao dịch nhập trên app
+const TRONG = () => ({ dm: [], nk: [], moi: [], luc: 0 });
+let D = TRONG(), hen = 0;
+try { D = Object.assign(TRONG(), JSON.parse(localStorage.getItem(KHO) || "{}")); } catch (e) {}
+let S = { tab: "nhap", bc: "tsn", thang: iso(new Date()).slice(0, 7), kieu: "chi", loai: CHI, cach: "rieng", no: "", co: "", ngay: lui(0), nd: "", tien: 0, phan: 0, hoan: false, sua: "" };
+const tatCa = () => D.nk.concat(D.moi);
+const maMoi = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const khoa = (x) => [x.ngay, x.nd.trim(), x.loai, Math.round(x.tien), x.no[1], x.co[1]].join("|");
+function luu() {
+  try { localStorage.setItem(KHO, JSON.stringify(D)); return true; } catch (e) { bao("Không lưu được vào máy. Hãy lưu file sao lưu ngay."); return false; }
+}
+function doi(viec, chu) {
+  const cu = JSON.stringify(D);
+  viec();
+  if (!luu()) return;
+  chinhLai(); ve();
+  bao(chu, () => { D = JSON.parse(cu); luu(); chinhLai(); ve(); bao("Đã hoàn tác."); });
+}
 
 // Danh sách chọn: ô hỏi sau được lọc theo ô hỏi trước
+function nhomDs(k) {
+  const m = new Map();
+  D.dm.filter((d) => LOC[k](d) && !/\[n\/a\]$/.test(d[3])).forEach((d) => m.set(d[1], (m.get(d[1]) || []).concat(d[3])));
+  return [...m];
+}
+function nhomCua(loai, ben, ten) { const g = LOAI[loai][ben].flatMap(nhomDs).find((x) => x[1].includes(ten)); return g ? g[0] : ""; }
 function hopLe(no, co) {
   if (no === co && no !== "Không có") return false;
   if (S.loai === CHUYEN && cap3(no) === "Thẻ tín dụng") return cap3(co) === "Thẻ ngân hàng";
   return !/lãi|lỗ/.test(S.loai) || cap3(no) === cap3(co);
 }
 function nguon(ben) {
-  const [truoc] = HOI[S.kieu][0], khac = ben === "no" ? S.co : S.no;
-  let ds = LOAI[S.loai][ben === "no" ? 0 : 1];
-  if (S.cach === "nha" && ben === "co") ds = ["TIEN"];
-  return ds.map((k) => [NH[k][0], NH[k][1].filter((x) => ben === truoc || !khac || (ben === "no" ? hopLe(x, khac) : hopLe(khac, x)))]).filter((g) => g[1].length);
+  const truoc = HOI[S.kieu][0][0], khac = ben === "no" ? S.co : S.no;
+  const ds = S.cach === "nha" && ben === "co" ? ["TIEN"] : LOAI[S.loai][ben === "no" ? 0 : 1];
+  return ds.flatMap(nhomDs).map(([n, x]) => [n, x.filter((v) => ben === truoc || !khac || (ben === "no" ? hopLe(v, khac) : hopLe(khac, v)))]).filter((g) => g[1].length);
 }
 function chinhLai() {
-  HOI[S.kieu].forEach(([b]) => {
-    const tat = nguon(b).flatMap((g) => g[1]);
-    if (!tat.includes(S[b])) S[b] = tat.length === 1 ? tat[0] : "";
-  });
+  HOI[S.kieu].forEach(([b]) => { const tat = nguon(b).flatMap((g) => g[1]); if (!tat.includes(S[b])) S[b] = tat.length === 1 ? tat[0] : ""; });
 }
 
 function ve() {
   document.querySelectorAll("nav button").forEach((b) => (b.className = b.dataset.tab === S.tab ? "bat" : ""));
-  $("trang").innerHTML = S.tab === "nhap" ? trangNhap() : trangTong();
-  if (S.tab === "nhap") veNhac();
+  $("trang").innerHTML = !D.dm.length && S.tab !== "dong" ? trangDau() : { nhap: trangNhap, tong: trangTong, bao: trangBaoCao, dong: trangDongBo }[S.tab]();
+  if ($("nhac")) veNhac();
 }
 const nutChon = (ten, ds, dang, lop = "") => `<div class="chon ${lop}">${ds.map(([k, t]) => `<button data-${ten}="${k}" class="${k === dang ? "bat" : ""}">${t}</button>`).join("")}</div>`;
+const dau = (t, phai = "") => `<div class="dau"><h1>${t}</h1>${phai}</div>`;
+const the = (t, x) => `<section class="the"><h2>${t}</h2>${x}</section>`;
+const dongSo = (ten, n, lop = "") => `<div class="dong ${lop}"><span>${ten}</span>${soMau(n)}</div>`;
 
+function trangDau() {
+  return dau("Money in Excel") + the("Bắt đầu", `<ol class="buoc"><li>Trên Mac, mở file Excel và khung nhập Script Lab.</li><li>Bấm <b>Chép sang app</b>.</li><li>Trên iPhone, bấm nút dưới đây để dán.</li></ol><button class="lon dam" data-tab="dong">Dán dữ liệu từ Excel</button><p class="phu">Dữ liệu chỉ lưu trong máy này, không gửi đi đâu. Hãy thêm app vào màn hình chính trước, rồi mới dán.</p>`);
+}
 function trangNhap() {
   const o = ([b, nhan]) => `<button class="o" data-mo="${b}"><span>${S.cach === "nha" && b === "co" ? "Tài khoản ghi" : nhan}</span><span class="gt${S[b] ? "" : " trong"}">${esc(S[b] || "Chọn")}</span><span class="mui">›</span></button>`;
   const tenTien = S.cach === "chung" ? "Tổng hóa đơn" : S.cach === "nha" ? "Phần của mình" : "Số tiền";
-  return `<div class="dau"><h1>Nhập giao dịch</h1><span class="mau">Bản mẫu, số liệu giả</span></div>` +
-    nutChon("kieu", [["chi", "Chi"], ["thu", "Thu"], ["chuyen", "Chuyển"], ["khac", "Khác"]], S.kieu) +
+  return dau(S.sua ? "Sửa giao dịch" : "Nhập giao dịch") + nutChon("kieu", [["chi", "Chi"], ["thu", "Thu"], ["chuyen", "Chuyển"], ["khac", "Khác"]], S.kieu) +
     `<section class="the"><label class="phu" for="tien">${tenTien}</label><div class="tien"><input id="tien" class="so" inputmode="numeric" placeholder="0" autocomplete="off" value="${S.tien ? so(S.tien) : ""}"><button class="nut" data-khong>000</button></div>` +
-    (S.kieu === "chi" ? nutChon("cach", [["rieng", "Của mình"], ["chung", "Mình trả chung"], ["nha", "Người nhà trả"]], S.cach, "nho") : "") + `</section>` +
-    `<div class="hang" id="goiY">${goiY()}</div><section class="the" style="padding-top:4px;padding-bottom:4px">` +
+    (S.kieu === "chi" && !S.sua ? nutChon("cach", [["rieng", "Của mình"], ["chung", "Mình trả chung"], ["nha", "Người nhà trả"]], S.cach, "nho") : "") + `</section>` +
+    `<div class="hang" id="goiY"${S.sua ? " hidden" : ""}>${goiY()}</div><section class="the" style="padding-top:4px;padding-bottom:4px">` +
     (S.cach === "chung" ? `<label class="o"><span>Phần mình</span><input id="phan" class="so" inputmode="numeric" placeholder="0" autocomplete="off" value="${S.phan ? so(S.phan) : ""}"></label>` : "") +
     `<label class="o"><span>Nội dung</span><input id="nd" placeholder="Ví dụ: ăn trưa" autocomplete="off" value="${esc(S.nd)}"></label>` +
-    (S.kieu === "khac" ? `<button class="o" data-mo="loai"><span>Loại</span><span class="gt">${S.loai}</span><span class="mui">›</span></button>` : "") +
-    HOI[S.kieu].map(o).join("") +
+    (S.kieu === "khac" ? `<button class="o" data-mo="loai"><span>Loại</span><span class="gt">${S.loai}</span><span class="mui">›</span></button>` : "") + HOI[S.kieu].map(o).join("") +
     `<div class="o"><span>Ngày</span><div class="ngay"><button class="nut${S.ngay === lui(0) ? " bat" : ""}" data-ngay="0">Nay</button><button class="nut${S.ngay === lui(1) ? " bat" : ""}" data-ngay="1">Qua</button><input id="ngay" type="date" aria-label="Ngày giao dịch" value="${S.ngay}"></div></div>` +
     (S.kieu === "chi" && S.cach === "rieng" ? `<button class="o" data-hoan aria-pressed="${S.hoan}"><span>Hoàn tiền</span><span class="gt${S.hoan ? "" : " trong"}">${S.hoan ? "Có, ghi số âm" : "Không"}</span></button>` : "") +
-    `</section><p id="nhac"></p><button id="ghi">Ghi vào Nhật ký</button>`;
+    `</section><p id="nhac"></p><button id="ghi">${S.sua ? "Lưu thay đổi" : "Ghi giao dịch"}</button>` +
+    (S.sua ? `<button class="lon" data-viec="huy">Hủy, không sửa</button><button class="lon do" data-viec="xoa">Xóa giao dịch này</button>` : `<div style="height:16px"></div>` + dsMoi());
+}
+function dsMoi() {
+  return the(`Chưa có trong Excel (${D.moi.length})`, D.moi.length ? [...D.moi].reverse().map((x) => `<button class="dong" data-sua="${x.id}"><span>${esc(x.nd)}<small>${vn(x.ngay)} · ${esc(x.no[1])} ← ${esc(x.co[1])}${x.chep ? " · đã chép" : ""}</small></span>${soMau(x.tien)}</button>`).join("") : '<span class="phu">Giao dịch bạn nhập sẽ hiện ở đây. Chạm vào một dòng để sửa hoặc xóa.</span>');
 }
 function goiY() {
-  const q = khongDau(S.nd), co = new Set(), ds = [];
-  [...NK].reverse().forEach((x) => {
-    const t = khongDau(x.nd);
-    if (co.has(t) || /khởi đầu/.test(x.loai) || /\/2\)/.test(x.nd) || !t.includes(q) || (q && t === q) || (!q && x.loai !== S.loai)) return;
-    co.add(t); ds.push(x);
-  });
-  return ds.slice(0, 6).map((x) => `<button class="nut" data-goi="${NK.indexOf(x)}">${esc(x.nd)}</button>`).join("");
+  if (S.sua) return "";
+  const q = khongDau(S.nd), co = new Set(), ds = [], tat = tatCa();
+  for (let i = tat.length - 1; i >= 0 && ds.length < 6; i--) {
+    const x = tat[i], t = khongDau(x.nd);
+    if (co.has(t) || !LOAI[x.loai] || /khởi đầu/.test(x.loai) || /\/2\)/.test(x.nd) || !t.includes(q) || (q && t === q) || (!q && x.loai !== S.loai)) continue;
+    co.add(t); ds.push(`<button class="nut" data-goi="${i}">${esc(x.nd)}</button>`);
+  }
+  return ds.join("");
 }
 function thieu() {
   if (!S.tien) return "Còn thiếu số tiền";
@@ -218,62 +246,139 @@ function thieu() {
   if (S.cach === "chung" && S.phan >= S.tien) return "Phần của mình phải nhỏ hơn tổng hóa đơn";
   if (!S.nd.trim()) return "Còn thiếu nội dung";
   const o = HOI[S.kieu].find(([b]) => !S[b]);
-  return o ? "Chưa chọn: " + o[1] : "";
+  return o ? (nguon(o[0]).length ? "Chưa chọn: " + o[1] : "Chưa có tên riêng cho mục " + o[1] + ". Hãy thêm trong Excel.") : "";
 }
 function veNhac(loi) {
-  const t = thieu();
-  $("nhac").className = t ? (loi ? "" : "on") : "on";
-  $("nhac").textContent = t ? (loi || S.tien ? t : "") : S.cach === "rieng" ? `Nợ ${S.no}  ←  Có ${S.co}` : "Sẽ ghi thành 2 dòng trong Nhật ký";
+  const t = thieu(), x = D.moi.find((y) => y.id === S.sua);
+  $("nhac").className = t && loi ? "" : "on";
+  $("nhac").textContent = t ? (loi || S.tien ? t : "") : x && x.chep ? "Đã chép sang Excel. Nếu Excel có dòng này rồi, hãy sửa ở cả hai nơi." : S.cach === "rieng" ? `Nợ ${S.no}  ←  Có ${S.co}` : "Sẽ ghi thành 2 dòng";
 }
 function cacDong() {
-  const dong = (nd, loai, tien, no, co) => ({ ngay: S.ngay, nd, loai, tien, no: [nhomCua(loai, 0, no), no], co: [nhomCua(loai, 1, co), co] }), nd = S.nd.trim();
+  const dong = (nd, loai, tien, no, co) => ({ id: maMoi(), ngay: S.ngay, nd, loai, tien, no: [nhomCua(loai, 0, no), no], co: [nhomCua(loai, 1, co), co] }), nd = S.nd.trim();
   if (S.cach === "chung") return [dong(nd + " (1/2): phần của mình", CHI, S.phan, S.no, S.co), dong(nd + " (2/2): phần của người nhà", CHI, S.tien - S.phan, "Gia đình", S.co)];
   if (S.cach === "nha") return [dong(nd + " (1/2): người nhà trả hộ", THU, S.tien, S.co, "Quà tặng"), dong(nd + " (2/2): phần của mình", CHI, S.tien, S.no, S.co)];
   return [dong(nd, S.loai, S.hoan ? -S.tien : S.tien, S.no, S.co)];
 }
+function lamMoi() {
+  Object.assign(S, { nd: "", tien: 0, phan: 0, hoan: false, sua: "" });
+  if (S.kieu === "chi") S.no = ""; else if (S.kieu === "thu") S.co = ""; else S.no = S.co = "";
+}
 function ghi() {
   if (thieu()) return veNhac(true);
-  const d = cacDong();
-  NK.push(...d); moi.push(...d);
-  Object.assign(S, { nd: "", tien: 0, phan: 0, hoan: false });
-  if (S.kieu === "chi") S.no = ""; else if (S.kieu === "thu") S.co = ""; else S.no = S.co = "";
-  chinhLai(); ve(); window.scrollTo(0, 0);
-  bao(d.length > 1 ? "Đã ghi 2 dòng." : "Đã ghi " + so(d[0].tien) + ".", () => { NK = NK.filter((x) => !d.includes(x)); moi = moi.filter((x) => !d.includes(x)); ve(); bao("Đã bỏ giao dịch vừa ghi."); });
+  const d = cacDong(), sua = S.sua;
+  if (d.some((x) => !x.no[0] || !x.co[0])) return bao("Danh mục thiếu Gia đình hoặc Quà tặng. Hãy cập nhật từ Excel.");
+  lamMoi();
+  doi(() => { if (sua) D.moi = D.moi.map((x) => (x.id === sua ? Object.assign(d[0], { id: sua, chep: x.chep }) : x)); else D.moi.push(...d); }, sua ? "Đã lưu thay đổi." : d.length > 1 ? "Đã ghi 2 dòng." : "Đã ghi " + so(d[0].tien) + ".");
+  window.scrollTo(0, 0);
 }
 function bao(chu, hoan) {
   clearTimeout(hen);
-  $("tin").innerHTML = `<span>${chu}</span>` + (hoan ? "<button>Hoàn tác</button>" : "");
+  $("tin").innerHTML = `<span>${esc(chu)}</span>` + (hoan ? "<button>Hoàn tác</button>" : "");
   if (hoan) $("tin").querySelector("button").onclick = hoan;
   $("tin").hidden = false;
-  hen = setTimeout(() => ($("tin").hidden = true), 5000);
+  hen = setTimeout(() => ($("tin").hidden = true), 6000);
 }
 
-// Tổng quan: mọi số đều tính từ các dòng nhật ký
-function trangTong() {
-  const t = S.thang, [y, m] = t.split("-").map(Number), p = iso(new Date(y, m - 2, 1)).slice(0, 7);
-  const du = (thang, loc) => NK.reduce((s, x) => x.ngay.slice(0, 7) > thang ? s : s + (loc(x.no) ? x.tien : 0) - (loc(x.co) ? x.tien : 0), 0);
-  const trong = (n) => (x) => x[0] === n, ts = (a) => du(a, (x) => ["Tiền", "Tài sản đầu tư"].includes(x[0])), no = (a) => -du(a, (x) => ["Thẻ tín dụng", "Khoản vay"].includes(x[0]));
-  const rong = ts(t) - no(t), doi = rong - (ts(p) - no(p)), dau = NK.reduce((a, x) => (x.ngay < a ? x.ngay : a), "9999").slice(0, 7), cuoi = NK.reduce((a, x) => (x.ngay > a ? x.ngay : a), iso(new Date())).slice(0, 7);
-  const thg = NK.filter((x) => x.ngay.startsWith(t)), thu = thg.filter((x) => ["Thu nhập chủ động", "Lãi đầu tư"].includes(x.co[0])).reduce((s, x) => s + x.tien, 0), mucChi = {};
-  thg.filter((x) => /^Chi |^Lỗ/.test(x.no[0])).forEach((x) => { const k = (x.no[0] === "Lỗ đầu tư" ? "Lỗ: " : "") + x.no[1]; mucChi[k] = (mucChi[k] || 0) + x.tien; });
-  const ds = Object.entries(mucChi).sort((a, b) => b[1] - a[1]), chi = ds.reduce((s, x) => s + x[1], 0);
-  const dong = (ten, n, lop = "") => `<div class="dong ${lop}"><span>${ten}</span>${soMau(n)}</div>`;
-  const nhom = (keys, dauSo) => keys.flatMap((k) => NH[k][1].map((x) => [x, dauSo * du(t, (z) => z[0] === NH[k][0] && z[1] === x)])).filter((x) => Math.abs(x[1]) >= 0.5).map(([a, b]) => dong(esc(a), b)).join("");
-  return `<div class="dau"><h1>Tổng quan</h1><div class="thang"><button data-thang="-1" aria-label="Tháng trước"${t <= dau ? " disabled" : ""}>‹</button>${hai(m)}/${y}<button data-thang="1" aria-label="Tháng sau"${t >= cuoi ? " disabled" : ""}>›</button></div></div>` +
-    `<section class="the chinh"><div class="phu">Tài sản ròng</div><div class="to so">${so(rong)}</div><div class="phu">${t > dau ? (doi >= 0 ? "Tăng " : "Giảm ") + so(Math.abs(doi)) + " so với tháng trước" : "Tháng bắt đầu ghi sổ"}</div><div class="hai"><div><div class="phu">Tổng tài sản</div><b class="so">${so(ts(t))}</b></div><div><div class="phu">Tổng nợ</div><b class="so">${so(no(t))}</b></div></div></section>` +
-    `<section class="the"><h2>Thu chi trong tháng</h2>${dong("Tổng thu nhập", thu)}${dong("Tổng chi tiêu", chi)}${dong("Thu nhập ròng", thu - chi, "tong")}</section>` +
-    `<section class="the"><h2>Chi vào đâu</h2>${ds.length ? ds.map(([k, n]) => `<div class="muc"><div><span>${esc(k)}</span>${soMau(n)}</div><div class="thanh"><i style="width:${Math.max(0, n / ds[0][1] * 100)}%"></i></div></div>`).join("") : '<span class="phu">Tháng này chưa có chi tiêu.</span>'}</section>` +
-    `<section class="the"><h2>Tiền đang có</h2>${nhom(["TIEN", "MUON"], 1)}${dong("Cộng", du(t, trong("Tiền")), "tong")}</section>` +
-    `<section class="the"><h2>Nợ phải trả</h2>${nhom(["THE", "VAY"], -1)}${dong("Cộng", no(t), "tong")}</section>` +
-    `<section class="the"><h2>Vừa nhập trên điện thoại</h2>${moi.length ? [...moi].reverse().slice(0, 8).map((x) => `<div class="dong"><span>${esc(x.nd)}<small>${x.ngay.split("-").reverse().join("/")} · ${esc(x.no[1])} ← ${esc(x.co[1])}</small></span>${soMau(x.tien)}</div>`).join("") : '<span class="phu">Chưa có giao dịch mới. Ghi thử một dòng ở màn hình Nhập.</span>'}</section>`;
+const truocDo = (t) => { const [y, m] = t.split("-").map(Number); return iso(new Date(y, m - 2, 1)).slice(0, 7); };
+function chonThang() {
+  const t = tatCa().map((x) => x.ngay.slice(0, 7)).concat(iso(new Date()).slice(0, 7)).sort(), [y, m] = S.thang.split("-");
+  return `<div class="thang"><button data-thang="-1" aria-label="Tháng trước"${S.thang <= t[0] ? " disabled" : ""}>‹</button>${m}/${y}<button data-thang="1" aria-label="Tháng sau"${S.thang >= t[t.length - 1] ? " disabled" : ""}>›</button></div>`;
 }
+const khop = () => `<p class="phu">Gồm Nhật ký chép từ Excel lúc ${gio(D.luc)}${D.moi.length ? " và " + D.moi.length + " giao dịch mới trên app" : ""}.</p>`;
+function trangTong() {
+  const b = lapBaoCao(tatCa(), D.dm, S.thang), p = lapBaoCao(tatCa(), D.dm, truocDo(S.thang)), doiSo = b.rong - p.rong;
+  const chi = b.chi.flatMap((g) => g.loai.map((l) => ({ ten: (g.ten === "Lỗ đầu tư" ? "Lỗ: " : "") + l.ten, so: l.so }))).filter((x) => x.so).sort((x, y) => y.so - x.so);
+  const khoan = (g) => g.flatMap((n) => n.loai).flatMap((l) => l.khoan).filter((x) => Math.round(x.so)).map((x) => dongSo(esc(x.ten), x.so)).join("");
+  const tien = b.taiSan.filter((x) => x.ten === "Tiền"), coTruoc = tatCa().some((x) => x.ngay.slice(0, 7) < S.thang);
+  return dau("Tổng quan", chonThang()) +
+    `<section class="the chinh"><div class="phu">Tài sản ròng</div><div class="to so">${so(b.rong)}</div><div class="phu">${coTruoc ? (doiSo >= 0 ? "Tăng " : "Giảm ") + so(Math.abs(doiSo)) + " so với tháng trước" : "Tháng bắt đầu ghi sổ"}</div><div class="hai"><div><div class="phu">Tổng tài sản</div><b class="so">${so(b.tongTS)}</b></div><div><div class="phu">Tổng nợ</div><b class="so">${so(b.tongNo)}</b></div></div></section>` +
+    the("Thu chi trong tháng", dongSo("Tổng thu nhập", b.tongThu) + dongSo("Tổng chi tiêu", b.tongChi) + dongSo("Thu nhập ròng", b.tongThu - b.tongChi, "tong")) +
+    the("Chi vào đâu", chi.length ? chi.map((x) => `<div class="muc"><div><span>${esc(x.ten)}</span>${soMau(x.so)}</div><div class="thanh"><i style="width:${Math.max(0, (x.so / Math.max(chi[0].so, 1)) * 100)}%"></i></div></div>`).join("") : '<span class="phu">Tháng này chưa có chi tiêu.</span>') +
+    the("Tiền đang có", khoan(tien) + dongSo("Cộng", cong(tien), "tong")) + khop();
+}
+function trangBaoCao() {
+  const b = lapBaoCao(tatCa(), D.dm, S.thang), p = lapBaoCao(tatCa(), D.dm, truocDo(S.thang)), trong = '<span class="phu">Chưa có số liệu.</span>';
+  const cay = (n) => the(esc(n.ten), n.loai.filter((l) => l.khoan.some((x) => Math.round(x.so)) || Math.round(l.so)).map((l) => `<details><summary class="dong"><span>${esc(l.ten)}</span>${soMau(l.so)}</summary>${l.khoan.filter((x) => Math.round(x.so)).map((x) => dongSo(esc(x.ten), x.so)).join("")}</details>`).join("") + dongSo("Cộng", n.so, "tong"));
+  const soSanh = (n, i, cu) => the(esc(n.ten), n.loai.map((l, j) => [l, cu[i].loai[j].so]).filter(([l, c]) => Math.round(l.so) || Math.round(c)).map(([l, c]) => `<div class="dong"><span>${esc(l.ten)}</span><span class="phai">${soMau(l.so)}<small class="so">trước ${so(c)}</small></span></div>`).join("") + dongSo("Cộng", n.so, "tong"));
+  const coSo = (n, i, cu) => Math.round(n.so) || n.loai.some((l) => Math.round(l.so)) || (cu && cu[i].loai.some((l) => Math.round(l.so)));
+  const the4 = (x, ds) => the(esc(x.ten), ds.map(([t, k]) => dongSo(t, x[k])).join("") + dongSo(ds.cuoi, x.so, "tong"));
+  const cotDT = Object.assign([["Khởi đầu", "dau"], ["Đã nộp", "nop"], ["Đã rút", "rut"], ["Lãi/lỗ", "lai"]], { cuoi: "Số dư" }), cotNo = Object.assign([["Khởi đầu", "dau"], ["Nợ thêm", "them"], ["Đã trả", "tra"]], { cuoi: "Dư nợ" });
+  const than = {
+    tsn: () => b.taiSan.map(cay).join("") + b.no.map(cay).join("") + the("Tổng cộng", dongSo("Tổng tài sản", b.tongTS) + dongSo("Tổng nợ", b.tongNo) + dongSo("Tài sản ròng", b.rong, "tong")),
+    thu: () => b.thu.map((n, i) => (coSo(n, i, p.thu) ? soSanh(n, i, p.thu) : "")).join("") + b.chi.map((n, i) => (coSo(n, i, p.chi) ? soSanh(n, i, p.chi) : "")).join("") + the("Tổng cộng", dongSo("Tổng thu nhập", b.tongThu) + dongSo("Tổng chi tiêu", b.tongChi) + dongSo("Thu nhập ròng", b.tongThu - b.tongChi, "tong")),
+    dau: () => b.dauTu.filter((x) => x.dau || x.nop || x.rut || x.lai).map((x) => the4(x, cotDT)).join("") + the("Tổng cộng", dongSo("Lãi/lỗ", b.dauTu.reduce((s, x) => s + x.lai, 0)) + dongSo("Số dư", cong(b.dauTu), "tong")),
+    no: () => b.theoNo.filter((x) => x.dau || x.them || x.tra).map((x) => the4(x, cotNo)).join("") + the("Tổng cộng", dongSo("Đã trả", b.theoNo.reduce((s, x) => s + x.tra, 0)) + dongSo("Dư nợ", cong(b.theoNo), "tong"))
+  }[S.bc]();
+  return dau("Báo cáo", chonThang()) + nutChon("bc", [["tsn", "Tài sản, nợ"], ["thu", "Thu chi"], ["dau", "Đầu tư"], ["no", "Nợ"]], S.bc, "bon") + (than || trong) + `<p class="phu">${S.bc === "dau" || S.bc === "no" ? "Cộng dồn từ lúc bắt đầu ghi sổ đến hết tháng đang xem. " : ""}Khoản bằng 0 không hiện.</p>` + khop();
+}
+
+// Chuyển qua lại với Excel và sao lưu
+function trangDongBo() {
+  const lac = D.moi.filter((x) => x.lac).length;
+  return dau("Đồng bộ") + (D.dm.length ? the("1. Chuyển sang Excel", `<div>${D.moi.length ? `Có <b>${D.moi.length}</b> giao dịch chưa có trong Excel.` : "Không có giao dịch nào cần chuyển."}</div><button class="lon dam" data-viec="chep"${D.moi.length ? "" : " disabled"}>Chép sang Excel</button><textarea id="ra" aria-label="Nội dung để chép" readonly hidden></textarea><p class="phu">Trên Mac, dán vào mục Điện thoại trong khung nhập Script Lab. Ghi xong thì làm bước 2.</p>`) : "") +
+    the(D.dm.length ? "2. Cập nhật từ Excel" : "Dán dữ liệu từ Excel", (D.luc ? `<div class="phu">Lần gần nhất: ${gio(D.luc)}, ${D.nk.length} dòng nhật ký.</div>` : "") + (lac ? `<p class="am">${lac} giao dịch đã chép nhưng không thấy trong Excel. Nếu bạn đã sửa chúng ở Excel, hãy xóa bản trên app ở màn hình Nhập để không tính hai lần.</p>` : "") +
+      `<button class="lon dam" data-viec="dan">Dán từ Excel</button><textarea id="vao" aria-label="Dán dữ liệu từ Excel" placeholder="Nếu nút trên không chạy, chạm giữ vào đây, chọn Dán"></textarea><p class="phu">Trên Mac, bấm Chép sang app trong khung nhập trước.</p>`) +
+    the("Sao lưu", `<div class="phu">File sao lưu chứa toàn bộ số liệu của bạn. Hãy cất ở nơi riêng tư.</div><button class="lon" data-viec="saoluu"${D.dm.length ? "" : " disabled"}>Lưu file sao lưu</button><button class="lon" data-viec="khoiphuc">Khôi phục từ file</button><input id="file" type="file" accept=".json,application/json" hidden><button class="lon do" data-viec="xoahet"${D.dm.length ? "" : " disabled"}>Xóa hết dữ liệu trong app</button>`) + `<p class="phu">Money in Excel, bản ${BAN}</p>`;
+}
+const chuoi = (x) => typeof x === "string";
+function docDong(a) {
+  const [ngay, nd, loai, tien, nn, cn, nc, cc] = a;
+  if (!/^\d{4}-\d\d-\d\d$/.test(ngay) || !Number.isFinite(tien) || ![nd, loai, nn, cn, nc, cc].every(chuoi)) throw new Error("dòng nhật ký không đúng dạng");
+  return { ngay, nd, loai, tien, no: [nn, cn], co: [nc, cc] };
+}
+function nhanTuExcel(chu) {
+  let g, nk;
+  try {
+    g = JSON.parse(chu.trim());
+    if (g.loai !== "mie-tu-excel" || !g.dm.length || !g.dm.every((d) => d.length === 4 && d.every(chuoi))) throw new Error("sai loại");
+    nk = g.nk.map(docDong);
+  } catch (e) { return bao("Nội dung dán không đúng. Hãy bấm Chép sang app trong khung nhập rồi dán lại."); }
+  const dem = {};
+  nk.forEach((x) => (dem[khoa(x)] = (dem[khoa(x)] || 0) + 1));
+  const con = D.moi.filter((x) => { if (dem[khoa(x)]) { dem[khoa(x)]--; return false; } return true; }), xong = D.moi.length - con.length;
+  doi(() => { D = { dm: g.dm, nk, moi: con.map((x) => Object.assign({}, x, { lac: !!x.chep })), luc: Date.now() }; }, `Đã nhận ${nk.length} dòng nhật ký.` + (xong ? ` ${xong} giao dịch đã có trong Excel.` : "") + (con.length ? ` Còn ${con.length} chưa có.` : ""));
+}
+async function chepSangExcel() {
+  const chu = JSON.stringify({ loai: "mie-tu-app", nk: D.moi.map((x) => [x.ngay, x.nd, x.loai, x.tien, ...x.no, ...x.co]) });
+  let duoc = false;
+  try { await navigator.clipboard.writeText(chu); duoc = true; } catch (e) {}
+  D.moi.forEach((x) => (x.chep = true)); luu(); ve();
+  if (duoc) return bao(`Đã chép ${D.moi.length} giao dịch. Dán vào khung nhập trên Mac.`);
+  $("ra").hidden = false; $("ra").value = chu; $("ra").select(); bao("Chạm giữ vào ô bên dưới, chọn Sao chép.");
+}
+async function luuFile() {
+  const ten = "money-in-excel-" + lui(0) + ".json", f = new File([JSON.stringify({ loai: "mie-sao-luu", D })], ten, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = ten; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+async function khoiPhuc(f) {
+  try {
+    const g = JSON.parse(await f.text()), kt = (x) => docDong([x.ngay, x.nd, x.loai, x.tien, ...x.no, ...x.co]);
+    if (g.loai !== "mie-sao-luu" || !Array.isArray(g.D.dm)) throw new Error("sai loại");
+    g.D.nk.forEach(kt); g.D.moi.forEach(kt);
+    doi(() => { D = Object.assign(TRONG(), g.D); }, `Đã khôi phục ${D.nk.length ? "và thay dữ liệu cũ" : "dữ liệu"}.`);
+  } catch (e) { bao("File này không phải bản sao lưu của app."); }
+}
+const VIEC = {
+  huy: () => { lamMoi(); chinhLai(); ve(); },
+  xoa: () => { const id = S.sua; lamMoi(); doi(() => { D.moi = D.moi.filter((x) => x.id !== id); }, "Đã xóa giao dịch."); window.scrollTo(0, 0); },
+  chep: chepSangExcel, saoluu: luuFile, khoiphuc: () => $("file").click(),
+  dan: async () => { let t = $("vao").value; if (!t) { try { t = await navigator.clipboard.readText(); } catch (e) {} } if (t) nhanTuExcel(t); else bao("Chạm giữ vào ô bên dưới, chọn Dán."); },
+  xoahet: () => { if (confirm("Xóa hết danh mục, nhật ký và giao dịch chưa chuyển trong app? File Excel không bị ảnh hưởng.")) doi(() => { D = TRONG(); }, "Đã xóa dữ liệu trong app."); }
+};
 
 // Bảng chọn trượt lên từ dưới
 function mo(ben) {
   const ten = ben === "loai" ? "Loại giao dịch" : HOI[S.kieu].find((x) => x[0] === ben)[1];
-  const ds = ben === "loai" ? [["", Object.keys(LOAI).filter((x) => ![CHI, THU, CHUYEN].includes(x))]] : nguon(ben);
-  $("bang").innerHTML = `<div class="tren"><span>${ten}</span><button data-dong>Đóng</button></div>` + ds.map(([n, x]) => (n ? `<h3>${n}</h3>` : "") + `<div class="luoi">${x.map((v) => `<button data-lay="${esc(v)}" class="${v === S[ben] ? "bat" : ""}">${esc(v)}</button>`).join("")}</div>`).join("");
+  const ds = ben === "loai" ? [["", Object.keys(LOAI).filter((x) => !KIEU[x])]] : nguon(ben);
+  $("bang").innerHTML = `<div class="tren"><span>${ten}</span><button data-dong>Đóng</button></div>` + (ds.length ? "" : '<p class="phu">Chưa có tên riêng nào. Hãy thêm ở Thiết lập danh mục trong Excel, rồi cập nhật lại app.</p>') + ds.map(([n, x]) => (n ? `<h3>${esc(n)}</h3>` : "") + `<div class="luoi">${x.map((v) => `<button data-lay="${esc(v)}" class="${v === S[ben] ? "bat" : ""}">${esc(v)}</button>`).join("")}</div>`).join("");
   $("bang").dataset.ben = ben; $("man").hidden = false; $("bang").scrollTop = 0;
+}
+function dien(x, sua) {
+  Object.assign(S, { tab: "nhap", nd: x.nd, kieu: KIEU[x.loai] || "khac", loai: x.loai, no: x.no[1], co: x.co[1], hoan: sua ? x.tien < 0 : false });
+  if (S.kieu !== "chi" || sua) S.cach = "rieng";
+  if (sua) Object.assign(S, { sua: x.id, tien: Math.abs(x.tien), ngay: x.ngay, phan: 0 });
+  chinhLai(); ve();
 }
 
 document.addEventListener("click", (e) => {
@@ -281,7 +386,9 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
   if (b.id === "ghi") return ghi();
-  if (d.tab) { S.tab = d.tab; ve(); window.scrollTo(0, 0); }
+  if (d.viec) VIEC[d.viec]();
+  else if (d.tab) { if (S.sua) lamMoi(); S.tab = d.tab; ve(); window.scrollTo(0, 0); }
+  else if (d.bc) { S.bc = d.bc; ve(); }
   else if (d.kieu) { Object.assign(S, { kieu: d.kieu, cach: "rieng", hoan: false, phan: 0, no: "", co: "", loai: { chi: CHI, thu: THU, chuyen: CHUYEN, khac: "Trả nợ" }[d.kieu] }); chinhLai(); ve(); }
   else if (d.cach) { S.cach = d.cach; S.hoan = false; S.phan = 0; chinhLai(); ve(); }
   else if (d.mo) mo(d.mo);
@@ -290,18 +397,33 @@ document.addEventListener("click", (e) => {
   else if (d.ngay) { S.ngay = lui(Number(d.ngay)); ve(); }
   else if ("hoan" in d) { S.hoan = !S.hoan; ve(); }
   else if ("khong" in d) { if (S.tien && S.tien < 1e9) { S.tien *= 1000; $("tien").value = so(S.tien); veNhac(); } }
-  else if (d.goi) { const x = NK[Number(d.goi)], k = { [CHI]: "chi", [THU]: "thu", [CHUYEN]: "chuyen" }[x.loai] || "khac"; if (k !== "chi") S.cach = "rieng"; Object.assign(S, { nd: x.nd, kieu: k, loai: x.loai, no: x.no[1], co: x.co[1], hoan: false }); chinhLai(); ve(); }
+  else if (d.goi) dien(tatCa()[Number(d.goi)]);
+  else if (d.sua) { dien(D.moi.find((x) => x.id === d.sua), true); window.scrollTo(0, 0); }
   else if (d.thang) { const [y, m] = S.thang.split("-").map(Number); S.thang = iso(new Date(y, m - 1 + Number(d.thang), 1)).slice(0, 7); ve(); }
 });
 document.addEventListener("input", (e) => {
   const o = e.target;
   if (o.id === "tien" || o.id === "phan") { S[o.id] = Number(o.value.replace(/\D/g, "").slice(0, 12)); o.value = S[o.id] ? so(S[o.id]) : ""; }
   if (o.id === "nd") { S.nd = o.value; $("goiY").innerHTML = goiY(); }
-  veNhac();
+  if (o.id === "vao" && o.value.trim().endsWith("}")) nhanTuExcel(o.value);
+  if ($("nhac")) veNhac();
 });
-document.addEventListener("change", (e) => { if (e.target.id === "ngay") { S.ngay = e.target.value || lui(0); ve(); } });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "ngay") { S.ngay = e.target.value || lui(0); ve(); }
+  if (e.target.id === "file" && e.target.files[0]) khoiPhuc(e.target.files[0]);
+});
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("man").hidden = true; });
-ve();
+
+// Biểu tượng vẽ sẵn, chạy khi mất mạng, xin máy giữ dữ liệu
+(() => {
+  const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = 180;
+  g.fillStyle = "#034D57"; g.fillRect(0, 0, 180, 180);
+  [["#A8C3BA", 40, 62], ["#E3B58F", 78, 88], ["#FFFFFF", 116, 40]].forEach(([m, x, y]) => { g.fillStyle = m; g.fillRect(x, y, 24, 140 - y); });
+  const l = document.createElement("link"); l.rel = "apple-touch-icon"; l.href = c.toDataURL("image/png"); document.head.append(l);
+})();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+chinhLai(); ve();
 </script>
 </body>
 </html>
