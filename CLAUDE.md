@@ -6,7 +6,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Báo đúng những gì đã kiểm tra và những gì chưa kiểm tra được.
 - Kho này công khai. Không đưa vào đây tên người, tên tài khoản, số liệu thật, mã truy cập hay file so.json. Ví dụ phải là dữ liệu hư cấu.
 ## Các file
-- index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
+- index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: font, CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
 - sw.js: giúp app mở được khi mất mạng.
 - Dữ liệu nằm ở một kho riêng tư khác, file so.json. Mã truy cập chỉ lưu trong máy người dùng.
 ## Dữ liệu
@@ -26,7 +26,8 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 ## Giao diện
 - Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền #F3F7F5, cam #E3B58F, số âm #9D5116.
 - Ô nhập: nền #E3ECF8, chữ #2B5597. Nhắc lỗi: nền #FBF1D9.
-- Font: SF Compact Display, không có thì SF Pro. Biểu tượng: Material Icons của Google.
+- Phong cách Material của Google: thẻ viền mảnh bo góc lớn, nút dạng viên thuốc, tiêu đề nét thường, mục đang chọn nền xanh nhạt, đầu bảng nền trắng.
+- Font: Google Sans, nhúng sẵn trong khối style đầu của index.html (đừng đọc cả khối này, rất dài). Biểu tượng: Material Icons của Google.
 - Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có thanh bên trái. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
 ## Trước khi giao bản mới
 - Thử ở khổ 390x844 và 1440x900: không tràn ngang, không có lỗi trong Console.
