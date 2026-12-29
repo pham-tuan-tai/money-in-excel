@@ -574,7 +574,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '3.0', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '3.1', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1023,10 +1023,10 @@ function luuNo() {
 // ---------- Trang Danh mục ----------
 function veDanhMuc() {
   const ct = chiTiet(S.dm), phan = KHUNG.filter((k) => k[0] === 'TS' || k[0] === 'NO');
-  return `<p class='phu' style='margin-bottom:12px'>Chạm vào tên để đổi. Đổi tên thì mọi giao dịch cũ đổi theo.</p><div class='cot2'>` + phan.map(([ma, , nhom, ds]) => `<div class='the'><h2>${nhom}</h2>` + ds.map((c3) =>
+  return `<p class='phu' style='margin-bottom:12px'>Chạm vào tên có bút chì để đổi, mọi giao dịch cũ đổi theo. Thu nhập và chi tiêu là danh mục cố định.</p><div class='cot2'>` + phan.map(([ma, , nhom, ds]) => `<div class='the'><h2>${nhom}</h2>` + ds.map((c3) =>
     `<div class='muc'>${icon(c3)}<h3 class='ten'>${c3}</h3><button data-v='themDM' data-x='${ma}|${c3}' aria-label='Thêm ${c3}'>${icon('cong')}</button></div>` +
     ct.filter((x) => x.ma === ma && x.c3 === c3 && x.c4 !== 'n/a').map((x) => `<button class='muc' style='padding-left:34px' data-v='suaDM' data-x='${esc(x.id)}'><span class='ten'>${esc(x.c4)}</span>${icon('nhap')}</button>`).join('')).join('') + `</div>`).join('') +
-    `<div class='the'><h2>Thu nhập và chi tiêu</h2><p>Phần này cố định, để báo cáo các tháng so được với nhau.</p>` + KHUNG.filter((k) => k[0] === 'TN' || k[0] === 'CT').map((k) => `<h3>${k[2]}</h3><p>${k[3].join(', ')}</p>`).join('') + `</div></div>`;
+    KHUNG.filter((k) => k[0] === 'TN' || k[0] === 'CT').map(([, , nhom, ds]) => `<div class='the'><h2>${nhom}</h2>` + ds.map((c3) => `<div class='muc'>${icon(c3)}<h3 class='ten'>${c3}</h3></div>`).join('') + `</div>`).join('') + `</div>`;
 }
 async function hoiTen(tieuDe, cu, nutXoa) {
   let v = cu;
