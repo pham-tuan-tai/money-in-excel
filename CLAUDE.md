@@ -13,6 +13,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - S.gd: giao dịch, gồm ngay, nd (nội dung), loai, tien, nhomNo, ctNo, nhomCo, ctCo.
 - S.dm: tên riêng cấp 4 của tài sản và nợ. Cấp 1 đến cấp 3 cố định trong KHUNG.
 - S.no: khoản vay và số tiền trả gốc theo tháng. S.xoa: dấu vết các dòng đã xóa.
+- Ảnh hóa đơn: giao dịch chỉ giữ mã ảnh trong hd (không có ảnh thì không có hd). Ảnh nằm trong IndexedDB mie2_anh của máy và ở hoadon/<mã>.jpg trên kho riêng tư, gửi sau khi gửi sổ. Không để ảnh trong so.json hay localStorage. Gỡ ảnh chỉ bỏ mã, file trên kho giữ nguyên.
 - Mỗi dòng có id và t (lúc sửa cuối). Sửa bằng sua(), xóa bằng bo(), rồi gọi luu(). Đi đường khác thì đồng bộ sẽ sai.
 - Đổi cấu trúc dữ liệu thì phải đọc được sổ cũ. Không đổi tên các khóa lưu bắt đầu bằng mie2_.
 ## Cách tính

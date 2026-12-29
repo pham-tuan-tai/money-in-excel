@@ -137,6 +137,22 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
 #bao span { flex: 1; }
 #bao button { color: #A9D8CF; font-weight: 500; min-height: 44px; margin: -8px 0; padding: 6px; }
 #bao[hidden] { display: none; }
+.muc > button.ghim { margin: -10px -10px; color: var(--vua); }
+div.muc[data-v] { cursor: pointer; }
+.hoadon { margin-bottom: 12px; font-size: 14px; font-weight: 500; color: var(--dam); }
+.hoadon .nut { margin: 4px 0 0; font-size: 16px; }
+.dsanh { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.dsanh button { display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; background: #fff; color: var(--vua); }
+.dsanh img { width: 100%; height: 100%; object-fit: cover; }
+input.an { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+label.nut { position: relative; }
+label.nut:focus-within { outline: 2px solid var(--vua); }
+.hop.anh { max-width: 720px; }
+.hop.anh > .nut.dam { position: sticky; bottom: 0; }
+.khung { overflow: auto; max-height: 64vh; margin-bottom: 12px; border: 1px solid var(--vien); border-radius: 14px; }
+.khung p { margin: 0; padding: 24px 16px; color: var(--mo); font-size: 14px; }
+.khung img { display: block; width: 100%; cursor: zoom-in; }
+.khung img.to { width: auto; max-width: none; cursor: zoom-out; }
 .hien2 { display: none; }
 @media (max-width: 899px) {
   .chonthang { gap: 6px; }
@@ -500,6 +516,8 @@ h2v2h-2zM9 10h6v2H9zM16 10h2v2h-2z`,
   'cong': `M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z`,
   'xoa': `M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5-1-1h-5l-1 1H5v2h14V4z`,
   'tim': `M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z`,
+  'ghim': `M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z`,
+  'chup': `M21 6h-3.17L16 4h-6v2h5.12l1.83 2H21v12H5v-9H3v9c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM8 14c0 2.76 2.24 5 5 5s5-2.24 5-5-2.24-5-5-5-5 2.24-5 5zm5-3c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3zM5 6h3V4H5V1H3v3H0v2h3v3h2z`,
   'dong': `M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z`,
   'toi': `M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z`,
   'lui': `M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z`,
@@ -584,7 +602,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '3.4', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '3.5', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -598,9 +616,9 @@ const nghin = (x) => so0(Math.round(x / 1000) * 1000);
 const mauSo = (x) => (lamTron(x) < 0 ? 'am' : '');
 const boDau = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 const maMoi = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-// 50k, 1,5tr, 1.500.000 đều đọc được
+// 50k, 1,5tr, 1.500.000 đều đọc được. Chữ chép từ hóa đơn cũng được: 125.000 VND, Tổng cộng: 125.000đ. Có chữ lạ thì không đoán.
 function docTien(s) {
-  const m = String(s).trim().toLowerCase().replace(/\s/g, '').replace(/đ$/, '').match(/^(-?)([\d.,]+)(k|tr)?$/);
+  const m = boDau(s).replace(/^(?:(?:tong|cong|so tien|tien|thanh|toan|phai tra|can tra|total|amount|vnd)(?![a-z])[\s:.]*)+/, '').replace(/\s/g, '').replace(/(vnd|dong|d|₫)$/, '').match(/^(-?)([\d.,]+)(k|tr)?$/);
   if (!m) return null;
   let n;
   if (/^\d+$/.test(m[2]) || /^\d{1,3}([.,]\d{3})+$/.test(m[2])) n = Number(m[2].replace(/[.,]/g, ''));
@@ -686,14 +704,15 @@ async function dongBo() {
       luuMay();
       break;
     }
+    await guiAnh();
     loiKho = ''; lanCuoi = new Date();
   } catch (e) { loiKho = e instanceof TypeError ? 'Mất mạng' : e.message; }
   dangGui = false;
   if (doi) veNeuRanh(); else veMau();
-  if (!loiKho && chuaGui()) henDongBo();
+  if (!loiKho && (chuaGui() || anhCho().length)) henDongBo();
 }
 function veMau() {
-  const n = chuaGui(), e = $('#mau');
+  const n = chuaGui() + anhCho().length, e = $('#mau');
   let t = 'cloud', c = '';
   if (!KHO) { t = icon('maytat') + (S.gd.length ? 'Chưa đồng bộ' : ''); c = S.gd.length ? 'loi' : ''; if (!S.gd.length) t = ''; }
   else if (loiKho) { t = icon('maytat') + esc(loiKho === 'Mất mạng' ? 'Mất mạng' + (n ? ', ' + n + ' chưa gửi' : '') : 'Lỗi đồng bộ'); c = 'loi'; }
@@ -701,6 +720,111 @@ function veMau() {
   else t = icon('may') + (lanCuoi ? 'Đã lưu ' + hai(lanCuoi.getHours()) + ':' + hai(lanCuoi.getMinutes()) : 'Đang kết nối');
   if (LECH.length) { t = icon('canh') + LECH.length + ' chỗ cần chọn'; c = 'loi'; }
   e.innerHTML = t; e.className = c;
+}
+// ---------- Ảnh hóa đơn ----------
+// Giao dịch chỉ giữ mã ảnh (hd). Ảnh nằm trong IndexedDB của máy, và ở hoadon/<mã>.jpg trên kho riêng tư.
+// Gỡ ảnh chỉ bỏ mã khỏi giao dịch, file trên kho giữ nguyên để còn hoàn tác và dùng được bản sao lưu cũ.
+let CHO = new Set(), dangAnh = 0; // CHO: ảnh chưa gửi lên kho
+let moAnh = null;
+function khoAnh(kieu, viec, lai) {
+  moAnh = moAnh || new Promise((xong, hong) => {
+    const r = indexedDB.open('mie2_anh', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('anh', { keyPath: 'id' });
+    r.onsuccess = () => { r.result.onclose = () => (moAnh = null); xong(r.result); };
+    r.onerror = () => { moAnh = null; hong(r.error); };
+  });
+  return moAnh.then((db) => new Promise((xong, hong) => {
+    let g; try { g = db.transaction('anh', kieu); } catch (e) { moAnh = null; if (lai) return hong(e); return khoAnh(kieu, viec, true).then(xong, hong); } // iPhone có thể ngắt khi app chạy nền, mở lại một lần
+    const y = viec(g.objectStore('anh'));
+    g.oncomplete = () => xong(y.result); g.onerror = g.onabort = () => hong(g.error);
+  }));
+}
+const catAnh = (x) => khoAnh('readwrite', (k) => k.put(x)).then(() => { if (x.cho) CHO.add(x.id); else CHO.delete(x.id); });
+const anhCho = () => [...new Set(S.gd.flatMap((g) => g.hd || []))].filter((id) => CHO.has(id));
+const fileAnh = (id) => '/contents/hoadon/' + encodeURIComponent(id) + '.jpg';
+const DAU_ANH = 'data:image/jpeg;base64,';
+async function moKhoAnh() {
+  try {
+    const ds = (await khoAnh('readonly', (k) => k.getAll())).filter((x) => x.cho), dung = JSON.stringify([S.gd, LECH]);
+    for (const x of ds) {
+      // Ảnh đã chọn nhưng không ghi vào giao dịch nào thì dọn sau một ngày
+      if (!dung.includes(x.id) && Date.now() - x.t > 86400000) await khoAnh('readwrite', (k) => k.delete(x.id)); else CHO.add(x.id);
+    }
+  } catch (e) { /* trình duyệt không cho lưu ảnh, sẽ báo khi thêm ảnh */ }
+}
+// Thu nhỏ còn khoảng 2 triệu điểm ảnh, đủ đọc chữ trên hóa đơn
+async function thuNho(tep) {
+  const u = URL.createObjectURL(tep);
+  try {
+    const i = new Image(); i.src = u; await i.decode();
+    const w = i.naturalWidth, h = i.naturalHeight;
+    let tl = Math.min(1, Math.sqrt(2e6 / (w * h)), 4000 / Math.max(w, h)), ra = '';
+    for (const q of [0.75, 0.6, 0.45, 0.45, 0.45]) {
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * tl)); c.height = Math.max(1, Math.round(h * tl));
+      const v = c.getContext('2d'); v.fillStyle = '#fff'; v.fillRect(0, 0, c.width, c.height); v.drawImage(i, 0, 0, c.width, c.height);
+      ra = c.toDataURL('image/jpeg', q);
+      if (ra.length < 400000) break;
+      if (q === 0.45) tl *= 0.8;
+    }
+    if (!ra.startsWith(DAU_ANH)) throw new Error('Không đọc được ảnh');
+    return ra;
+  } finally { URL.revokeObjectURL(u); }
+}
+async function themAnh(ds) {
+  const f = F; let hong = 0, day = 0;
+  dangAnh++; veHD();
+  for (const tep of ds) {
+    let anh; try { anh = await thuNho(tep); } catch (e) { hong++; continue; }
+    const id = maMoi();
+    try { await catAnh({ id, anh, cho: 1, t: Date.now() }); f.hd = f.hd.concat(id); } catch (e) { day++; }
+  }
+  dangAnh--; veHD();
+  if (day) bao('Máy không lưu được ảnh, có thể đã hết chỗ.'); else if (hong) bao(`Có ${hong} ảnh không đọc được.`);
+}
+async function layAnh(id) {
+  const x = await khoAnh('readonly', (k) => k.get(id)).catch(() => null);
+  if (x) return x.anh;
+  if (!KHO) throw new Error('Ảnh không có trong máy này. Kết nối kho để tải về.');
+  let r;
+  try { r = await gh(fileAnh(id)); } catch (e) { throw new Error(e instanceof TypeError ? 'Mất mạng, chưa tải được ảnh.' : e.message + '.'); }
+  if (r.status === 404) throw new Error('Ảnh chưa có trên kho. Mở app ở máy đã thêm ảnh để gửi lên.');
+  if (!r.ok) throw new Error('GitHub trả lỗi ' + r.status + '.');
+  const anh = DAU_ANH + (await r.json()).content.replace(/\s/g, '');
+  catAnh({ id, anh, cho: 0, t: Date.now() }).catch(() => {});
+  return anh;
+}
+// Gửi sau khi sổ đã gửi xong. Gửi lại ảnh đã có trên kho thì GitHub báo 422, coi là xong.
+async function guiAnh() {
+  for (const id of anhCho()) {
+    const x = await khoAnh('readonly', (k) => k.get(id));
+    if (!x) { CHO.delete(id); continue; }
+    for (let lan = 0; ; lan++) {
+      const r = await gh(fileAnh(id), { method: 'PUT', body: JSON.stringify({ message: 'Thêm ảnh hóa đơn', content: x.anh.slice(DAU_ANH.length) }) });
+      if (r.ok || (r.status === 422 && (await gh(fileAnh(id))).ok)) break;
+      if (r.status !== 409 || lan > 3) throw new Error('Chưa gửi được ảnh hóa đơn, GitHub trả lỗi ' + r.status);
+    }
+    await catAnh(Object.assign(x, { cho: 0 }));
+  }
+}
+const veKhungAnh = (ds) => ds.map((id) => `<div class='khung' data-khung='${esc(id)}'><p>Đang tải ảnh...</p></div>`).join('');
+function napAnh(hop, ds) {
+  ds.forEach((id) => {
+    const o = [...hop.querySelectorAll('[data-khung]')].find((x) => x.dataset.khung === id);
+    layAnh(id).then((a) => { o.innerHTML = `<img alt='Ảnh hóa đơn' data-v='phongAnh'>`; o.firstChild.src = a; }, (e) => { o.innerHTML = `<p>${esc(e.message)}</p>`; });
+  });
+}
+function hopAnh(ds, nut) {
+  const h = hoi('Hóa đơn', veKhungAnh(ds), nut), e = [...document.querySelectorAll('.nen')].pop().firstChild;
+  e.classList.add('anh'); napAnh(e, ds);
+  return h;
+}
+// Phần hóa đơn ở trang Nhập, vẽ riêng để không động tới các ô đang gõ
+function veHD() {
+  const e = $('#hoadon');
+  if (!e) return;
+  e.innerHTML = 'Hóa đơn' + (F.hd.length ? `<div class='dsanh'>${F.hd.map((id, i) => `<button data-v='anhF' data-x='${esc(id)}' aria-label='Xem ảnh hóa đơn ${i + 1}'>${icon('ghim')}</button>`).join('')}</div>` : '') +
+    `<label class='nut'>${icon('chup')}${dangAnh ? 'Đang xử lý ảnh...' : F.hd.length ? 'Thêm ảnh' : 'Chụp hoặc chọn ảnh'}<input type='file' id='tepAnh' accept='image/*' multiple class='an' ${dangAnh ? 'disabled' : ''}></label>`;
+  F.hd.forEach((id, i) => layAnh(id).then((a) => { const b = e.querySelectorAll('.dsanh button')[i]; if (b && b.dataset.x === id) { b.innerHTML = `<img alt=''>`; b.firstChild.src = a; } }, () => {}));
 }
 // ---------- Thông báo và hộp hỏi ----------
 let henBao = null, viecBao = null;
@@ -731,7 +855,7 @@ function ve() {
   const trong = !S.gd.length && !S.dm.length && t !== 'dongbo';
   $('main').innerHTML = trong ? veBatDau() : { nhap: veNhap, quan: veQuan, nhatky: veNhatKy, baocao: veBaoCao, them: veThem, no: () => (con ? veMotNo(con) : veNo()), danhmuc: veDanhMuc, dongbo: veDuLieu }[t]();
   document.querySelectorAll('.cuon.cuoi').forEach(chiaCot);
-  vuaCot();
+  vuaCot(); veHD();
   const chip = $('.vien .chon'); if (chip) chip.parentNode.scrollLeft = chip.offsetLeft - 60;
   veMau();
 }
@@ -772,7 +896,7 @@ const chonThang = () => { const ds = dsThang(); if (!ds.includes(xem.thang)) ds.
   return `<div class='chonthang hep'><button data-v='thangLui' aria-label='Tháng trước'>${icon('lui')}</button><select data-d='thang' aria-label='Tháng'>` +
   ds.map((m) => `<option value='${m}' ${m === xem.thang ? 'selected' : ''}>Tháng ${vnThang(m)}</option>`).join('') + `</select><button data-v='thangToi' aria-label='Tháng sau'>${icon('toi')}</button>${xem.thang === thangNay() ? '' : `<button class='nay' data-v='veThangNay'>Tháng này</button>`}</div>`; };
 // ---------- Trang Nhập ----------
-const F0 = () => ({ id: null, kieu: 'thuong', ngay: homNay(), nd: '', loai: 'Thanh toán chi tiêu', tien: '', phan: '', no: '', co: '', noLai: '' });
+const F0 = () => ({ id: null, kieu: 'thuong', ngay: homNay(), nd: '', loai: 'Thanh toán chi tiêu', tien: '', phan: '', no: '', co: '', noLai: '', hd: [] });
 let F = F0();
 const cap = (nhom, ten) => nhom + '|' + ten;
 const tach = (s) => { const i = s.indexOf('|'); return i < 0 ? ['', ''] : [s.slice(0, i), s.slice(i + 1)]; };
@@ -812,12 +936,12 @@ function veNhap() {
     <label class='o'>${thuong ? 'Bên Nợ' : 'Chi vào mục'}<select data-f='no'>${luaChon(dNo, F.no)}</select></label>${oNoLai()}
     <label class='o'>${thuong ? 'Bên Có' : F.kieu === 'chung' ? 'Trả từ' : 'Tài khoản của mình'}<select data-f='co'>${luaChon(dCo, F.co)}</select></label>
     <p class='phu'>${thuong ? l[3] : F.kieu === 'chung' ? 'Ghi hai dòng chi tiêu: phần của mình, phần còn lại ghi vào mục Gia đình.' : 'Ghi hai dòng: khoản người nhà trả hộ là Quà tặng, rồi chi tiêu cùng số tiền. Số dư tài khoản không đổi.'}</p>
-    <div id='nhac'></div>
+    <div id='hoadon' class='hoadon'></div><div id='nhac'></div>
     <button class='nut dam' data-v='ghi'>${F.id ? 'Lưu thay đổi' : icon('cong') + 'Ghi vào nhật ký'}</button>
     ${F.id ? `<div class='hang'><button class='nut' data-v='huySua'>Hủy</button><button class='nut do' data-v='xoaGD'>${icon('xoa')}Xóa</button></div>` : ''}</div>`;
 }
 // Chỉ dòng Lãi vay mới có noLai
-const dongTuF = () => dongGoc().map((g) => (F.noLai && laLaiVay(g) ? Object.assign(g, { noLai: F.noLai }) : g));
+const dongTuF = () => dongGoc().map((g) => Object.assign(g, F.noLai && laLaiVay(g) ? { noLai: F.noLai } : {}, F.hd.length ? { hd: F.hd } : {}));
 function dongGoc() {
   const tien = docTien(F.tien), [nhomNo, ctNo] = tach(F.no), [nhomCo, ctCo] = tach(F.co), chung = { ngay: F.ngay, loai: F.loai, tien, nhomNo, ctNo, nhomCo, ctCo }, nd = F.nd.trim();
   if (F.kieu === 'thuong') return [Object.assign({ nd }, chung)];
@@ -851,6 +975,7 @@ function nhacLoi(loi, loaiO, ds) {
 }
 function xoaNhac() { if ($('#nhac')) $('#nhac').innerHTML = ''; document.querySelectorAll('.sai').forEach((o) => { o.classList.remove('sai'); o.removeAttribute('aria-invalid'); }); }
 function ghi() {
+  if (dangAnh) return bao('Đang xử lý ảnh, chờ một chút rồi bấm lại.');
   const loi = loiF();
   if (loi) return nhacLoi(loi, 'f', [[/^Phần của mình/, 'phan'], [/số tiền|Số âm/i, 'tien'], [/nội dung/, 'nd'], [/ngày/i, 'ngay'], [/loại giao dịch/, 'loai'], [/bên Nợ/, 'no'], [/hai bên/, F.no ? 'co' : 'no'], [/./, 'co']]);
   const ds = dongTuF();
@@ -886,8 +1011,10 @@ const dauSo = (g) => (g.nhomCo === 'Thu nhập chủ động' || g.nhomCo === 'L
 const hinhCua = (g) => (/^Không có/.test(g.ctNo) ? cap3(g.ctCo) : g.nhomCo === 'Thu nhập chủ động' ? g.ctCo : cap3(g.ctNo));
 function mucGD(g, ct) {
   const loi = kiemTra(g, ct), am = g.tien < 0, dau = am ? (dauSo(g) === '-' ? '+' : '-') : dauSo(g);
-  return `<button class='muc' data-v='suaGD' data-x='${esc(g.id)}'>${icon(hinhCua(g))}<span class='ten'>${esc(g.nd)}<small class='${loi ? 'am' : ''}'>${loi ? esc(loi) : esc(g.ctNo) + (g.noLai ? ' của ' + esc(g.noLai) : '') + ' ← ' + esc(g.ctCo)}</small></span>
-    <span class='hien2'>${esc(g.loai)}</span><span class='so ${dau === '-' ? 'am' : ''}'>${dau}${so0(Math.abs(g.tien))}</span></button>`;
+  // Dòng có hóa đơn chứa thêm nút xem ảnh, mà nút không được nằm trong nút, nên cả dòng là div
+  const hd = (g.hd || []).length, the = hd ? 'div' : 'button';
+  return `<${the} class='muc' data-v='suaGD' data-x='${esc(g.id)}' ${hd ? `role='button' tabindex='0'` : ''}>${icon(hinhCua(g))}<span class='ten'>${esc(g.nd)}<small class='${loi ? 'am' : ''}'>${loi ? esc(loi) : esc(g.ctNo) + (g.noLai ? ' của ' + esc(g.noLai) : '') + ' ← ' + esc(g.ctCo)}</small></span>
+    ${hd ? `<button class='ghim' data-v='xemHD' data-x='${esc(g.id)}' aria-label='Xem hóa đơn (${hd} ảnh)'>${icon('ghim')}</button>` : ''}<span class='hien2'>${esc(g.loai)}</span><span class='so ${dau === '-' ? 'am' : ''}'>${dau}${so0(Math.abs(g.tien))}</span></${the}>`;
 }
 function veQuan() {
   const R = baoCao(S, xem.thang, 2), c = R.chinh, nay = (x) => x[1], doi = nay(c.rong) - c.rong[0], ct = chiTiet(S.dm);
@@ -1073,12 +1200,12 @@ function loiTen(ma, c3, ten, id) {
   return S.dm.some((d) => d.id !== id && d.ma === ma && d.c3 === c3 && boDau(d.c4) === boDau(ten)) ? 'Tên này đã có.' : '';
 }
 // ---------- Trang Dữ liệu ----------
-const moTa = (b, x) => (!x ? 'Đã xóa' : b === 'gd' ? vnNgay(x.ngay) + ', ' + x.nd + ', ' + so0(x.tien) + ', ' + x.ctNo + (x.noLai ? ' của ' + x.noLai : '') + ' ← ' + x.ctCo : b === 'dm' ? tenNhap(x) : x.ten + ', vay ' + so0(x.vay) + ', lãi ' + Number(((x.lai || 0) * 100).toFixed(4)) + '%');
+const moTa = (b, x) => (!x ? 'Đã xóa' : b === 'gd' ? vnNgay(x.ngay) + ', ' + x.nd + ', ' + so0(x.tien) + ', ' + x.ctNo + (x.noLai ? ' của ' + x.noLai : '') + ' ← ' + x.ctCo + (x.hd ? ', ' + x.hd.length + ' ảnh hóa đơn' : '') : b === 'dm' ? tenNhap(x) : x.ten + ', vay ' + so0(x.vay) + ', lãi ' + Number(((x.lai || 0) * 100).toFixed(4)) + '%');
 const theLech = () => (LECH.length ? `<div class='the'><h2>Hai máy cùng sửa một dòng</h2><p>App đang tạm dùng bản sửa sau. Bạn chọn bản muốn giữ.</p>` + LECH.map((x, i) => `<button class='nut' data-v='chonLech' data-x='${i}|may'>Máy này: ${esc(moTa(x.b, x.may))}</button><button class='nut' data-v='chonLech' data-x='${i}|kho'>Máy kia: ${esc(moTa(x.b, x.kho))}</button><br>`).join('') + `</div>` : '');
 const laThu = (g) => /^thử:/.test(g.nd);
 function veDuLieu() {
-  const n = chuaGui(), thu = S.gd.filter(laThu).length;
-  const ketNoi = KHO ? `<p>Kho <b>${esc(KHO.chu)}/${esc(KHO.ten)}</b>. ${loiKho ? `<b class='am'>${esc(loiKho)}.</b>` : lanCuoi ? 'Lần cuối ' + hai(lanCuoi.getHours()) + ':' + hai(lanCuoi.getMinutes()) + '.' : ''} ${n ? n + ' thay đổi chưa gửi.' : 'Không có thay đổi chờ gửi.'}</p>
+  const n = chuaGui(), a = anhCho().length, thu = S.gd.filter(laThu).length;
+  const ketNoi = KHO ? `<p>Kho <b>${esc(KHO.chu)}/${esc(KHO.ten)}</b>. ${loiKho ? `<b class='am'>${esc(loiKho)}.</b>` : lanCuoi ? 'Lần cuối ' + hai(lanCuoi.getHours()) + ':' + hai(lanCuoi.getMinutes()) + '.' : ''} ${n || a ? [n && n + ' thay đổi', a && a + ' ảnh hóa đơn'].filter(Boolean).join(', ') + ' chưa gửi.' : 'Không có thay đổi chờ gửi.'}</p>
       <button class='nut dam' data-v='dongBoNgay'>${icon('dongbo')}Đồng bộ ngay</button><button class='nut' data-v='doiMa'>Đổi mã truy cập</button><button class='nut do' data-v='ngat'>Ngắt kết nối máy này</button>`
     : `<p>Sổ được lưu vào một kho GitHub riêng tư của bạn. Làm một lần trên mỗi máy.</p>
       <label class='o'>Tên tài khoản GitHub<input id='kChu' autocapitalize='none' autocomplete='off' value='${esc(/github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] : '')}'></label>
@@ -1116,7 +1243,11 @@ async function ketNoi() {
       }
       S = k.so; GOC = { t: mocCua(S), sha: k.sha };
       dmThem.forEach((x) => sua('dm', Object.assign({}, x, { id: maMoi() }))); noThem.forEach((x) => sua('no', Object.assign({}, x, { id: maMoi() }))); gop.forEach((x) => sua('gd', Object.assign({}, x, { id: maMoi() })));
-    } else GOC = { t: {}, sha: null };
+    } else {
+      GOC = { t: {}, sha: null };
+      // Kho mới chưa có gì: ảnh từng gửi sang kho cũ cũng phải gửi lại
+      for (const x of await khoAnh('readonly', (o) => o.getAll()).catch(() => [])) if (!x.cho) await catAnh(Object.assign(x, { cho: 1 }));
+    }
     LECH = [];
     localStorage.setItem(KHOA.kho, JSON.stringify(KHO));
     luuMay(); await dongBo(); ve();
@@ -1247,8 +1378,11 @@ const VIEC = {
   kieu: (x) => { F.kieu = x; if (x !== 'thuong') F.no = ''; ve(); },
   ghi, luuNo, ketNoi,
   huySua: () => { F = F0(); location.hash = 'nhatky'; },
-  suaGD: (id) => { const g = S.gd.find((x) => x.id === id); F = { id, kieu: 'thuong', ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so0(g.tien) === '-' ? '0' : so0(g.tien), phan: '', no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '' }; location.hash = 'nhap'; window.scrollTo(0, 0); },
+  suaGD: (id) => { const g = S.gd.find((x) => x.id === id); F = { id, kieu: 'thuong', ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so0(g.tien) === '-' ? '0' : so0(g.tien), phan: '', no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '', hd: g.hd || [] }; location.hash = 'nhap'; window.scrollTo(0, 0); },
   xoaGD: () => { const g = S.gd.find((x) => x.id === F.id); bo('gd', g.id); luu(); F = F0(); location.hash = 'nhatky'; bao('Đã xóa giao dịch.', 'Hoàn tác', () => { sua('gd', g); luu(); ve(); }); },
+  xemHD: (id) => { hopAnh(S.gd.find((x) => x.id === id).hd, [['Đóng', 'dam']]); },
+  anhF: async (id) => { const f = F; if ((await hopAnh([id], [['Đóng', 'dam'], ['Gỡ ảnh khỏi giao dịch', 'do']])) === 1) { f.hd = f.hd.filter((x) => x !== id); veHD(); if (f.id) bao('Bấm Lưu thay đổi để gỡ hẳn.'); } },
+  phongAnh: (x, e) => e.classList.toggle('to'),
   goiY: (id) => { const g = S.gd.find((x) => x.id === id), chung = F.kieu !== 'thuong'; F.nd = g.nd.replace(/^thử: */, ''); if (!chung) F.loai = g.loai; F.no = cap(g.nhomNo, g.ctNo); F.co = cap(g.nhomCo, g.ctCo); F.noLai = g.noLai || ''; ve(); },
   locTK: (x) => { xem.loc = x; xem.locThang = ''; xem.tim = ''; },
   hienThem: () => { xem.hien += 200; $('#dsgd').innerHTML = veDsGD(); },
@@ -1292,13 +1426,13 @@ const VIEC = {
   chonLech: (x) => { const [i, ben] = x.split('|'), l = LECH[i], giu = l[ben]; if (giu) sua(l.b, Object.assign({}, giu)); else bo(l.b, l.id); LECH.splice(i, 1); luu(); ve(); },
   dongBoNgay: async () => { await dongBo(); ve(); bao(loiKho ? loiKho + '.' : 'Đã đồng bộ.'); },
   doiMa: async () => { let v = ''; const h = hoi('Đổi mã truy cập', `<label class='o'>Mã mới<input id='maMoi' type='password' autocomplete='off'></label>`, [['Lưu', 'dam'], ['Hủy']]); $('#maMoi').oninput = (e) => (v = e.target.value.trim()); if ((await h) !== 0 || !v) return; KHO.ma = v; localStorage.setItem(KHOA.kho, JSON.stringify(KHO)); VIEC.dongBoNgay(); },
-  ngat: async () => { const n = chuaGui(); if (!(await chac('Ngắt kết nối?', (n ? `Còn ${n} thay đổi chưa gửi. ` : '') + 'Sổ vẫn còn trên máy này và trên kho.', 'Ngắt kết nối'))) return; KHO = null; loiKho = ''; lanCuoi = null; localStorage.removeItem(KHOA.kho); ve(); },
+  ngat: async () => { const n = chuaGui(), a = anhCho().length; if (!(await chac('Ngắt kết nối?', (n ? `Còn ${n} thay đổi chưa gửi. ` : '') + (a ? `Còn ${a} ảnh hóa đơn chưa gửi, chỉ có trên máy này. ` : '') + 'Sổ vẫn còn trên máy này và trên kho.', 'Ngắt kết nối'))) return; KHO = null; loiKho = ''; lanCuoi = null; localStorage.removeItem(KHOA.kho); ve(); },
   xoaThu: async () => { const ds = S.gd.filter(laThu); if (!(await chac('Xóa dòng thử?', `Xóa ${ds.length} dòng bắt đầu bằng “thử:”. Số dư đầu kỳ và các dòng khác giữ nguyên.`, 'Xóa'))) return; ds.forEach((g) => bo('gd', g.id)); luu(); ve(); bao('Đã xóa ' + ds.length + ' dòng thử.', 'Hoàn tác', () => { ds.forEach((g) => sua('gd', g)); luu(); ve(); }); },
   docDan: () => nhanDan($('#dan').value),
   xuatExcel: () => taiFile('money-in-excel-' + homNay() + '.xlsx', xuatExcel()),
   saoLuu: () => taiFile('money-in-excel-' + homNay() + '.json', new Blob([thanhChu(S)], { type: 'application/json' }))
 };
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) VIEC[b.dataset.v](b.dataset.x); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) VIEC[b.dataset.v](b.dataset.x, b); });
 document.addEventListener('input', (e) => {
   const d = e.target.dataset;
   if (d.f && e.target.tagName === 'INPUT') { F[d.f] = e.target.value; if (d.f === 'nd') veGoiY(); xoaNhac(); }
@@ -1308,6 +1442,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const o = e.target, d = o.dataset;
   if (o.id === 'tep' && o.files[0]) o.files[0].text().then((t) => { o.value = ''; nhanDan(t); });
+  if (o.id === 'tepAnh' && o.files.length) themAnh([...o.files]);
   if (d.f && o.tagName === 'SELECT') { F[d.f] = o.value; if (d.f === 'loai') { F.no = ''; F.co = ''; } if (d.f !== 'co') ve(); }
   if ((d.f === 'tien' || d.f === 'phan') && docTien(o.value) !== null) { o.value = docTien(o.value).toLocaleString('en-US'); F[d.f] = o.value; }
   if (d.d === 'thang') { xem.thang = o.value; ve(); }
@@ -1326,7 +1461,7 @@ document.addEventListener('change', (e) => {
     const y = window.scrollY, x = $('#lich') ? $('#lich').scrollLeft : 0; ve(); window.scrollTo(0, y); if ($('#lich')) $('#lich').scrollLeft = x;
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.f && e.target.tagName === 'INPUT') { e.target.blur(); ghi(); } if (e.key === 'Escape' && $('.nen')) $('.nen').click(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.f && e.target.tagName === 'INPUT') { e.target.blur(); ghi(); } if (e.key === 'Enter' && e.target.matches('div.muc[data-v]')) e.target.click(); if (e.key === 'Escape' && $('.nen')) $('.nen').click(); });
 window.addEventListener('hashchange', () => { if (dangO()[0] !== 'nhap' && F.id) F = F0(); if (dangO()[0] !== 'no') N = null; ve(); window.scrollTo(0, 0); });
 window.addEventListener('online', dongBo);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dongBo(); });
@@ -1337,6 +1472,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 ve();
 dongBo();
+moKhoAnh().then(() => { veMau(); if (anhCho().length) henDongBo(); });
 </script>
 </body>
 </html>
