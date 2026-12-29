@@ -1,0 +1,34 @@
+# Money in Excel: hướng dẫn cho Claude
+App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub Pages. Người dùng không biết lập trình. Trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu.
+## Quy tắc làm việc
+- Chỉ sửa khi tin nhắn có chữ 'hãy làm đi'. Không có chữ này là đang hỏi hoặc bàn phương án: chỉ đọc và trả lời.
+- Trước khi sửa, liệt kê những việc định làm. Có nhiều phần thì đánh số để người dùng chọn, và chỉ làm phần được chọn.
+- Báo đúng những gì đã kiểm tra và những gì chưa kiểm tra được.
+- Kho này công khai. Không đưa vào đây tên người, tên tài khoản, số liệu thật, mã truy cập hay file so.json. Ví dụ phải là dữ liệu hư cấu.
+## Các file
+- index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
+- sw.js: giúp app mở được khi mất mạng.
+- Dữ liệu nằm ở một kho riêng tư khác, file so.json. Mã truy cập chỉ lưu trong máy người dùng.
+## Dữ liệu
+- S.gd: giao dịch, gồm ngay, nd (nội dung), loai, tien, nhomNo, ctNo, nhomCo, ctCo.
+- S.dm: tên riêng cấp 4 của tài sản và nợ. Cấp 1 đến cấp 3 cố định trong KHUNG.
+- S.no: khoản vay và số tiền trả gốc theo tháng. S.xoa: dấu vết các dòng đã xóa.
+- Mỗi dòng có id và t (lúc sửa cuối). Sửa bằng sua(), xóa bằng bo(), rồi gọi luu(). Đi đường khác thì đồng bộ sẽ sai.
+- Đổi cấu trúc dữ liệu thì phải đọc được sổ cũ. Không đổi tên các khóa lưu bắt đầu bằng mie2_.
+## Cách tính
+- Mọi con số lấy từ PHẦN TÍNH. Phần này đã so khớp với file Excel gốc, sửa thì phải so lại nhiều tháng.
+- Không làm tròn trong phép tính, chỉ làm tròn khi hiển thị. Quản lý nợ hiển thị đến nghìn.
+- Quẹt thẻ là chi tiêu làm nợ thẻ tăng. Trả nợ thẻ là Chuyển tiền nội bộ, chỉ lấy từ Thẻ ngân hàng.
+- Đảo nợ chỉ giữa các khoản vay. Số âm chỉ dùng cho chi tiêu được hoàn tiền.
+- Lãi, lỗ đầu tư ghi thẳng vào tài sản đầu tư cùng loại.
+- Vay tín chấp chỉ trả dần định kỳ. Vay thế chấp có ba kế hoạch. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
+- Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Báo cáo dùng số của nhật ký.
+## Giao diện
+- Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền #F3F7F5, cam #E3B58F, số âm #9D5116.
+- Ô nhập: nền #E3ECF8, chữ #2B5597. Nhắc lỗi: nền #FBF1D9.
+- Font: SF Compact Display, không có thì SF Pro. Biểu tượng: Material Icons của Google.
+- Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có thanh bên trái. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
+## Trước khi giao bản mới
+- Thử ở khổ 390x844 và 1440x900: không tràn ngang, không có lỗi trong Console.
+- Thử ghi, sửa, xóa, hoàn tác, đồng bộ hai máy, mất mạng rồi có mạng lại, xuất Excel.
+- Tăng PHIEN_BAN trong index.html.
