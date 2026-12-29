@@ -29,7 +29,7 @@ header { display: flex; align-items: center; gap: 10px; padding: 16px 16px 10px;
 h1 { font-size: 28px; font-weight: 400; letter-spacing: -.2px; line-height: 1.2; color: var(--dam); flex: 1; }
 h2 { font-size: 18px; font-weight: 500; color: var(--dam); margin-bottom: 8px; }
 h3 { font-size: 16px; font-weight: 500; color: var(--dam); }
-#mau { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--mo); padding: 8px 0; text-align: right; }
+#mau { display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--mo); padding: 8px 0; text-align: right; }
 #mau svg.i { width: 18px; height: 18px; }
 #mau.loi { color: var(--am); font-weight: 500; }
 main { padding: 0 16px; }
@@ -41,7 +41,7 @@ nav a.chon svg.i { background: var(--nhat); }
 nav a.rong { display: none; }
 nav .hieu { display: none; }
 .the { background: #fff; border: 1px solid var(--vien); border-radius: 24px; padding: 16px; margin-bottom: 14px; }
-.the p { color: var(--mo); font-size: 15px; margin-bottom: 10px; }
+.the p { color: var(--mo); font-size: 14px; margin-bottom: 10px; }
 .the ol { padding-left: 20px; margin-bottom: 12px; }
 .the li { margin-bottom: 6px; }
 .nut { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 20px; border-radius: 24px; font-weight: 500; text-align: center; color: var(--dam); border: 1px solid var(--vien); background: #fff; margin-bottom: 10px; }
@@ -61,18 +61,18 @@ input::-webkit-date-and-time-value { text-align: left; }
 input::placeholder, textarea::placeholder { color: #5A6987; font-weight: 400; }
 .tien { min-height: 64px !important; font-size: 28px !important; font-weight: 400 !important; text-align: right; }
 .doan { display: flex; border: 1px solid var(--vua); border-radius: 24px; overflow: hidden; margin-bottom: 14px; }
-.doan button { flex: auto; min-height: 44px; padding: 6px 8px; font-size: 14.5px; white-space: nowrap; color: var(--dam); background: #fff; }
+.doan button { flex: auto; min-height: 44px; padding: 6px 8px; font-size: 14px; white-space: nowrap; color: var(--dam); background: #fff; }
 .doan button + button { border-left: 1px solid var(--vua); }
 .doan button.chon { background: var(--nhat); font-weight: 500; }
 .vien { position: relative; display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px 2px; scrollbar-width: none; }
 .vien::-webkit-scrollbar { display: none; }
-.vien button { flex: none; min-height: 44px; padding: 6px 14px; border: 1px solid var(--vien); border-radius: 12px; background: #fff; color: var(--dam); font-size: 15px; }
+.vien button { flex: none; min-height: 44px; padding: 6px 14px; border: 1px solid var(--vien); border-radius: 12px; background: #fff; color: var(--dam); font-size: 14px; }
 .vien button.chon { background: var(--nhat); border-color: var(--nhat); font-weight: 500; }
 .goiy { margin: -8px 0 12px; border-radius: 16px; background: #fff; border: 1px solid var(--vien); overflow: hidden; }
 .goiy button { display: block; width: 100%; text-align: left; padding: 10px 16px; border-bottom: 1px solid #E4EBE8; }
 .goiy button:last-child { border: 0; }
-.goiy small { color: var(--mo); display: block; }
-.nhac { background: var(--vang); color: var(--am); border-radius: 16px; padding: 12px 16px; font-size: 15px; margin-bottom: 12px; }
+.goiy small { color: var(--mo); display: block; font-size: 14px; }
+.nhac { background: var(--vang); color: var(--am); border-radius: 16px; padding: 12px 16px; font-size: 14px; margin-bottom: 12px; }
 .chonthang { display: flex; gap: 8px; margin-bottom: 14px; }
 .chonthang button { width: 46px; min-height: 46px; background: #fff; border: 1px solid var(--vien); border-radius: 50%; color: var(--dam); display: grid; place-items: center; flex: none; }
 .chonthang select, .loc select { min-height: 46px; border-radius: 23px; padding-left: 18px; }
@@ -93,12 +93,14 @@ input::placeholder, textarea::placeholder { color: #5A6987; font-weight: 400; }
 .muc:last-child { border: 0; }
 .muc > svg.i { color: var(--vua); }
 .muc .ten { flex: 1; min-width: 0; }
-.muc .ten small { display: block; color: var(--mo); font-size: 13px; overflow-wrap: anywhere; }
+.muc .ten small { display: block; color: var(--mo); font-size: 14px; overflow-wrap: anywhere; }
 .muc .so { text-align: right; font-weight: 500; white-space: nowrap; }
-.muc .so small { display: block; font-weight: 400; color: var(--mo); font-size: 13px; }
+.muc .so small { display: block; font-weight: 400; color: var(--mo); font-size: 14px; }
 .ngay { font-size: 14px; font-weight: 500; color: var(--dam); margin: 14px 2px 6px; }
 .the.kin { padding: 4px 16px; }
-.cuon { overflow-x: auto; background: #fff; border: 1px solid var(--vien); border-radius: 20px; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
+/* Bảng nằm trong thẻ có lề, để đường kẻ thụt vào như các thẻ khác */
+.the.bang { padding: 6px 16px; }
+.cuon { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
 th, td { padding: 9px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid #E4EBE8; }
 th { background: #fff; color: var(--mo); font-weight: 500; border-bottom-color: var(--vua); }
@@ -111,12 +113,14 @@ th:first-child, td:first-child { text-align: left; position: sticky; left: 0; ba
 .chung { margin-bottom: 12px; font-weight: 500; color: var(--dam); }
 .cuoi { scroll-snap-type: x mandatory; }
 .cuoi th:not(:first-child) { scroll-snap-align: start; }
-tr.muc1 td { background: var(--nhat) !important; color: var(--dam); font-weight: 500; font-size: 15px; }
-tr.nhom td { background: #EEF4F1; color: var(--dam); font-weight: 500; }
+tr.muc1 td { color: var(--dam); font-weight: 500; font-size: 16px; padding-top: 16px; border-bottom-color: var(--vua); }
+tr.nhom td, tr.tong td, tr.rong td { color: var(--dam); font-weight: 500; }
 tr.loai td { font-weight: 500; }
-tr.ct td:first-child { padding-left: 22px; }
-tr.tong td, tr.rong td { background: #EEF4F1; color: var(--dam); font-weight: 500; border-top: 1px solid var(--vua); border-bottom-color: var(--vua); }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+tr.ct td:first-child { padding-left: 14px; }
 tr.nam td { border-top: 1px solid var(--vua); }
+tr:last-child td { border-bottom: 0; }
 td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 12px; background: var(--nhap); color: var(--chunhap); text-align: right; font-size: 16px; }
 .nen { position: fixed; inset: 0; z-index: 20; background: rgba(3, 40, 46, .45); display: flex; align-items: flex-end; justify-content: center; }
 .hop { background: #fff; width: 100%; max-width: 520px; max-height: 88vh; overflow: auto; border-radius: 28px 28px 0 0; padding: 24px 20px calc(16px + env(safe-area-inset-bottom)); }
@@ -130,9 +134,10 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
   .chonthang { gap: 6px; }
   .chonthang select { padding-left: 8px; padding-right: 23px; background-position: right 9px center; }
   .chonthang .nay { padding: 0 8px; }
-  .cuoi th, .cuoi td { padding-left: 8px; padding-right: 8px; }
-  .cuoi th:first-child, .cuoi td:first-child { width: 116px; min-width: 116px; max-width: 116px; }
-  .cuoi tr.ct td:first-child { padding-left: 14px; }
+  .the.bang { padding: 6px 12px; }
+  .cuoi th:not(:first-child), .cuoi td:not(:first-child) { padding-left: 6px; }
+  .cuoi th:not(:last-child), .cuoi td:not(:last-child) { padding-right: 6px; }
+  .cuoi th:first-child, .cuoi td:first-child { width: 100px; min-width: 100px; max-width: 100px; padding-right: 0; }
 }
 @media (min-width: 900px) {
   #khung { padding: 0 0 40px 232px; }
@@ -153,7 +158,7 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
   .nen { align-items: center; }
   .hop { border-radius: 28px; padding: 24px; }
   #bao { left: 264px; bottom: 24px; margin: 0; }
-  th:first-child, td:first-child { min-width: 250px; max-width: 320px; }
+  th:first-child, td:first-child { min-width: 216px; max-width: 320px; }
   .doichieu th:first-child, .doichieu td:first-child { min-width: 110px; }
   .hien2 { display: block; flex: 0 0 200px; font-size: 14px; color: var(--mo); }
   .muc .hien2 + .so { min-width: 130px; }
@@ -508,7 +513,7 @@ m-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1
   'Tiền gửi tiết kiệm': `M15 10c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zM8 9h5V7H8v2zm14-1.5v6.97l-2.82.94L17.5 21H12v-2h-2v2H4.5S2 12.54 2 9.5 4.46 4 7.5 4h5c.91-1.21 2.36-2 4-2a1.498 1.498 0 0 1 1.38 2.08c-.14.34-.26.73-.32 1.15l2.27 2.27
 H22zm-2 2h-1L15.5 6c0-.65.09-1.29.26-1.91-.97.25-1.76.97-2.09 1.91H7.5C5.57 6 4 7.57 4 9.5c0 1.88 1.22 6.65 2.01 9.5H8v-2h6v2h2.01l1.55-5.15 2.44-.82V9.5z`,
   'Bảo hiểm': `M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25 6 2.25v4.7z`,
-  'Chứng khoán': `M9 4H7v2H5v12h2v2h2v-2h2V6H9V4zm0 12H7V8h2v8zm10-8h-2V4h-2v4h-2v7h2v5h2v-5h2V8zm-2 5h-2v-3h2v3z`,
+  'Chứng khoán': `m3.5 18.49 6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z`,
   'Bất động sản': `M1 11v10h6v-5h2v5h6V11L8 6l-7 5zm12 8h-2v-5H5v5H3v-6.97l5-3.57 5 3.57V19zM17 7h2v2h-2zM17 11h2v2h-2zM17 15h2v2h-2zM10 3v1.97l2 1.43V5h9v14h-4v2h6V3z`,
   'Kinh doanh': `m21.9 8.89-1.05-4.37c-.22-.9-1-1.52-1.91-1.52H5.05c-.9 0-1.69.63-1.9 1.52L2.1 8.89c-.24 1.02-.02 2.06.62 2.88.08.11.19.19.28.29V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6.94c.09-.09.2-.18.28-.28.64-.82.87-1.87.62-2.89z
 m-2.99-3.9 1.05 4.37c.1.42.01.84-.25 1.17-.14.18-.44.47-.94.47-.61 0-1.14-.49-1.21-1.14L16.98 5l1.93-.01zM13 5h1.96l.54 4.52c.05.39-.07.78-.33 1.07-.22.26-.54.41-.95.41-.67 0-1.22-.59-1.22-1.31V5zM8.49 9.52 9.04 5H11
@@ -569,7 +574,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '2.9', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '3.0', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -924,10 +929,10 @@ const gomLoai = (ds) => [...new Set(ds.map((d) => cap3(d.ten)))].flatMap((c3) =>
   return [{ k: 'loai', ten: c3, so: cong(...con.map((d) => d.so)) }, ...con.map((d) => ({ k: 'ct', ten: d.ten, so: d.so }))]; });
 const locTrong = (ds) => (xem.hetDong ? ds : ds.filter((d, i) => !dongTrong(d, i, ds)));
 const nutTrong = (ds) => { const n = ds.filter(dongTrong).length; return n ? `<button class='nut hep' data-v='hetDong'>${xem.hetDong ? 'Ẩn các dòng trống' : `Hiện tất cả, đang ẩn ${n} dòng trống`}</button>` : ''; };
-const bangThang = (T, ds) => `<div class='cuon cuoi'><table><tr><th>Tháng</th>${T.map((m, i) => `<th class='${i === T.length - 1 ? 'nay' : ''}'>${vnThang(m)}</th>`).join('')}</tr>` +
-  locTrong(ds).map((d) => `<tr class='${d.k === 'muc' ? 'muc1' : d.k}'><td>${esc(tenRieng(d))}</td>${T.map((_, i) => (d.so ? `<td class='${mauSo(d.so[i])}'>${so0(d.so[i])}</td>` : '<td></td>')).join('')}</tr>`).join('') + `</table></div>` + nutTrong(ds);
+const bangThang = (T, ds) => `<div class='the bang'><div class='cuon cuoi'><table><tr><th>Tháng</th>${T.map((m, i) => `<th class='${i === T.length - 1 ? 'nay' : ''}'>${vnThang(m)}</th>`).join('')}</tr>` +
+  locTrong(ds).map((d) => `<tr class='${d.k === 'muc' ? 'muc1' : d.k}'><td>${esc(tenRieng(d))}</td>${T.map((_, i) => (d.so ? `<td class='${mauSo(d.so[i])}'>${so0(d.so[i])}</td>` : '<td></td>')).join('')}</tr>`).join('') + `</table></div></div>` + nutTrong(ds);
 const bangCot = (cot, goc) => { const ds = gomLoai(goc), t = cot.slice(1).map((_, i) => goc.reduce((s, d) => s + d.so[i], 0));
-  return `<div class='cuon'><table><tr>${cot.map((c) => `<th>${c}</th>`).join('')}</tr>` + [...locTrong(ds), { k: 'tong', ten: 'Tổng', so: t }].map((d) => `<tr class='${d.k}'><td>${esc(tenRieng(d))}</td>${d.so.map((x) => `<td class='${mauSo(x)}'>${so0(x)}</td>`).join('')}</tr>`).join('') + `</table></div>` + nutTrong(ds); };
+  return `<div class='the bang'><div class='cuon'><table><tr>${cot.map((c) => `<th>${c}</th>`).join('')}</tr>` + [...locTrong(ds), { k: 'tong', ten: 'Tổng', so: t }].map((d) => `<tr class='${d.k}'><td>${esc(tenRieng(d))}</td>${d.so.map((x) => `<td class='${mauSo(x)}'>${so0(x)}</td>`).join('')}</tr>`).join('') + `</table></div></div>` + nutTrong(ds); };
 function veBaoCao() {
   const R = baoCao(S, xem.thang), p = xem.phan;
   return chonThang() + `<div class='vien'>${PHAN.map(([k, t]) => `<button data-v='phan' data-x='${k}' class='${k === p ? 'chon' : ''}'>${t}</button>`).join('')}</div>` +
@@ -966,8 +971,8 @@ function veDoiChieu(n, l) {
   return `<h2>Đối chiếu với nhật ký</h2><div class='doan hep'>${[['tong', 'Gốc và lãi'], ['goc', 'Tiền gốc'], ['lai', 'Tiền lãi']].map(([k, t]) => `<button data-v='phanDC' data-x='${k}' class='${k === p ? 'chon' : ''}'>${t}</button>`).join('')}</div>` +
     (chuaGan && p !== 'goc' ? `<div class='nhac'>Có ${chuaGan} dòng Lãi vay chưa chọn khoản nợ, nên lãi thực trả có thể đang thiếu. <a class='am' href='#nhatky' data-v='locTK' data-x='?'>Xem các dòng này</a></div>` : '') +
     (chung ? `<p id='chung' class='chung ${c.tong < 0 ? 'am' : ''}'>${chung}</p>` : '') +
-    `<div class='cuon doichieu'><table><tr><th>Tháng</th><th>Kết quả</th><th>Kế hoạch</th><th>Thực trả</th><th>Chênh lệch</th><th>Cộng dồn</th><th>Dư nợ kế hoạch</th><th>Dư nợ nhật ký</th></tr>` + ds.slice(0, hienDC).map((d) => { const x = d[p];
-      return `<tr><td>${vnThang(d.m)}</td><td class='${x.ket === 'thieu' ? 'am' : ''}'><b>${KET[x.ket]}</b></td><td>${nghin(x.kh)}</td><td>${nghin(x.th)}</td><td class='${mauSo(x.lech)}'>${nghin(x.lech)}</td><td class='${mauSo(x.don)}'>${nghin(x.don)}</td><td>${nghin(d.duKH)}</td><td>${nghin(d.du)}</td></tr>`; }).join('') + `</table></div>` +
+    `<div class='the bang'><div class='cuon doichieu'><table><tr><th>Tháng</th><th>Kết quả</th><th>Kế hoạch</th><th>Thực trả</th><th>Chênh lệch</th><th>Cộng dồn</th><th>Dư nợ kế hoạch</th><th>Dư nợ nhật ký</th></tr>` + ds.slice(0, hienDC).map((d) => { const x = d[p];
+      return `<tr><td>${vnThang(d.m)}</td><td class='${x.ket === 'thieu' ? 'am' : ''}'><b>${KET[x.ket]}</b></td><td>${nghin(x.kh)}</td><td>${nghin(x.th)}</td><td class='${mauSo(x.lech)}'>${nghin(x.lech)}</td><td class='${mauSo(x.don)}'>${nghin(x.don)}</td><td>${nghin(d.duKH)}</td><td>${nghin(d.du)}</td></tr>`; }).join('') + `</table></div></div>` +
     (ds.length > hienDC ? `<button class='nut hep' data-v='themDC'>Xem thêm 12 tháng</button>` : '') +
     `<p class='phu' style='margin-bottom:14px'>Kết quả là của riêng từng tháng, cột Cộng dồn tính từ đầu đến tháng đó. Số âm là trả ít hơn kế hoạch. Lệch dưới 1,000 coi như đủ. Chờ trả là kỳ của tháng này chưa trả đủ.</p>`;
 }
@@ -989,8 +994,8 @@ function veMotNo(id) {
   let bang = '';
   if (l) {
     const cuoi = t.het ? l.findIndex((r) => r.m === t.het) : 360, so = Math.min(361, cuoi + 1, Math.max(hienLich, 1));
-    bang = `<h2>Lịch trả</h2><div class='cuon' id='lich'><table><tr><th>Tháng</th>${lh ? '<th>Nhập trả gốc</th>' : ''}<th>Dòng tiền</th><th>Trả gốc</th><th>Trả lãi</th><th>Dư nợ</th></tr>` + l.slice(0, so).map((r, i) =>
-      `<tr class='${r.m.endsWith('-01') && i ? 'nam' : ''}'><td>${vnThang(r.m)}</td>${lh ? `<td>${i ? `<input data-t='${r.m}' autocomplete='off' aria-label='Trả gốc tháng ${vnThang(r.m)}' value='${luuRoi.tra && luuRoi.tra[r.m] ? so0(luuRoi.tra[r.m]) : ''}'>` : ''}</td>` : ''}<td class='${mauSo(r.dong)}'>${i ? nghin(r.dong) : ''}</td><td>${i ? nghin(r.goc) : ''}</td><td>${i ? nghin(r.lai) : ''}</td><td><b>${nghin(r.du)}</b></td></tr>`).join('') + `</table></div>` + (so < cuoi + 1 && so < 361 ? `<button class='nut hep' data-v='themLich'>Xem thêm 24 tháng</button>` : '');
+    bang = `<h2>Lịch trả</h2><div class='the bang'><div class='cuon' id='lich'><table><tr><th>Tháng</th>${lh ? '<th>Nhập trả gốc</th>' : ''}<th>Dòng tiền</th><th>Trả gốc</th><th>Trả lãi</th><th>Dư nợ</th></tr>` + l.slice(0, so).map((r, i) =>
+      `<tr class='${r.m.endsWith('-01') && i ? 'nam' : ''}'><td>${vnThang(r.m)}</td>${lh ? `<td>${i ? `<input data-t='${r.m}' autocomplete='off' aria-label='Trả gốc tháng ${vnThang(r.m)}' value='${luuRoi.tra && luuRoi.tra[r.m] ? so0(luuRoi.tra[r.m]) : ''}'>` : ''}</td>` : ''}<td class='${mauSo(r.dong)}'>${i ? nghin(r.dong) : ''}</td><td>${i ? nghin(r.goc) : ''}</td><td>${i ? nghin(r.lai) : ''}</td><td><b>${nghin(r.du)}</b></td></tr>`).join('') + `</table></div></div>` + (so < cuoi + 1 && so < 361 ? `<button class='nut hep' data-v='themLich'>Xem thêm 24 tháng</button>` : '');
   }
   const ket = t ? `<div class='the'><h2>${esc(luuRoi.ten)}</h2>` + [['Dư nợ tháng này theo lịch', nghin(t.du)], ['Dư nợ trong nhật ký', nghin(nk)], ['Tháng trả tới', vnThang(t.toi) || 'Chưa có lịch trả'], ['Số tiền trả tới', nghin(t.tienToi)], ['Dự kiến hết nợ', vnThang(t.het) || 'Chưa xác định'], ['Tiền lãi từ nay đến hết', t.laiCon === null ? 'Chưa xác định' : nghin(t.laiCon)]].map(([a, b]) => `<div class='muc'><span class='ten'>${a}</span><span class='so'>${b}</span></div>`).join('') +
     (Math.abs(t.du - nk) >= 1000 ? `<div class='nhac' style='margin:10px 0 0'>Lịch và nhật ký lệch ${nghin(Math.abs(t.du - nk))}. Tổng quan và Báo cáo dùng số của nhật ký.</div>` : '') + `</div>` : '';
