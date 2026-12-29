@@ -567,7 +567,7 @@ c0-.46-.2-.86-.52-1.22.88-.3 1.96-.53 3.02-.53 2.44 0 5 1.21 5 1.75v1.25zM7.5 12
 c1.93 0 3.5-1.57 3.5-3.5S18.43 5 16.5 5 13 6.57 13 8.5s1.57 3.5 3.5 3.5zm0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z`
 };
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '2.3', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '2.4', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -905,13 +905,24 @@ function veNhatKy() {
 const PHAN = [['A', 'Tài sản và nợ'], ['B', 'Thu và chi'], ['C', 'Đầu tư'], ['D', 'Nợ'], ['E', 'Biểu đồ'], ['F', 'Dòng tiền']];
 const MAU = ['#C07A56', '#4B8791', '#E3B58F', '#8F9EC7', '#A9C3BA', '#C8C08D', '#C99AB3', '#B7BDBD'];
 // Dòng không có số liệu thì ẩn, trừ dòng tiêu đề và dòng tổng
-const dongTrong = (d) => ['ct', 'loai', 'nhom', undefined].includes(d.k) && d.so && d.so.every((x) => lamTron(x) === 0);
-const locTrong = (ds) => (xem.hetDong ? ds : ds.filter((d) => !dongTrong(d)));
+const BAC = { nhom: 1, loai: 2, ct: 3 }, bang0 = (d) => d.so.every((x) => lamTron(x) === 0);
+// Dòng loại có tổng bằng 0 nhưng dòng con có số thì vẫn hiện, vì dòng con chỉ ghi tên riêng
+function dongTrong(d, i, ds) {
+  if (!BAC[d.k] || !bang0(d)) return false;
+  for (let j = i + 1; j < ds.length && BAC[ds[j].k] > BAC[d.k]; j++) if (!bang0(ds[j])) return false;
+  return true;
+}
+// Dưới dòng loại (cấp 3) thì chỉ cần ghi tên riêng (cấp 4)
+const tenRieng = (d) => { const m = d.k === 'ct' && d.ten.match(/^.+? \[(.+)\]$/); return !m ? d.ten : m[1] === 'n/a' ? 'Chưa đặt tên' : m[1]; };
+// Thêm dòng loại kèm tổng của loại phía trên các tên riêng
+const gomLoai = (ds) => [...new Set(ds.map((d) => cap3(d.ten)))].flatMap((c3) => { const con = ds.filter((d) => cap3(d.ten) === c3);
+  return [{ k: 'loai', ten: c3, so: cong(...con.map((d) => d.so)) }, ...con.map((d) => ({ k: 'ct', ten: d.ten, so: d.so }))]; });
+const locTrong = (ds) => (xem.hetDong ? ds : ds.filter((d, i) => !dongTrong(d, i, ds)));
 const nutTrong = (ds) => { const n = ds.filter(dongTrong).length; return n ? `<button class='nut hep' data-v='hetDong'>${xem.hetDong ? 'Ẩn các dòng trống' : `Hiện tất cả, đang ẩn ${n} dòng trống`}</button>` : ''; };
 const bangThang = (T, ds) => `<div class='cuon cuoi'><table><tr><th>Tháng</th>${T.map((m, i) => `<th class='${i === T.length - 1 ? 'nay' : ''}'>${vnThang(m)}</th>`).join('')}</tr>` +
-  locTrong(ds).map((d) => `<tr class='${d.k === 'muc' ? 'muc1' : d.k}'><td>${esc(d.ten)}</td>${T.map((_, i) => (d.so ? `<td class='${mauSo(d.so[i])}'>${so0(d.so[i])}</td>` : '<td></td>')).join('')}</tr>`).join('') + `</table></div>` + nutTrong(ds);
-const bangCot = (cot, ds) => { const t = cot.slice(1).map((_, i) => ds.reduce((s, d) => s + d.so[i], 0));
-  return `<div class='cuon'><table><tr>${cot.map((c) => `<th>${c}</th>`).join('')}</tr>` + [...locTrong(ds).map((d) => Object.assign({ k: '' }, d)), { k: 'tong', ten: 'Tổng', so: t }].map((d) => `<tr class='${d.k}'><td>${esc(d.ten)}</td>${d.so.map((x) => `<td class='${mauSo(x)}'>${so0(x)}</td>`).join('')}</tr>`).join('') + `</table></div>` + nutTrong(ds); };
+  locTrong(ds).map((d) => `<tr class='${d.k === 'muc' ? 'muc1' : d.k}'><td>${esc(tenRieng(d))}</td>${T.map((_, i) => (d.so ? `<td class='${mauSo(d.so[i])}'>${so0(d.so[i])}</td>` : '<td></td>')).join('')}</tr>`).join('') + `</table></div>` + nutTrong(ds);
+const bangCot = (cot, goc) => { const ds = gomLoai(goc), t = cot.slice(1).map((_, i) => goc.reduce((s, d) => s + d.so[i], 0));
+  return `<div class='cuon'><table><tr>${cot.map((c) => `<th>${c}</th>`).join('')}</tr>` + [...locTrong(ds), { k: 'tong', ten: 'Tổng', so: t }].map((d) => `<tr class='${d.k}'><td>${esc(tenRieng(d))}</td>${d.so.map((x) => `<td class='${mauSo(x)}'>${so0(x)}</td>`).join('')}</tr>`).join('') + `</table></div>` + nutTrong(ds); };
 function veBaoCao() {
   const R = baoCao(S, xem.thang), p = xem.phan;
   return chonThang() + `<div class='vien'>${PHAN.map(([k, t]) => `<button data-v='phan' data-x='${k}' class='${k === p ? 'chon' : ''}'>${k}. ${t}</button>`).join('')}</div>` +
