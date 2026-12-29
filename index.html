@@ -28,7 +28,10 @@ svg.i { width: 22px; height: 22px; fill: currentColor; flex: none; display: bloc
 header { display: flex; align-items: center; gap: 10px; padding: 16px 16px 10px; }
 h1 { font-size: 28px; font-weight: 400; letter-spacing: -.2px; line-height: 1.2; color: var(--dam); flex: 1; }
 h2 { font-size: 18px; font-weight: 500; color: var(--dam); margin-bottom: 8px; }
-h2.cap1 { font-size: 22px; font-weight: 400; margin: 24px 0 10px; }
+h2.cap1 { font-size: 22px; font-weight: 400; margin: 10px 0; }
+/* iPhone: hai cột nhập làm một, thứ tự thẻ theo style order */
+.cot2 { display: flex; flex-direction: column; }
+.cot2 > div { display: contents; }
 .phu + h2.cap1 { margin-top: 12px; }
 h3 { font-size: 16px; font-weight: 500; color: var(--dam); }
 #mau { display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--mo); padding: 8px 0; text-align: right; }
@@ -165,8 +168,9 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
   .hien2 { display: block; flex: 0 0 200px; font-size: 14px; color: var(--mo); }
   .muc .hien2 + .so { min-width: 130px; }
   .doi .hien2 { display: none; }
-  .cot2 { columns: 2; column-gap: 16px; }
-  .cot2 .the { break-inside: avoid; }
+  .cot2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .cot2 > div { display: flex; flex-direction: column; }
+  .cot2 .the:last-child { flex: 1; }
   .muc:hover { background: #F8FBFA; }
   .vien { margin: 0 0 14px; padding: 0; flex-wrap: wrap; }
 }
@@ -578,7 +582,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '3.2', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '3.3', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1025,15 +1029,26 @@ function luuNo() {
   bao('Đã lưu thông tin vay.');
 }
 // ---------- Trang Danh mục ----------
+// Xếp các thẻ vào hai cột sao cho chiều cao gần bằng nhau nhất, thẻ đầu luôn ở cột trái
+function chiaDoi(cao) {
+  let hay = [], nho = Infinity;
+  for (let m = 1; m < 1 << (cao.length - 1); m++) {
+    const cot = cao.map((_, i) => (i ? (m >> (i - 1)) & 1 : 0)), lech = Math.abs(cao.reduce((s, h, i) => s + (cot[i] ? -h : h), 0));
+    if (lech < nho - 1e-9) { nho = lech; hay = cot; }
+  }
+  return hay;
+}
 function veDanhMuc() {
   const ct = chiTiet(S.dm);
   // Cấp 1 là tiêu đề phần, cấp 2 là thẻ, cấp 3 là dòng có biểu tượng, cấp 4 là dòng thụt vào sửa được
-  const the = ([ma, , nhom, ds]) => { const sua4 = ma === 'TS' || ma === 'NO';
-    return `<div class='the'><h2>${nhom}</h2>` + ds.map((c3) =>
+  const the = ([ma, , nhom, ds], i) => { const sua4 = ma === 'TS' || ma === 'NO';
+    return `<div class='the' style='order:${i}'><h2>${nhom}</h2>` + ds.map((c3) =>
       `<div class='muc'>${icon(c3)}<h3 class='ten'>${c3}</h3>${sua4 ? `<button data-v='themDM' data-x='${ma}|${c3}' aria-label='Thêm ${c3}'>${icon('cong')}</button>` : ''}</div>` +
       (sua4 ? ct.filter((x) => x.ma === ma && x.c3 === c3 && x.c4 !== 'n/a').map((x) => `<button class='muc' style='padding-left:34px' data-v='suaDM' data-x='${esc(x.id)}'><span class='ten'>${esc(x.c4)}</span>${icon('nhap')}</button>`).join('') : '')).join('') + `</div>`; };
   return `<p class='phu'>Chạm vào tên có bút chì để đổi, mọi giao dịch cũ đổi theo. Thu nhập và chi tiêu là danh mục cố định.</p>` +
-    ['TS', 'NO', 'TN', 'CT'].map((ma) => { const ds = KHUNG.filter((k) => k[0] === ma); return `<h2 class='cap1'>${ds[0][1]}</h2><div class='cot2'>${ds.map(the).join('')}</div>`; }).join('');
+    ['TS', 'NO', 'TN', 'CT'].map((ma) => { const ds = KHUNG.filter((k) => k[0] === ma), t = ds.map(the);
+      const cot = chiaDoi(t.map((x) => 1.6 + x.split("class='muc'").length - 1));
+      return `<h2 class='cap1'>${ds[0][1]}</h2><div class='cot2'>` + [0, 1].map((c) => `<div>${t.filter((_, i) => cot[i] === c).join('')}</div>`).join('') + `</div>`; }).join('');
 }
 async function hoiTen(tieuDe, cu, nutXoa) {
   let v = cu;
