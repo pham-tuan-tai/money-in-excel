@@ -77,6 +77,7 @@ input::placeholder, textarea::placeholder { color: #5A6987; font-weight: 400; }
 .chonthang button { width: 46px; min-height: 46px; background: #fff; border: 1px solid var(--vien); border-radius: 50%; color: var(--dam); display: grid; place-items: center; flex: none; }
 .chonthang select, .loc select { min-height: 46px; border-radius: 23px; padding-left: 18px; }
 .chonthang select { margin: 0; text-align: center; font-weight: 500; }
+.chonthang .nay { width: auto; padding: 0 14px; border-radius: 23px; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .loc { display: flex; gap: 8px; margin-bottom: 12px; }
 .loc select { margin: 0; }
 .tim { position: relative; margin-bottom: 8px; }
@@ -131,6 +132,9 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
 #bao[hidden] { display: none; }
 .hien2 { display: none; }
 @media (max-width: 899px) {
+  .chonthang { gap: 6px; }
+  .chonthang select { padding-left: 8px; padding-right: 23px; background-position: right 9px center; }
+  .chonthang .nay { padding: 0 8px; }
   .cuoi th, .cuoi td { padding-left: 8px; padding-right: 8px; }
   .cuoi th:first-child, .cuoi td:first-child { width: 116px; min-width: 116px; max-width: 116px; }
   .cuoi tr.ct td:first-child { padding-left: 14px; }
@@ -159,9 +163,9 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
   .hien2 { display: block; flex: 0 0 200px; font-size: 14px; color: var(--mo); }
   .muc .hien2 + .so { min-width: 130px; }
   .doi .hien2 { display: none; }
-  .cocau { display: flex; align-items: center; justify-content: center; gap: 48px; }
+  .cocau { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px 24px; }
   .cocau svg { flex: none; margin: 0; }
-  .cocau .chugiai { flex: 0 1 460px; margin: 0; }
+  .cocau .chugiai { flex: 1 1 230px; margin: 0; }
   .cot2 { columns: 2; column-gap: 16px; }
   .cot2 .the { break-inside: avoid; }
   .muc:hover { background: #F8FBFA; }
@@ -571,7 +575,7 @@ c0-.46-.2-.86-.52-1.22.88-.3 1.96-.53 3.02-.53 2.44 0 5 1.21 5 1.75v1.25zM7.5 12
 c1.93 0 3.5-1.57 3.5-3.5S18.43 5 16.5 5 13 6.57 13 8.5s1.57 3.5 3.5 3.5zm0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z`
 };
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '2.5', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '2.6', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -750,7 +754,7 @@ function dsThang() {
 }
 const chonThang = () => { const ds = dsThang(); if (!ds.includes(xem.thang)) ds.push(xem.thang);
   return `<div class='chonthang hep'><button data-v='thangLui' aria-label='Tháng trước'>${icon('lui')}</button><select data-d='thang' aria-label='Tháng'>` +
-  ds.map((m) => `<option value='${m}' ${m === xem.thang ? 'selected' : ''}>Tháng ${vnThang(m)}</option>`).join('') + `</select><button data-v='thangToi' aria-label='Tháng sau'>${icon('toi')}</button></div>`; };
+  ds.map((m) => `<option value='${m}' ${m === xem.thang ? 'selected' : ''}>Tháng ${vnThang(m)}</option>`).join('') + `</select><button data-v='thangToi' aria-label='Tháng sau'>${icon('toi')}</button>${xem.thang === thangNay() ? '' : `<button class='nay' data-v='veThangNay'>Tháng này</button>`}</div>`; };
 // ---------- Trang Nhập ----------
 const F0 = () => ({ id: null, kieu: 'thuong', ngay: homNay(), nd: '', loai: 'Thanh toán chi tiêu', tien: '', phan: '', no: '', co: '', noLai: '' });
 let F = F0();
@@ -878,6 +882,7 @@ function veQuan() {
   return chonThang() + theLech() + `<div class='the'><span class='phu'>Tài sản ròng cuối tháng ${vnThang(xem.thang)}</span><div class='lon ${mauSo(nay(c.rong))}'>${so0(nay(c.rong))}</div>
     <span class='phu'>${lamTron(doi) === 0 ? 'Không đổi so với tháng trước' : (doi > 0 ? 'Tăng ' : 'Giảm ') + so0(Math.abs(doi)) + ' so với tháng trước'}</span></div>
     <div class='luoi'>${o('Tổng tài sản', nay(c.tongTS))}${o('Tổng nợ', nay(c.tongNo))}${o('Thu nhập', nay(c.tongThu))}${o('Chi tiêu', nay(c.tongChi), 'am')}</div>
+    <div class='doi'>${hinhTien(R.E)}${hinhChi(R.E)}</div>
     <div class='doi'><div><div class='the'><h2>Tiền đang có</h2>${tien.map((x) => `<a class='muc' href='#nhatky' data-v='locTK' data-x='${esc(x.ten)}'>${icon(cap3(x.ten))}<span class='ten'>${esc(x.ten)}</span><span class='so ${mauSo(x.so[1])}'>${so0(x.so[1])}</span></a>`).join('') || `<p>Chưa có tài khoản nào. Thêm ở Danh mục.</p>`}</div>
     <div class='the'><h2>Kỳ trả nợ sắp tới</h2>${no.map((x) => `<a class='muc' href='#no/${x.n.id}'>${icon(cap3(x.n.ten))}<span class='ten'>${esc(x.n.ten)}<small>Tháng ${vnThang(x.toi)}</small></span><span class='so'>${nghin(x.tienToi)}</span></a>`).join('') || `<p>Chưa có lịch trả.</p>`}</div></div>
     <div><div class='the'><h2>Giao dịch mới nhất</h2>${gan.map((g) => mucGD(g, ct)).join('') || `<p>Tháng này chưa có giao dịch.</p>`}</div></div></div>`;
@@ -936,13 +941,13 @@ function veBaoCao() {
   return chonThang() + `<div class='vien'>${PHAN.map(([k, t]) => `<button data-v='phan' data-x='${k}' class='${k === p ? 'chon' : ''}'>${t}</button>`).join('')}</div>` +
     (p === 'C' ? `<p class='phu'>Cộng dồn từ đầu sổ đến hết tháng ${vnThang(xem.thang)}</p>` + bangCot(['Khoản đầu tư', 'Khởi đầu', 'Đã nộp', 'Đã rút', 'Lãi/lỗ', 'Số dư'], R.C)
       : p === 'D' ? `<p class='phu'>Cộng dồn từ đầu sổ đến hết tháng ${vnThang(xem.thang)}</p>` + bangCot(['Khoản nợ', 'Khởi đầu', 'Nợ thêm', 'Đã trả', 'Dư nợ'], R.D)
-      : (p === 'B' ? hinhChi(R.E) : p === 'F' ? hinhTien(R.E) : '') + bangThang(R.T, R[p]));
+      : bangThang(R.T, R[p]));
 }
 // Chỗ ngắt nhãn thành hai dòng sao cho dòng dài nhất ngắn nhất có thể
 const chiaChu = (tu) => { let hay = 1, nho = Infinity; for (let i = 1; i < tu.length; i++) { const d = Math.max(tu.slice(0, i).join(' ').length, tu.slice(i).join(' ').length); if (d < nho) { nho = d; hay = i; } } return hay; };
-// Biểu đồ dòng tiền, đi với phần Dòng tiền
+// Hai biểu đồ của tháng đang xem, nằm ở Tổng quan. Báo cáo chỉ có bảng số.
 function hinhTien(E) {
-  const rong = Math.min(760, (window.innerWidth >= 900 ? window.innerWidth - 232 - 64 : window.innerWidth - 32) - 34), cao = 260;
+  const rong = Math.min(544, (window.innerWidth >= 900 ? (window.innerWidth - 232 - 64 - 16) / 2 : window.innerWidth - 32) - 34), cao = 260;
   let chay = 0; const cot = E.buoc.map(([t, v, tong]) => { const a = tong ? 0 : chay, b = tong ? v : chay + v; chay = b; return { t, v, a, b, tong }; });
   const max = Math.max(0, ...cot.flatMap((c) => [c.a, c.b])), min = Math.min(0, ...cot.flatMap((c) => [c.a, c.b])), h = cao - 56, y = (x) => 8 + ((max - x) / (max - min || 1)) * h, bw = rong / 6;
   const tr = (v) => (Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'tr' : so0(v));
@@ -953,7 +958,6 @@ function hinhTien(E) {
   }).join('') + `</svg>`;
   return `<div class='the'><h2>Dòng tiền tháng ${vnThang(xem.thang)}</h2>${thac}</div>`;
 }
-// Biểu đồ cơ cấu chi tiêu, đi với phần Thu và chi
 function hinhChi(E) {
   const duong = E.tron.filter((x) => x[1] > 0), tg = duong.reduce((s, x) => s + x[1], 0);
   let goc = 0;
@@ -1246,6 +1250,7 @@ const VIEC = {
   locTK: (x) => { xem.loc = x; xem.locThang = ''; xem.tim = ''; },
   hienThem: () => { xem.hien += 200; $('#dsgd').innerHTML = veDsGD(); },
   thangLui: () => { xem.thang = congThang(xem.thang, -1); ve(); },
+  veThangNay: () => { xem.thang = thangNay(); ve(); },
   thangToi: () => { xem.thang = congThang(xem.thang, 1); ve(); },
   hetDong: () => { xem.hetDong = !xem.hetDong; const y = window.scrollY; ve(); window.scrollTo(0, y); },
   phan: (x) => { xem.phan = x; ve(); },
