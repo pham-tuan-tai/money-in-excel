@@ -117,6 +117,7 @@ tr.ct td:first-child { padding-left: 22px; }
 tr.tong td, tr.rong td { background: #EEF4F1; color: var(--dam); font-weight: 500; border-top: 1px solid var(--vua); border-bottom-color: var(--vua); }
 tr.nam td { border-top: 1px solid var(--vua); }
 td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 12px; background: var(--nhap); color: var(--chunhap); text-align: right; font-size: 16px; }
+.cocau svg { display: block; margin: 0 auto; }
 .chugiai { display: grid; gap: 6px; margin-top: 12px; font-size: 14px; }
 .chugiai div { display: flex; gap: 8px; align-items: center; }
 .chugiai i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
@@ -158,6 +159,9 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
   .hien2 { display: block; flex: 0 0 200px; font-size: 14px; color: var(--mo); }
   .muc .hien2 + .so { min-width: 130px; }
   .doi .hien2 { display: none; }
+  .cocau { display: flex; align-items: center; justify-content: center; gap: 48px; }
+  .cocau svg { flex: none; margin: 0; }
+  .cocau .chugiai { flex: 0 1 460px; margin: 0; }
   .cot2 { columns: 2; column-gap: 16px; }
   .cot2 .the { break-inside: avoid; }
   .muc:hover { background: #F8FBFA; }
@@ -567,7 +571,7 @@ c0-.46-.2-.86-.52-1.22.88-.3 1.96-.53 3.02-.53 2.44 0 5 1.21 5 1.75v1.25zM7.5 12
 c1.93 0 3.5-1.57 3.5-3.5S18.43 5 16.5 5 13 6.57 13 8.5s1.57 3.5 3.5 3.5zm0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z`
 };
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '2.4', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '2.5', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -719,9 +723,12 @@ function ve() {
 }
 // Chia đều bề ngang cho số tháng vừa khít, để không cột nào bị cột tên che mất chữ số
 function chiaCot(e) {
-  const [dau, ...cot] = e.querySelectorAll('th'), rong = e.clientWidth - dau.offsetWidth;
-  const n = Math.min(cot.length, Math.max(1, Math.floor(rong / Math.max(...cot.map((c) => c.offsetWidth)))));
-  cot.forEach((c) => (c.style.minWidth = Math.floor(rong / n) + 'px'));
+  const [dau, ...cot] = e.querySelectorAll('th'), lon = Math.max(...cot.map((c) => c.offsetWidth));
+  // Cột tên đổi bề ngang sau khi chia, nên đo và chia thêm lần nữa
+  for (let lan = 0; lan < 3; lan++) {
+    const rong = e.clientWidth - dau.offsetWidth, n = Math.min(cot.length, Math.max(1, Math.floor(rong / lon)));
+    cot.forEach((c) => (c.style.minWidth = Math.floor(rong / n) + 'px'));
+  }
   e.style.scrollPaddingLeft = dau.offsetWidth + 'px';
   e.scrollLeft = e.scrollWidth;
 }
@@ -902,7 +909,7 @@ function veNhatKy() {
     <select data-d='loc' aria-label='Lọc mục'><option value=''>Mọi mục</option>${loi ? `<option value='!' ${xem.loc === '!' ? 'selected' : ''}>Cần sửa (${loi})</option>` : ''}${chuaGan || xem.loc === '?' ? `<option value='?' ${xem.loc === '?' ? 'selected' : ''}>Lãi vay chưa chọn khoản nợ (${chuaGan})</option>` : ''}${ten.map((t) => `<option ${t === xem.loc ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div><div id='dsgd'>${veDsGD()}</div>`;
 }
 // ---------- Trang Báo cáo ----------
-const PHAN = [['A', 'Tài sản và nợ'], ['B', 'Thu và chi'], ['C', 'Đầu tư'], ['D', 'Nợ'], ['E', 'Biểu đồ'], ['F', 'Dòng tiền']];
+const PHAN = [['A', 'Tài sản và nợ'], ['B', 'Thu và chi'], ['C', 'Đầu tư'], ['D', 'Nợ'], ['F', 'Dòng tiền']];
 const MAU = ['#C07A56', '#4B8791', '#E3B58F', '#8F9EC7', '#A9C3BA', '#C8C08D', '#C99AB3', '#B7BDBD'];
 // Dòng không có số liệu thì ẩn, trừ dòng tiêu đề và dòng tổng
 const BAC = { nhom: 1, loai: 2, ct: 3 }, bang0 = (d) => d.so.every((x) => lamTron(x) === 0);
@@ -913,7 +920,8 @@ function dongTrong(d, i, ds) {
   return true;
 }
 // Dưới dòng loại (cấp 3) thì chỉ cần ghi tên riêng (cấp 4)
-const tenRieng = (d) => { const m = d.k === 'ct' && d.ten.match(/^.+? \[(.+)\]$/); return !m ? d.ten : m[1] === 'n/a' ? 'Chưa đặt tên' : m[1]; };
+// Mã như A1., F1. chỉ dùng trong file Excel, trên màn hình thì bỏ
+const tenRieng = (d) => { if (d.k === 'muc' || d.k === 'rong') return d.ten.replace(/^[A-F]\d\. /, ''); const m = d.k === 'ct' && d.ten.match(/^.+? \[(.+)\]$/); return !m ? d.ten : m[1] === 'n/a' ? 'Chưa đặt tên' : m[1]; };
 // Thêm dòng loại kèm tổng của loại phía trên các tên riêng
 const gomLoai = (ds) => [...new Set(ds.map((d) => cap3(d.ten)))].flatMap((c3) => { const con = ds.filter((d) => cap3(d.ten) === c3);
   return [{ k: 'loai', ten: c3, so: cong(...con.map((d) => d.so)) }, ...con.map((d) => ({ k: 'ct', ten: d.ten, so: d.so }))]; });
@@ -925,23 +933,28 @@ const bangCot = (cot, goc) => { const ds = gomLoai(goc), t = cot.slice(1).map((_
   return `<div class='cuon'><table><tr>${cot.map((c) => `<th>${c}</th>`).join('')}</tr>` + [...locTrong(ds), { k: 'tong', ten: 'Tổng', so: t }].map((d) => `<tr class='${d.k}'><td>${esc(tenRieng(d))}</td>${d.so.map((x) => `<td class='${mauSo(x)}'>${so0(x)}</td>`).join('')}</tr>`).join('') + `</table></div>` + nutTrong(ds); };
 function veBaoCao() {
   const R = baoCao(S, xem.thang), p = xem.phan;
-  return chonThang() + `<div class='vien'>${PHAN.map(([k, t]) => `<button data-v='phan' data-x='${k}' class='${k === p ? 'chon' : ''}'>${k}. ${t}</button>`).join('')}</div>` +
+  return chonThang() + `<div class='vien'>${PHAN.map(([k, t]) => `<button data-v='phan' data-x='${k}' class='${k === p ? 'chon' : ''}'>${t}</button>`).join('')}</div>` +
     (p === 'C' ? `<p class='phu'>Cộng dồn từ đầu sổ đến hết tháng ${vnThang(xem.thang)}</p>` + bangCot(['Khoản đầu tư', 'Khởi đầu', 'Đã nộp', 'Đã rút', 'Lãi/lỗ', 'Số dư'], R.C)
       : p === 'D' ? `<p class='phu'>Cộng dồn từ đầu sổ đến hết tháng ${vnThang(xem.thang)}</p>` + bangCot(['Khoản nợ', 'Khởi đầu', 'Nợ thêm', 'Đã trả', 'Dư nợ'], R.D)
-      : p === 'E' ? veBieuDo(R.E) : bangThang(R.T, R[p]));
+      : (p === 'B' ? hinhChi(R.E) : p === 'F' ? hinhTien(R.E) : '') + bangThang(R.T, R[p]));
 }
 // Chỗ ngắt nhãn thành hai dòng sao cho dòng dài nhất ngắn nhất có thể
 const chiaChu = (tu) => { let hay = 1, nho = Infinity; for (let i = 1; i < tu.length; i++) { const d = Math.max(tu.slice(0, i).join(' ').length, tu.slice(i).join(' ').length); if (d < nho) { nho = d; hay = i; } } return hay; };
-function veBieuDo(E) {
-  const rong = Math.min(560, (window.innerWidth >= 900 ? (window.innerWidth - 232 - 64 - 16) / 2 : window.innerWidth - 32) - 34), cao = 260;
+// Biểu đồ dòng tiền, đi với phần Dòng tiền
+function hinhTien(E) {
+  const rong = Math.min(760, (window.innerWidth >= 900 ? window.innerWidth - 232 - 64 : window.innerWidth - 32) - 34), cao = 260;
   let chay = 0; const cot = E.buoc.map(([t, v, tong]) => { const a = tong ? 0 : chay, b = tong ? v : chay + v; chay = b; return { t, v, a, b, tong }; });
   const max = Math.max(0, ...cot.flatMap((c) => [c.a, c.b])), min = Math.min(0, ...cot.flatMap((c) => [c.a, c.b])), h = cao - 56, y = (x) => 8 + ((max - x) / (max - min || 1)) * h, bw = rong / 6;
   const tr = (v) => (Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'tr' : so0(v));
-  const thac = `<svg width='${rong}' height='${cao}' viewBox='0 0 ${rong} ${cao}' role='img' aria-label='Biểu đồ dòng tiền'><line x1='0' x2='${rong}' y1='${y(0)}' y2='${y(0)}' stroke='#A9C3BA'/>` + cot.map((c, i) => {
+  const thac = `<svg style='display:block;margin:0 auto' width='${rong}' height='${cao}' viewBox='0 0 ${rong} ${cao}' role='img' aria-label='Biểu đồ dòng tiền'><line x1='0' x2='${rong}' y1='${y(0)}' y2='${y(0)}' stroke='#A9C3BA'/>` + cot.map((c, i) => {
     const mau = c.tong ? '#034D57' : c.v < 0 ? '#E3B58F' : '#A9C3BA', tu = c.t.split(' '), nua = chiaChu(tu), x = i * bw + bw / 2;
     const chu = (s, dy, dam) => `<text x='${x}' y='${cao - 36 + dy}' text-anchor='middle' font-size='11.5' ${dam ? `font-weight='500'` : ''} fill='${c.v < 0 ? '#9D5116' : '#034D57'}'>${s}</text>`;
     return `<rect x='${i * bw + bw * 0.14}' width='${bw * 0.72}' y='${y(Math.max(c.a, c.b))}' height='${Math.max(1, Math.abs(y(c.a) - y(c.b)))}' fill='${mau}'/>` + chu(tu.slice(0, nua).join(' '), 0) + chu(tu.slice(nua).join(' '), 14) + chu(tr(c.v), 30, true);
   }).join('') + `</svg>`;
+  return `<div class='the'><h2>Dòng tiền tháng ${vnThang(xem.thang)}</h2>${thac}</div>`;
+}
+// Biểu đồ cơ cấu chi tiêu, đi với phần Thu và chi
+function hinhChi(E) {
   const duong = E.tron.filter((x) => x[1] > 0), tg = duong.reduce((s, x) => s + x[1], 0);
   let goc = 0;
   const lat = duong.map(([, v], i) => {
@@ -949,8 +962,8 @@ function veBieuDo(E) {
     return (duong.length === 1 ? `<circle cx='110' cy='110' r='104' fill='${MAU[0]}'/>` : `<path d='M110 110L${P(a0, 104)}A104 104 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1, 104)}Z' fill='${MAU[i]}' stroke='#fff' stroke-width='1.5'/>`) +
       (v / tg >= 0.06 ? `<text x='${P(g, 74).split(' ')[0]}' y='${Number(P(g, 74).split(' ')[1]) + 5}' text-anchor='middle' font-size='14' font-weight='500' fill='${i < 2 ? '#fff' : '#333'}'>${Math.round((v / tg) * 100)}%</text>` : '');
   }).join('');
-  return `<div class='doi'><div class='the'><h2>Dòng tiền tháng ${vnThang(xem.thang)}</h2>${thac}</div><div class='the'><h2>Cơ cấu chi tiêu</h2>` + (duong.length ? `<svg style='display:block;margin:0 auto' width='220' height='220' viewBox='0 0 220 220' role='img' aria-label='Cơ cấu chi tiêu'>${lat}</svg>
-    <div class='chugiai'>${E.tron.map(([t, v], i) => `<div><i style='background:${v > 0 ? MAU[i] : '#fff'}'></i><span>${esc(t)}</span><b class='${mauSo(v)}'>${so0(v)}</b></div>`).join('')}<div><i></i><span>Tổng chi tiêu</span><b>${so0(E.tongChi)}</b></div></div>` : '<p>Tháng này chưa có chi tiêu.</p>') + `</div></div>`;
+  return `<div class='the'><h2>Cơ cấu chi tiêu tháng ${vnThang(xem.thang)}</h2>` + (duong.length ? `<div class='cocau'><svg width='220' height='220' viewBox='0 0 220 220' role='img' aria-label='Cơ cấu chi tiêu'>${lat}</svg>
+    <div class='chugiai'>${E.tron.map(([t, v], i) => `<div><i style='background:${v > 0 ? MAU[i] : '#fff'}'></i><span>${esc(t)}</span><b class='${mauSo(v)}'>${so0(v)}</b></div>`).join('')}<div><i></i><span>Tổng chi tiêu</span><b>${so0(E.tongChi)}</b></div></div></div>` : '<p>Tháng này chưa có chi tiêu.</p>') + `</div>`;
 }
 // ---------- Trang Quản lý nợ ----------
 let N = null, hienLich = 36, hienDC = 12, phanDC = 'tong';
