@@ -1,4 +1,4 @@
-# Money in Excel: hướng dẫn cho Claude
+# Money in Flow: hướng dẫn cho Claude
 App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub Pages. Người dùng không biết lập trình. Trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu.
 ## Quy tắc làm việc
 - Chỉ sửa khi tin nhắn có chữ 'hãy làm đi'. Không có chữ này là đang hỏi hoặc bàn phương án: chỉ đọc và trả lời.
@@ -7,7 +7,8 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Kho này công khai. Không đưa vào đây tên người, tên tài khoản, số liệu thật, mã truy cập hay file so.json. Ví dụ phải là dữ liệu hư cấu.
 ## Các file
 - index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: font, CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
-- sw.js: giúp app mở được khi mất mạng, hoặc khi mạng chậm quá 4 giây.
+- sw.js: giúp app mở được khi mất mạng, khi mạng chậm quá 4 giây, hoặc khi địa chỉ cũ báo lỗi sau khi dời app.
+- Hình app: sóng và đồng tiền, PNG 180x180 nhúng ở hai thẻ link đầu index.html, nền trắng, màu #034D57, #4B8791, #E8A671.
 - Dữ liệu nằm ở một kho riêng tư khác, file so.json. Mã truy cập chỉ lưu trong máy người dùng.
 ## Dữ liệu
 - S.gd: giao dịch, gồm ngay, nd (nội dung), loai, tien, nhomNo, ctNo, nhomCo, ctCo.

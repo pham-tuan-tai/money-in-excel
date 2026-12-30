@@ -17,9 +17,11 @@ self.addEventListener('fetch', (e) => {
     return p;
   });
   const cu = () => caches.match(khoa);
+  // Trang trả lỗi (ví dụ app đã dời sang địa chỉ khác) thì vẫn mở bản đã lưu, để sổ trong máy không bị kẹt
+  const dung = moi.then(async (p) => (p.ok || r.mode !== 'navigate' ? p : (await cu()) || p), cu);
   e.waitUntil(moi.catch(() => {}));
   e.respondWith(Promise.race([
-    moi.catch(cu),
+    dung,
     new Promise((xong) => setTimeout(() => cu().then((p) => { if (p) xong(p); }), DOI))
   ]));
 });
