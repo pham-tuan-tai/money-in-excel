@@ -25,8 +25,8 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Vay tín chấp chỉ trả dần định kỳ. Vay thế chấp có ba kế hoạch. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
 - Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Báo cáo dùng số của nhật ký.
 ## Giao diện
-- Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền #F3F7F5, cam #E3B58F, số âm #9D5116.
-- Ô nhập: nền #F0F3FA, chữ #2B5597, không viền khi nằm trong thẻ trắng, viền mảnh khi nằm ngoài thẻ (ô tìm, bộ lọc, chọn tháng). Nhắc lỗi: nền #FBF1D9.
+- Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền app trắng, cam #E3B58F, số âm #9D5116.
+- Ô nhập: kiểu ô tìm của Google Fonts, nền #F5F6FB, chữ #3E3F43, bo tròn hai đầu, không viền. Nhắc lỗi: nền #FBF1D9.
 - Phong cách Material của Google: thẻ viền mảnh bo góc lớn, nút dạng viên thuốc, tiêu đề nét thường, mục đang chọn nền xanh nhạt, đầu bảng nền trắng. Bảng nằm trong thẻ có lề (.the.bang): đường kẻ thụt vào, không dải nền màu, dòng cuối không kẻ.
 - Cỡ chữ chỉ dùng: 36, 28, 22 (tên app, tiêu đề cấp 1 ở Danh mục), 18 (tiêu đề thẻ), 16 (nội dung, ô nhập, nút lớn), 14 (chữ phụ, bảng, nhãn, nút nhỏ), 12 (thanh dưới iPhone).
 - Font: Google Sans, nhúng sẵn trong khối style đầu của index.html (đừng đọc cả khối này, rất dài). Biểu tượng: Material Icons của Google, kiểu nét viền. Màu biểu tượng theo loại nằm trong MAU_ICON, chỉ dùng: #034D57, #4B8791, #C07A56, #2B5597, #B0522D, #7F7F7F, #4F8F6B, #857A2E, #A35F82, #7665AE. Cùng nhóm không trùng màu.
