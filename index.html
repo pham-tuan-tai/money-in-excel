@@ -654,7 +654,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '4.2', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '4.3', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -950,10 +950,11 @@ const chonThang = () => { const ds = dsThang(); if (!ds.includes(xem.thang)) ds.
   return `<div class='chonthang hep'><button data-v='thangLui' aria-label='Tháng trước'>${icon('lui')}</button><select data-d='thang' aria-label='Tháng'>` +
   ds.map((m) => `<option value='${m}' ${m === xem.thang ? 'selected' : ''}>Tháng ${vnThang(m)}</option>`).join('') + `</select><button data-v='thangToi' aria-label='Tháng sau'>${icon('toi')}</button>${xem.thang === thangNay() ? '' : `<button class='nay' data-v='veThangNay'>Tháng này</button>`}</div>`; };
 // ---------- Trang Nhập ----------
-const F0 = () => ({ id: null, kieu: 'thuong', ngay: homNay(), nd: '', loai: 'Thanh toán chi tiêu', tien: '', phan: '', no: '', co: '', noLai: '', hd: [], chia: [] });
+const F0 = () => ({ id: null, kieu: 'thuong', ngay: homNay(), nd: '', loai: 'Thanh toán chi tiêu', tien: '', phan: '', no: '', co: '', noLai: '', hd: [], chia: [], nhom: [] });
 let F = F0();
 // Chia một lần chi thành nhiều mục: F.no nhận phần còn lại, F.chia là các mục thêm { no, tien }. Lãi vay phải gắn với khoản nợ nên không chia chung.
 const LAI_VAY = 'Chi phí tài chính|Lãi vay';
+const soDong = () => (F.kieu !== 'thuong' ? 2 : dangChia() ? F.chia.length + 1 : 1);
 const coTheChia = () => F.kieu === 'thuong' && F.loai === 'Thanh toán chi tiêu' && F.no !== LAI_VAY;
 const dangChia = () => F.kieu === 'thuong' && F.loai === 'Thanh toán chi tiêu' && F.chia.length > 0;
 const tienMuc1 = () => { const t = docTien(F.tien); return t === null ? null : t - F.chia.reduce((s, c) => s + (docTien(c.tien) || 0), 0); };
@@ -1003,11 +1004,48 @@ const veDongTien = () => `<div class='khungnhap'>${veNhap()}</div><section id='d
 let nhapDo = null, cuonCu = null;
 function thoiSua() { F = nhapDo || F0(); nhapDo = null; }
 function xongSua() { const y = cuonCu; thoiSua(); cuonCu = null; ve(); if (y !== null) window.scrollTo(0, y); }
+// ---------- Nhóm: các dòng ghi cùng một lần (chia nhiều mục, trả chung, người nhà trả) ----------
+// Dòng ghi từ bản 4.3 có mã nhom giống nhau. Dòng cũ không có mã thì ghép theo đuôi (1/3), nội dung, ngày và tài khoản.
+const DUOI = { 'chia': [], 'chung': [': phần của mình', ': phần của người nhà'], 'nha': [': người nhà trả hộ', ': phần của mình'] };
+function tachNd(nd) {
+  const m = nd.match(/^(.*) \((\d+)\/(\d+)\)(: .+)?$/s);
+  return m && { nd: m[1], i: Number(m[2]), n: Number(m[3]), duoi: m[4] || '' };
+}
+// Trả về { kieu, nd, ds } theo thứ tự, hoặc null khi không chắc chắn là một nhóm trọn vẹn. Không chắc thì sửa từng dòng.
+function nhomCua(g) {
+  const p = tachNd(g.nd);
+  if (!p || p.n < 2) return null;
+  const chi = (x) => x.loai === 'Thanh toán chi tiêu', tk = (x) => (chi(x) ? cap(x.nhomCo, x.ctCo) : cap(x.nhomNo, x.ctNo));
+  const ds = S.gd.filter((x) => (g.nhom ? x.nhom === g.nhom : !x.nhom)).map((x) => ({ x, p: tachNd(x.nd) }))
+    .filter(({ x, p: q }) => q && q.nd === p.nd && q.n === p.n && x.ngay === g.ngay && tk(x) === tk(g)).sort((a, b) => a.p.i - b.p.i);
+  if (ds.length !== p.n || ds.some(({ p: q }, i) => q.i !== i + 1)) return null;
+  if (g.nhom && S.gd.filter((x) => x.nhom === g.nhom).length !== p.n) return null;
+  const gd = ds.map(({ x }) => x), kieu = Object.keys(DUOI).find((k) => ds.every(({ p: q }, i) => q.duoi === (DUOI[k][i] || '')) && (k === 'chia' || p.n === 2));
+  if (!kieu || gd.some((x) => !Number.isInteger(x.tien) || !x.tien || x.noLai || cap(x.nhomNo, x.ctNo) === LAI_VAY && kieu === 'chia')) return null;
+  const dung = kieu === 'chia' ? gd.every((x) => chi(x) && x.tien * gd[0].tien > 0)
+    : kieu === 'chung' ? gd.every((x) => chi(x) && x.tien > 0) && gd[1].nhomNo === 'Chi tiêu thiết yếu' && gd[1].ctNo === 'Gia đình'
+    : gd[0].loai === 'Nhận thu nhập chủ động' && gd[0].ctCo === 'Quà tặng' && chi(gd[1]) && gd[0].tien === gd[1].tien && gd[0].tien > 0;
+  return dung ? { kieu, nd: p.nd, ds: gd } : null;
+}
+// Mở một dòng ra sửa. Dòng thuộc nhóm thì mở cả nhóm, F.nhom giữ id các dòng cũ.
+function moSua(id) {
+  const g = S.gd.find((x) => x.id === id), n = nhomCua(g), so = (x) => (so0(x) === '-' ? '0' : so0(x));
+  if (!n) return Object.assign(F0(), { id, ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so(g.tien), no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '', hd: g.hd || [] });
+  const ds = n.ds, a = ds[0], cuoi = ds[ds.length - 1], nha = n.kieu === 'nha', tong = nha ? a.tien : ds.reduce((s, x) => s + x.tien, 0);
+  return Object.assign(F0(), {
+    id: a.id, nhom: ds.map((x) => x.id), kieu: n.kieu === 'chia' ? 'thuong' : n.kieu, ngay: a.ngay, nd: n.nd, tien: so(tong), phan: n.kieu === 'chung' ? so(a.tien) : '',
+    no: nha ? cap(cuoi.nhomNo, cuoi.ctNo) : cap(a.nhomNo, a.ctNo), co: cap(cuoi.nhomCo, cuoi.ctCo), hd: [...new Set(ds.flatMap((x) => x.hd || []))],
+    chia: n.kieu === 'chia' ? ds.slice(1).map((x) => ({ no: cap(x.nhomNo, x.ctNo), tien: so(x.tien), id: x.id })) : []
+  });
+}
+const dangSua = (id) => F.id === id || F.nhom.includes(id);
+// Mới sửa ở trên. Các dòng cùng nhóm luôn theo thứ tự 1, 2, 3.
+const moiTruoc = (a, b) => (a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : a.nhom && a.nhom === b.nhom ? tachNd(a.nd).i - tachNd(b.nd).i : b.t - a.t);
 function veNhap() {
   chinhF();
   const [dNo, dCo] = haiDs(), thuong = F.kieu === 'thuong', l = timLoai(F.loai);
   const kieu = F.id ? '' : `<div class='doan'>` + [['thuong', 'Một dòng'], ['chung', 'Mình trả chung'], ['nha', 'Người nhà trả']].map(([k, t]) => `<button data-v='kieu' data-x='${k}' class='${F.kieu === k ? 'chon' : ''}'>${t}</button>`).join('') + `</div>`;
-  return `<div class='the hep'><h2>${F.id ? 'Sửa giao dịch' : 'Nhập giao dịch'}</h2>${kieu}
+  return `<div class='the hep'><h2>${F.nhom.length ? `Sửa cả nhóm ${F.nhom.length} dòng` : F.id ? 'Sửa giao dịch' : 'Nhập giao dịch'}</h2>${kieu}
     <label class='o'>Số tiền<input data-f='tien' inputmode='text' autocomplete='off' value='${esc(F.tien)}'></label>
     ${F.kieu === 'chung' ? `<label class='o'>Phần của mình<input data-f='phan' autocomplete='off' placeholder='Ví dụ: 25k' value='${esc(F.phan)}'></label>` : ''}
     <div class='ond'><label class='o'>Nội dung<input data-f='nd' autocomplete='off' value='${esc(F.nd)}'></label><div id='goiy'></div></div>
@@ -1017,8 +1055,8 @@ function veNhap() {
     <label class='o'>${thuong ? 'Bên Có' : F.kieu === 'chung' ? 'Trả từ' : 'Tài khoản của mình'}<select data-f='co'>${luaChon(dCo, F.co)}</select></label>
     <p class='phu'>${dangChia() ? `Ghi thành ${F.chia.length + 1} dòng chi tiêu, cùng ngày và cùng bên Có.` : thuong ? l[3] : F.kieu === 'chung' ? 'Ghi hai dòng chi tiêu: phần của mình, phần còn lại ghi vào mục Gia đình.' : 'Ghi hai dòng: khoản người nhà trả hộ là Quà tặng, rồi chi tiêu cùng số tiền. Số dư tài khoản không đổi.'}</p>
     <div id='hoadon' class='hoadon'></div><div id='nhac'></div>
-    <button class='nut dam' data-v='ghi'>${F.id ? (dangChia() ? `Lưu thành ${F.chia.length + 1} dòng` : 'Lưu thay đổi') : icon('cong') + (dangChia() ? `Ghi ${F.chia.length + 1} dòng vào nhật ký` : 'Ghi vào nhật ký')}</button>
-    ${F.id ? `<div class='hang'><button class='nut' data-v='huySua'>Hủy</button><button class='nut do' data-v='xoaGD'>${icon('xoa')}Xóa</button></div>` : ''}</div>`;
+    <button class='nut dam' data-v='ghi'>${F.id ? (F.nhom.length || soDong() > 1 ? `Lưu thành ${soDong()} dòng` : 'Lưu thay đổi') : icon('cong') + (dangChia() ? `Ghi ${F.chia.length + 1} dòng vào nhật ký` : 'Ghi vào nhật ký')}</button>
+    ${F.id ? `<div class='hang'><button class='nut' data-v='huySua'>Hủy</button><button class='nut do' data-v='xoaGD'>${icon('xoa')}${F.nhom.length ? 'Xóa cả nhóm' : 'Xóa'}</button></div>` : ''}</div>`;
 }
 // Chỉ dòng Lãi vay mới có noLai
 const dongTuF = () => dongGoc().map((g) => Object.assign(g, F.noLai && laLaiVay(g) ? { noLai: F.noLai } : {}, F.hd.length ? { hd: F.hd } : {}));
@@ -1077,13 +1115,17 @@ function ghi() {
   if (loi && lc && lc[0] === loi) return nhacLoi(loi, 'c', [[/./, lc[1]]]);
   if (loi) return nhacLoi(loi, 'f', [[/^Phần của mình/, 'phan'], [/số tiền|Số âm/i, 'tien'], [/nội dung/, 'nd'], [/ngày/i, 'ngay'], [/loại giao dịch/, 'loai'], [/bên Nợ/, 'no'], [/hai bên/, F.no ? 'co' : 'no'], [/./, 'co']]);
   const ds = dongTuF();
+  const idCu = F.nhom.length ? F.nhom : F.id ? [F.id] : [], cu = idCu.map((id) => S.gd.find((x) => x.id === id)).filter(Boolean);
+  // Dòng nào của nhóm thì giữ id của dòng đó, dòng thêm thì id mới. Từ hai dòng trở lên thì có chung mã nhóm.
+  const idDong = dangChia() ? [F.id].concat(F.chia.map((c) => c.id)) : idCu, maNhom = (cu[0] || {}).nhom || maMoi(), nhom = ds.length > 1 ? { nhom: maNhom } : {};
+  const ids = ds.map((g, i) => { const id = idDong[i] || maMoi(); sua('gd', Object.assign({ id }, g, nhom)); return id; });
   if (F.id) {
-    const cu = S.gd.find((x) => x.id === F.id), them = ds.slice(1).map((g) => Object.assign({ id: maMoi() }, g));
-    sua('gd', Object.assign({ id: F.id }, ds[0])); them.forEach((g) => sua('gd', g)); luu(); xongSua();
-    if (!them.length) return bao('Đã lưu thay đổi.');
-    return bao('Đã chia thành ' + ds.length + ' dòng.', 'Hoàn tác', () => { them.forEach((g) => bo('gd', g.id)); sua('gd', Object.assign({}, cu)); luu(); ve(); bao('Đã trả lại như trước khi chia.'); });
+    idCu.filter((id) => !ids.includes(id)).forEach((id) => bo('gd', id)); luu(); xongSua();
+    if (ds.length === 1 && idCu.length === 1) return bao('Đã lưu thay đổi.');
+    return bao(idCu.length === 1 ? 'Đã chia thành ' + ds.length + ' dòng.' : ds.length === 1 ? 'Đã gộp thành 1 dòng.' : 'Đã lưu cả nhóm ' + ds.length + ' dòng.', 'Hoàn tác', () => {
+      ids.filter((id) => !idCu.includes(id)).forEach((id) => bo('gd', id)); cu.forEach((g) => sua('gd', Object.assign({}, g, cu.length > 1 ? { nhom: maNhom } : {}))); luu(); ve(); bao('Đã trả lại như trước khi sửa.');
+    });
   }
-  const ids = ds.map((g) => { const id = maMoi(); sua('gd', Object.assign({ id }, g)); return id; });
   luu();
   // Giữ ngày, kiểu và tài khoản cho lần nhập sau
   F = Object.assign(F0(), { kieu: F.kieu, ngay: F.ngay, co: F.loai === 'Thanh toán chi tiêu' || F.kieu !== 'thuong' ? F.co : '' });
@@ -1114,7 +1156,7 @@ function mucGD(g, ct) {
   const loi = kiemTra(g, ct), am = g.tien < 0, dau = am ? (dauSo(g) === '-' ? '+' : '-') : dauSo(g);
   // Dòng có hóa đơn chứa thêm nút xem ảnh, mà nút không được nằm trong nút, nên cả dòng là div
   const hd = (g.hd || []).length, the = hd ? 'div' : 'button';
-  return `<${the} class='muc ${F.id === g.id ? 'dangsua' : ''}' data-v='suaGD' data-x='${esc(g.id)}' ${hd ? `role='button' tabindex='0'` : ''}>${icon(hinhCua(g))}<span class='ten'>${esc(g.nd)}<small class='${loi ? 'am' : ''}'>${loi ? esc(loi) : esc(g.ctNo) + (g.noLai ? ' của ' + esc(g.noLai) : '') + ' ← ' + esc(g.ctCo)}</small></span>
+  return `<${the} class='muc ${dangSua(g.id) ? 'dangsua' : ''}' data-v='suaGD' data-x='${esc(g.id)}' ${hd ? `role='button' tabindex='0'` : ''}>${icon(hinhCua(g))}<span class='ten'>${esc(g.nd)}<small class='${loi ? 'am' : ''}'>${loi ? esc(loi) : esc(g.ctNo) + (g.noLai ? ' của ' + esc(g.noLai) : '') + ' ← ' + esc(g.ctCo)}</small></span>
     ${hd ? `<button class='ghim' data-v='xemHD' data-x='${esc(g.id)}' aria-label='Xem hóa đơn (${hd} ảnh)'>${icon('ghim')}</button>` : ''}<span class='hien2'>${esc(g.loai)}</span><span class='so ${dau === '-' ? 'am' : ''}'>${dau}${so0(Math.abs(g.tien))}</span></${the}>`;
 }
 function veQuan() {
@@ -1122,7 +1164,7 @@ function veQuan() {
   const o = (t, x, mau) => `<div class='the'><span class='phu'>${t}</span><b class='${mau || mauSo(x)}'>${so0(x)}</b></div>`;
   const tien = R.A.filter((x) => x.k === 'ct' && ct.some((d) => d.nhom === 'Tiền' && d.ten === x.ten) && !laNA(x.ten));
   const no = S.no.map((n) => { const l = lichNo(n, S.kyDau); return l && Object.assign({ n }, tomTatNo(l, xem.thang)); }).filter((x) => x && x.toi).sort((a, b) => (a.toi < b.toi ? -1 : 1)).slice(0, 5);
-  const gan = S.gd.filter((g) => g.ngay.slice(0, 7) === xem.thang).sort((a, b) => (a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : b.t - a.t))
+  const gan = S.gd.filter((g) => g.ngay.slice(0, 7) === xem.thang).sort(moiTruoc)
     .slice(0, window.innerWidth < 900 ? 5 : Math.max(5, Math.ceil((tien.length * 50 + no.length * 70 + 90) / 70) + 1));
   return chonThang() + theLech() + `<div class='the tong'><span class='phu'>Tài sản ròng cuối tháng ${vnThang(xem.thang)}</span><div class='lon ${mauSo(nay(c.rong))}'>${so0(nay(c.rong))}</div>
     <span class='phu'>${lamTron(doi) === 0 ? 'Không đổi so với tháng trước' : (doi > 0 ? 'Tăng ' : 'Giảm ') + so0(Math.abs(doi)) + ' so với tháng trước'}</span></div>
@@ -1138,7 +1180,7 @@ function locGD() {
   return S.gd.filter((g) => (!xem.locThang || g.ngay.slice(0, 7) === xem.locThang) &&
     (!xem.loc || (xem.loc === '!' ? kiemTra(g, ct) : xem.loc === '?' ? laiChuaGan(g) : g.ctNo === xem.loc || g.ctCo === xem.loc)) &&
     (!k || boDau([g.nd, g.loai, g.ctNo, g.noLai || '', g.ctCo, vnNgay(g.ngay)].join(' ')).includes(k) || (/^\d{3,}$/.test(soTim) && String(g.tien).includes(soTim))))
-    .sort((a, b) => (a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : b.t - a.t));
+    .sort(moiTruoc);
 }
 function veDsGD() {
   const ds = locGD(), ct = chiTiet(S.dm);
@@ -1481,8 +1523,8 @@ const VIEC = {
   boChia: (i) => { F.chia.splice(Number(i), 1); ve(); },
   ghi, luuNo, ketNoi,
   huySua: xongSua,
-  suaGD: (id) => { const g = S.gd.find((x) => x.id === id), oDay = dangO()[0] === 'dongtien'; if (!F.id) { nhapDo = F; cuonCu = oDay ? window.scrollY : null; } F = { id, kieu: 'thuong', ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so0(g.tien) === '-' ? '0' : so0(g.tien), phan: '', no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '', hd: g.hd || [], chia: [] }; if (!oDay) return (location.hash = 'dongtien'); ve(); window.scrollTo(0, 0); },
-  xoaGD: () => { const g = S.gd.find((x) => x.id === F.id); bo('gd', g.id); luu(); xongSua(); bao('Đã xóa giao dịch.', 'Hoàn tác', () => { sua('gd', g); luu(); ve(); }); },
+  suaGD: (id) => { const oDay = dangO()[0] === 'dongtien'; if (!F.id) { nhapDo = F; cuonCu = oDay ? window.scrollY : null; } F = moSua(id); if (!oDay) return (location.hash = 'dongtien'); ve(); window.scrollTo(0, 0); },
+  xoaGD: () => { const ds = S.gd.filter((x) => dangSua(x.id)); ds.forEach((g) => bo('gd', g.id)); luu(); xongSua(); bao(ds.length > 1 ? 'Đã xóa cả nhóm ' + ds.length + ' dòng.' : 'Đã xóa giao dịch.', 'Hoàn tác', () => { ds.forEach((g) => sua('gd', g)); luu(); ve(); }); },
   xemHD: (id) => { hopAnh(S.gd.find((x) => x.id === id).hd, [['Đóng', 'dam']]); },
   anhF: async (id) => { const f = F; if ((await hopAnh([id], [['Đóng', 'dam'], ['Gỡ ảnh khỏi giao dịch', 'do']])) === 1) { f.hd = f.hd.filter((x) => x !== id); veHD(); if (f.id) bao('Bấm Lưu thay đổi để gỡ hẳn.'); } },
   phongAnh: (x, e) => e.classList.toggle('to'),

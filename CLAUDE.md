@@ -16,7 +16,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Ảnh hóa đơn: giao dịch chỉ giữ mã ảnh trong hd (không có ảnh thì không có hd). Ảnh nằm trong IndexedDB mie2_anh của máy và ở hoadon/<mã>.jpg trên kho riêng tư, gửi sau khi gửi sổ. Không để ảnh trong so.json hay localStorage. Gỡ ảnh chỉ bỏ mã, file trên kho giữ nguyên.
 - Mỗi dòng có id và t (lúc sửa cuối). Sửa bằng sua(), xóa bằng bo(), rồi gọi luu(). Đi đường khác thì đồng bộ sẽ sai.
 - Đổi cấu trúc dữ liệu thì phải đọc được sổ cũ. Không đổi tên các khóa lưu bắt đầu bằng mie2_.
-- Chia nhiều mục: một lần chi ghi thành nhiều dòng độc lập, nội dung có đuôi (1/3), (2/3), (3/3), chung ngày, bên Có và ảnh. Mục đầu nhận phần còn lại nên tổng luôn khớp. Không có trường riêng để nối các dòng.
+- Nhóm: chia nhiều mục, trả chung và người nhà trả ghi thành nhiều dòng, nội dung có đuôi (1/3), (2/3), (3/3), chung ngày, tài khoản và ảnh, cùng mã nhom. Mở một dòng thì sửa hoặc xóa cả nhóm. Dòng cũ không có nhom thì nhomCua() ghép theo nội dung, không chắc thì sửa từng dòng. Chia nhiều mục: mục đầu nhận phần còn lại nên tổng luôn khớp.
 ## Cách tính
 - Mọi con số lấy từ PHẦN TÍNH. Phần này đã so khớp với file Excel gốc, sửa thì phải so lại nhiều tháng.
 - Không làm tròn trong phép tính, chỉ làm tròn khi hiển thị. Quản lý nợ hiển thị đến nghìn.
