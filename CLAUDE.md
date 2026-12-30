@@ -8,7 +8,8 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 ## Các file
 - index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: font, CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
 - sw.js: giúp app mở được khi mất mạng, khi mạng chậm quá 4 giây, hoặc khi địa chỉ cũ báo lỗi sau khi dời app.
-- Hình app: sóng và đồng tiền, PNG 180x180 nhúng ở hai thẻ link đầu index.html, nền trắng, màu #034D57, #4B8791, #E8A671.
+- app.webmanifest: tên, hình và trang mở đầu khi thêm app vào màn hình chính hoặc Dock.
+- Hình app: sóng và đồng tiền. icon-180.png, icon-512.png dùng cho màn hình chính và Dock (Safari cần file riêng, không nhận ảnh nhúng). Hình trên tab và trong menu nhúng ở thẻ link rel='icon'. Đổi hình thì đổi cả ba, nền trắng, màu #034D57, #4B8791, #E8A671.
 - Dữ liệu nằm ở một kho riêng tư khác, file so.json. Mã truy cập chỉ lưu trong máy người dùng.
 ## Dữ liệu
 - S.gd: giao dịch, gồm ngay, nd (nội dung), loai, tien, nhomNo, ctNo, nhomCo, ctCo.
