@@ -140,6 +140,20 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
 #bao[hidden] { display: none; }
 .muc > button.ghim { margin: -10px -10px; color: var(--vua); }
 div.muc[data-v] { cursor: pointer; }
+/* Chia một lần chi thành nhiều mục */
+.them { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border-radius: 22px; color: var(--dam); font-size: 14px; font-weight: 500; }
+.ono .them { margin: -8px 0 6px; }
+.chia { margin-bottom: 8px; }
+.chia .dau { font-size: 14px; font-weight: 500; color: var(--dam); }
+.dongchia { display: grid; grid-template-columns: minmax(0, 1fr) 120px 36px; gap: 0 4px; align-items: center; }
+.dongchia label.o { margin-bottom: 8px; }
+.dongchia label.o select { padding-left: 12px; padding-right: 23px; background-position: right 9px center; text-overflow: ellipsis; }
+.dongchia label.o input { padding: 9px 10px; text-align: right; }
+.dongchia .con { padding: 0 11px 4px 0; text-align: right; font-weight: 500; }
+.dongchia .con small { display: block; font-size: 14px; font-weight: 400; color: var(--mo); white-space: nowrap; }
+.dongchia .con.am small { color: var(--am); }
+.dongchia button { display: grid; place-items: center; width: 100%; height: 44px; margin-bottom: 4px; border-radius: 22px; color: var(--mo); }
+.dongchia #nhac { grid-column: 1 / -1; order: 1; }
 .hoadon { margin-bottom: 12px; font-size: 14px; font-weight: 500; color: var(--dam); }
 .hoadon .nut { margin: 4px 0 0; font-size: 16px; }
 .dsanh { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
@@ -208,6 +222,9 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .khungnhap .hang { order: 3; }
   #nhac { order: 4; }
   #nhac:not(:empty) { margin-top: 10px; }
+  .chia { grid-column: 1 / -1; margin-bottom: 14px; border: 1px solid var(--vien); border-radius: 20px; padding: 14px 16px 6px; }
+  .chia .cac { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+  .dongchia { grid-template-columns: minmax(0, 1fr) 160px 40px; gap: 0 6px; }
   .ond { position: relative; }
   .ond .goiy { position: absolute; z-index: 4; top: 100%; left: 0; right: 0; box-shadow: 0 4px 16px rgba(3, 77, 87, .16); }
   .ond:not(:focus-within):not(:hover) .goiy { display: none; }
@@ -637,7 +654,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '4.1', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '4.2', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -892,7 +909,7 @@ function ve() {
   const trong = !S.gd.length && !S.dm.length && t !== 'dongbo';
   $('main').innerHTML = trong ? veBatDau() : { dongtien: veDongTien, quan: veQuan, baocao: veBaoCao, them: veThem, no: () => (con ? veMotNo(con) : veNo()), danhmuc: veDanhMuc, dongbo: veDuLieu }[t]();
   document.querySelectorAll('.cuon.cuoi').forEach(chiaCot);
-  vuaCot(); veHD();
+  vuaCot(); veHD(); veConLai();
   const chip = $('.vien .chon'); if (chip) chip.parentNode.scrollLeft = chip.offsetLeft - 60;
   veMau();
 }
@@ -933,8 +950,13 @@ const chonThang = () => { const ds = dsThang(); if (!ds.includes(xem.thang)) ds.
   return `<div class='chonthang hep'><button data-v='thangLui' aria-label='Tháng trước'>${icon('lui')}</button><select data-d='thang' aria-label='Tháng'>` +
   ds.map((m) => `<option value='${m}' ${m === xem.thang ? 'selected' : ''}>Tháng ${vnThang(m)}</option>`).join('') + `</select><button data-v='thangToi' aria-label='Tháng sau'>${icon('toi')}</button>${xem.thang === thangNay() ? '' : `<button class='nay' data-v='veThangNay'>Tháng này</button>`}</div>`; };
 // ---------- Trang Nhập ----------
-const F0 = () => ({ id: null, kieu: 'thuong', ngay: homNay(), nd: '', loai: 'Thanh toán chi tiêu', tien: '', phan: '', no: '', co: '', noLai: '', hd: [] });
+const F0 = () => ({ id: null, kieu: 'thuong', ngay: homNay(), nd: '', loai: 'Thanh toán chi tiêu', tien: '', phan: '', no: '', co: '', noLai: '', hd: [], chia: [] });
 let F = F0();
+// Chia một lần chi thành nhiều mục: F.no nhận phần còn lại, F.chia là các mục thêm { no, tien }. Lãi vay phải gắn với khoản nợ nên không chia chung.
+const LAI_VAY = 'Chi phí tài chính|Lãi vay';
+const coTheChia = () => F.kieu === 'thuong' && F.loai === 'Thanh toán chi tiêu' && F.no !== LAI_VAY;
+const dangChia = () => F.kieu === 'thuong' && F.loai === 'Thanh toán chi tiêu' && F.chia.length > 0;
+const tienMuc1 = () => { const t = docTien(F.tien); return t === null ? null : t - F.chia.reduce((s, c) => s + (docTien(c.tien) || 0), 0); };
 const cap = (nhom, ten) => nhom + '|' + ten;
 const tach = (s) => { const i = s.indexOf('|'); return i < 0 ? ['', ''] : [s.slice(0, i), s.slice(i + 1)]; };
 function luaChon(ds, chon) {
@@ -947,7 +969,7 @@ function haiDs() {
   const ct = chiTiet(S.dm);
   if (F.kieu === 'chung') return [theoMa(ct, 'CT-TIEU'), theoMa(ct, 'TIEN-THE')];
   if (F.kieu === 'nha') return [theoMa(ct, 'CT-TIEU'), theoMa(ct, 'TS-TIEN')];
-  return [dsNo(ct, F.loai), dsCo(ct, F.loai, ...tach(F.no))];
+  return [dsNo(ct, F.loai).filter((x) => !dangChia() || cap(x.nhom, x.ten) !== LAI_VAY), dsCo(ct, F.loai, ...tach(F.no))];
 }
 function chinhF() {
   const giu = (ds, v) => { const dung = ds.filter((x) => !laNA(x.ten)).map((x) => cap(x.nhom, x.ten)); return dung.includes(v) ? v : dung.length === 1 ? dung[0] : ''; };
@@ -960,7 +982,22 @@ function oNoLai() {
   const ds = [...new Set(dsVay().map((d) => d.ten).concat(F.noLai || []))];
   return `<label class='o'>Lãi của khoản nợ nào<select data-f='noLai'><option value=''>${ds.length ? 'Chưa chọn' : 'Chưa có khoản vay nào trong Danh mục'}</option>${ds.map((t) => `<option value='${esc(t)}' ${t === F.noLai ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
 }
-// Khung nhập và nhật ký chung một trang. Máy rộng thì hai cột, hẹp thì khung nhập ở trên.
+function veChia(ds) {
+  return `<div class='chia'><div class='dau'></div><div class='cac'>
+    <div class='dongchia'><label class='o'><select data-f='no' aria-label='Mục 1'>${luaChon(ds, F.no)}</select></label><div class='con' aria-live='polite'></div></div>
+    ${F.chia.map((c, i) => `<div class='dongchia'><label class='o'><select data-c='no${i}' aria-label='Mục ${i + 2}'>${luaChon(ds, c.no)}</select></label><label class='o'><input data-c='tien${i}' autocomplete='off' placeholder='Số tiền' aria-label='Số tiền mục ${i + 2}' value='${esc(c.tien)}'></label><button data-v='boChia' data-x='${i}' aria-label='Bỏ mục ${i + 2}'>${icon('dong')}</button></div>`).join('')}
+    </div><button class='them' data-v='themChia'>${icon('cong')}Thêm mục</button></div>`;
+}
+// Cập nhật phần còn lại trong lúc gõ, không vẽ lại các ô
+function veConLai() {
+  const e = $('.chia .con');
+  if (!e) return;
+  const t = docTien(F.tien), c = tienMuc1(), qua = t !== null && c * t <= 0;
+  e.className = 'con' + (qua ? ' am' : '');
+  e.innerHTML = `${c === null ? '-' : so0(c)}<small>${qua && t ? 'chia quá tổng' : 'phần còn lại'}</small>`;
+  $('.chia .dau').textContent = `Chia ${t === null ? 'số tiền' : so0(t)} vào ${F.chia.length + 1} mục`;
+}
+// Khung nhập ở trên, nhật ký ở dưới, chung một trang
 const veDongTien = () => `<div class='khungnhap'>${veNhap()}</div><section id='dsnk'><h2>Nhật ký</h2>${veNhatKy()}</section>`;
 // Đang nhập dở mà mở một dòng ra sửa thì cất phần nhập dở, sửa xong lấy lại. cuonCu: chỗ đang xem trong nhật ký trước khi sửa.
 let nhapDo = null, cuonCu = null;
@@ -976,17 +1013,21 @@ function veNhap() {
     <div class='ond'><label class='o'>Nội dung<input data-f='nd' autocomplete='off' value='${esc(F.nd)}'></label><div id='goiy'></div></div>
     <label class='o'>Ngày<input type='date' data-f='ngay' value='${F.ngay}'></label>
     ${thuong ? `<label class='o'>Loại giao dịch<select data-f='loai'>${LOAI.map((x) => `<option ${x[0] === F.loai ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></label>` : ''}
-    <label class='o'>${thuong ? 'Bên Nợ' : 'Chi vào mục'}<select data-f='no'>${luaChon(dNo, F.no)}</select></label>${oNoLai()}
+    ${dangChia() ? veChia(dNo) : `<div class='ono'><label class='o'>${thuong ? 'Bên Nợ' : 'Chi vào mục'}<select data-f='no'>${luaChon(dNo, F.no)}</select></label>${coTheChia() ? `<button class='them' data-v='themChia'>${icon('cong')}Chia nhiều mục</button>` : ''}</div>${oNoLai()}`}
     <label class='o'>${thuong ? 'Bên Có' : F.kieu === 'chung' ? 'Trả từ' : 'Tài khoản của mình'}<select data-f='co'>${luaChon(dCo, F.co)}</select></label>
-    <p class='phu'>${thuong ? l[3] : F.kieu === 'chung' ? 'Ghi hai dòng chi tiêu: phần của mình, phần còn lại ghi vào mục Gia đình.' : 'Ghi hai dòng: khoản người nhà trả hộ là Quà tặng, rồi chi tiêu cùng số tiền. Số dư tài khoản không đổi.'}</p>
+    <p class='phu'>${dangChia() ? `Ghi thành ${F.chia.length + 1} dòng chi tiêu, cùng ngày và cùng bên Có.` : thuong ? l[3] : F.kieu === 'chung' ? 'Ghi hai dòng chi tiêu: phần của mình, phần còn lại ghi vào mục Gia đình.' : 'Ghi hai dòng: khoản người nhà trả hộ là Quà tặng, rồi chi tiêu cùng số tiền. Số dư tài khoản không đổi.'}</p>
     <div id='hoadon' class='hoadon'></div><div id='nhac'></div>
-    <button class='nut dam' data-v='ghi'>${F.id ? 'Lưu thay đổi' : icon('cong') + 'Ghi vào nhật ký'}</button>
+    <button class='nut dam' data-v='ghi'>${F.id ? (dangChia() ? `Lưu thành ${F.chia.length + 1} dòng` : 'Lưu thay đổi') : icon('cong') + (dangChia() ? `Ghi ${F.chia.length + 1} dòng vào nhật ký` : 'Ghi vào nhật ký')}</button>
     ${F.id ? `<div class='hang'><button class='nut' data-v='huySua'>Hủy</button><button class='nut do' data-v='xoaGD'>${icon('xoa')}Xóa</button></div>` : ''}</div>`;
 }
 // Chỉ dòng Lãi vay mới có noLai
 const dongTuF = () => dongGoc().map((g) => Object.assign(g, F.noLai && laLaiVay(g) ? { noLai: F.noLai } : {}, F.hd.length ? { hd: F.hd } : {}));
 function dongGoc() {
   const tien = docTien(F.tien), [nhomNo, ctNo] = tach(F.no), [nhomCo, ctCo] = tach(F.co), chung = { ngay: F.ngay, loai: F.loai, tien, nhomNo, ctNo, nhomCo, ctCo }, nd = F.nd.trim();
+  if (dangChia()) {
+    return [{ no: F.no, tien: tienMuc1() }].concat(F.chia.map((c) => ({ no: c.no, tien: docTien(c.tien) }))).map((c, i, ds) =>
+      Object.assign({ nd: nd + ` (${i + 1}/${ds.length})` }, chung, { tien: c.tien, nhomNo: tach(c.no)[0], ctNo: tach(c.no)[1] }));
+  }
   if (F.kieu === 'thuong') return [Object.assign({ nd }, chung)];
   chung.loai = 'Thanh toán chi tiêu';
   if (F.kieu === 'chung') {
@@ -997,6 +1038,18 @@ function dongGoc() {
   return [Object.assign({}, chung, { nd: nd + ' (1/2): người nhà trả hộ', loai: 'Nhận thu nhập chủ động', nhomNo: nhomCo, ctNo: ctCo, nhomCo: 'Thu nhập chủ động', ctCo: 'Quà tặng' }),
     Object.assign({}, chung, { nd: nd + ' (2/2): phần của mình' })];
 }
+// Lỗi ở phần chia mục: [câu nhắc, tên ô]
+function loiChia() {
+  if (!dangChia()) return null;
+  const t = docTien(F.tien);
+  for (let i = 0; i < F.chia.length; i++) {
+    const c = F.chia[i], x = docTien(c.tien);
+    if (!c.no) return [`Chọn mục ${i + 2}, hoặc bấm dấu x để bỏ`, 'no' + i];
+    if (x === null) return [c.tien.trim() ? 'Số tiền chưa đúng, ví dụ 50000, 50k hoặc 1,5tr' : `Nhập số tiền cho ${tach(c.no)[1]}`, 'tien' + i];
+    if (x * t <= 0) return [t < 0 ? 'Tổng là số âm nên từng mục cũng phải là số âm' : 'Số tiền từng mục phải lớn hơn 0', 'tien' + i];
+  }
+  return tienMuc1() * t <= 0 ? [`Các mục thêm phải ít hơn tổng ${so0(t)}, để còn phần cho mục đầu tiên`, 'tien' + (F.chia.length - 1)] : null;
+}
 function loiF() {
   const t = docTien(F.tien);
   if (!F.tien.trim()) return 'Thiếu số tiền';
@@ -1006,6 +1059,7 @@ function loiF() {
   if (F.kieu === 'nha' && t < 0) return 'Số tiền phải lớn hơn 0';
   if (!F.nd.trim()) return 'Thiếu nội dung';
   if (!F.no || !F.co) return 'Chọn đủ hai bên';
+  if (loiChia()) return loiChia()[0];
   const ct = chiTiet(S.dm);
   return dongTuF().map((g) => kiemTra(g, ct)).find((x) => x) || '';
 }
@@ -1019,12 +1073,15 @@ function nhacLoi(loi, loaiO, ds) {
 function xoaNhac() { if ($('#nhac')) $('#nhac').innerHTML = ''; document.querySelectorAll('.sai').forEach((o) => { o.classList.remove('sai'); o.removeAttribute('aria-invalid'); }); }
 function ghi() {
   if (dangAnh) return bao('Đang xử lý ảnh, chờ một chút rồi bấm lại.');
-  const loi = loiF();
+  const loi = loiF(), lc = loiChia();
+  if (loi && lc && lc[0] === loi) return nhacLoi(loi, 'c', [[/./, lc[1]]]);
   if (loi) return nhacLoi(loi, 'f', [[/^Phần của mình/, 'phan'], [/số tiền|Số âm/i, 'tien'], [/nội dung/, 'nd'], [/ngày/i, 'ngay'], [/loại giao dịch/, 'loai'], [/bên Nợ/, 'no'], [/hai bên/, F.no ? 'co' : 'no'], [/./, 'co']]);
   const ds = dongTuF();
   if (F.id) {
-    sua('gd', Object.assign({ id: F.id }, ds[0])); luu(); xongSua();
-    return bao('Đã lưu thay đổi.');
+    const cu = S.gd.find((x) => x.id === F.id), them = ds.slice(1).map((g) => Object.assign({ id: maMoi() }, g));
+    sua('gd', Object.assign({ id: F.id }, ds[0])); them.forEach((g) => sua('gd', g)); luu(); xongSua();
+    if (!them.length) return bao('Đã lưu thay đổi.');
+    return bao('Đã chia thành ' + ds.length + ' dòng.', 'Hoàn tác', () => { them.forEach((g) => bo('gd', g.id)); sua('gd', Object.assign({}, cu)); luu(); ve(); bao('Đã trả lại như trước khi chia.'); });
   }
   const ids = ds.map((g) => { const id = maMoi(); sua('gd', Object.assign({ id }, g)); return id; });
   luu();
@@ -1033,7 +1090,8 @@ function ghi() {
   ve();
   bao('Đã ghi ' + ds.length + ' dòng.', 'Hoàn tác', () => { ids.forEach((id) => bo('gd', id)); luu(); ve(); bao('Đã xóa phần vừa ghi.'); });
 }
-// Gợi ý theo nội dung đã từng ghi
+// Gợi ý theo nội dung đã từng ghi. Lần chi đã chia nhiều mục thì chỉ gợi ý theo dòng đầu, bỏ đuôi (1/3).
+const ndGoc = (g) => g.nd.replace(/^thử: */, '').replace(/ \(1\/\d+\)$/, '');
 function veGoiY() {
   const e = $('#goiy'), k = boDau(F.nd);
   if (!e) return;
@@ -1042,8 +1100,8 @@ function veGoiY() {
   // Điểm cao trước: nội dung bắt đầu bằng chữ đang gõ, rồi có từ bắt đầu bằng chữ đó. Gõ đúng dấu thì được ưu tiên.
   const diem = (chu, k1) => (chu.startsWith(k1) ? 3 : (' ' + chu).includes(' ' + k1) ? 2 : 0);
   for (let i = S.gd.length - 1; i >= 0; i--) {
-    const g = S.gd[i], nd = g.nd.replace(/^thử: */, ''), khongDau = boDau(nd);
-    if (co.has(khongDau) || !khongDau.includes(k) || /\(\d\/\d\)|^số dư đầu kỳ/.test(nd)) continue;
+    const g = S.gd[i], nd = ndGoc(g), khongDau = boDau(nd);
+    if (co.has(khongDau) || !khongDau.includes(k) || /\(\d+\/\d+\)|^số dư đầu kỳ/.test(nd)) continue;
     co.set(khongDau, { nd, g, d: diem(khongDau, k) + 4 * diem(nd.normalize('NFC').toLowerCase(), go) });
   }
   const ds = [...co.values()].sort((a, b) => b.d - a.d).slice(0, 4);
@@ -1419,14 +1477,16 @@ const VIEC = {
   nutBao: () => { $('#bao').hidden = true; if (viecBao) viecBao(); },
   soMoi: () => { S.dm = []; [['TS', 'Tiền mặt', 'Trong ví'], ['TS', 'Thẻ ngân hàng', 'Tài khoản chính']].forEach(([ma, c3, c4]) => sua('dm', { id: maMoi(), ma, c3, c4 })); luu(); location.hash = 'danhmuc'; ve(); },
   kieu: (x) => { F.kieu = x; if (x !== 'thuong') F.no = ''; ve(); },
+  themChia: () => { F.chia.push({ no: '', tien: '' }); ve(); },
+  boChia: (i) => { F.chia.splice(Number(i), 1); ve(); },
   ghi, luuNo, ketNoi,
   huySua: xongSua,
-  suaGD: (id) => { const g = S.gd.find((x) => x.id === id), oDay = dangO()[0] === 'dongtien'; if (!F.id) { nhapDo = F; cuonCu = oDay ? window.scrollY : null; } F = { id, kieu: 'thuong', ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so0(g.tien) === '-' ? '0' : so0(g.tien), phan: '', no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '', hd: g.hd || [] }; if (!oDay) return (location.hash = 'dongtien'); ve(); window.scrollTo(0, 0); },
+  suaGD: (id) => { const g = S.gd.find((x) => x.id === id), oDay = dangO()[0] === 'dongtien'; if (!F.id) { nhapDo = F; cuonCu = oDay ? window.scrollY : null; } F = { id, kieu: 'thuong', ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so0(g.tien) === '-' ? '0' : so0(g.tien), phan: '', no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '', hd: g.hd || [], chia: [] }; if (!oDay) return (location.hash = 'dongtien'); ve(); window.scrollTo(0, 0); },
   xoaGD: () => { const g = S.gd.find((x) => x.id === F.id); bo('gd', g.id); luu(); xongSua(); bao('Đã xóa giao dịch.', 'Hoàn tác', () => { sua('gd', g); luu(); ve(); }); },
   xemHD: (id) => { hopAnh(S.gd.find((x) => x.id === id).hd, [['Đóng', 'dam']]); },
   anhF: async (id) => { const f = F; if ((await hopAnh([id], [['Đóng', 'dam'], ['Gỡ ảnh khỏi giao dịch', 'do']])) === 1) { f.hd = f.hd.filter((x) => x !== id); veHD(); if (f.id) bao('Bấm Lưu thay đổi để gỡ hẳn.'); } },
   phongAnh: (x, e) => e.classList.toggle('to'),
-  goiY: (id) => { const g = S.gd.find((x) => x.id === id), chung = F.kieu !== 'thuong'; F.nd = g.nd.replace(/^thử: */, ''); if (!chung) F.loai = g.loai; F.no = cap(g.nhomNo, g.ctNo); F.co = cap(g.nhomCo, g.ctCo); F.noLai = g.noLai || ''; ve(); },
+  goiY: (id) => { const g = S.gd.find((x) => x.id === id), chung = F.kieu !== 'thuong'; F.nd = ndGoc(g); if (!chung) F.loai = g.loai; F.no = cap(g.nhomNo, g.ctNo); F.co = cap(g.nhomCo, g.ctCo); F.noLai = g.noLai || ''; ve(); },
   locTK: (x) => { xem.loc = x; xem.locThang = ''; xem.tim = ''; },
   hienThem: () => { xem.hien += 200; $('#dsgd').innerHTML = veDsGD(); },
   thangLui: () => { xem.thang = congThang(xem.thang, -1); ve(); },
@@ -1478,7 +1538,8 @@ const VIEC = {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) VIEC[b.dataset.v](b.dataset.x, b); });
 document.addEventListener('input', (e) => {
   const d = e.target.dataset;
-  if (d.f && e.target.tagName === 'INPUT') { F[d.f] = e.target.value; if (d.f === 'nd') veGoiY(); xoaNhac(); }
+  if (d.f && e.target.tagName === 'INPUT') { F[d.f] = e.target.value; if (d.f === 'nd') veGoiY(); if (d.f === 'tien') veConLai(); xoaNhac(); }
+  if (d.c && e.target.tagName === 'INPUT') { F.chia[d.c.slice(4)].tien = e.target.value; veConLai(); xoaNhac(); }
   if (d.n) xoaNhac();
   if (d.d === 'tim') { xem.tim = e.target.value; xem.hien = 100; $('#dsgd').innerHTML = veDsGD(); }
 });
@@ -1488,6 +1549,8 @@ document.addEventListener('change', (e) => {
   if (o.id === 'tepAnh' && o.files.length) themAnh([...o.files]);
   if (d.f && o.tagName === 'SELECT') { F[d.f] = o.value; if (d.f === 'loai') { F.no = ''; F.co = ''; } if (d.f !== 'co') ve(); }
   if ((d.f === 'tien' || d.f === 'phan') && docTien(o.value) !== null) { o.value = docTien(o.value).toLocaleString('en-US'); F[d.f] = o.value; }
+  if (d.c && o.tagName === 'SELECT') { F.chia[d.c.slice(2)].no = o.value; xoaNhac(); }
+  if (d.c && o.tagName === 'INPUT' && docTien(o.value) !== null) { o.value = docTien(o.value).toLocaleString('en-US'); F.chia[d.c.slice(4)].tien = o.value; }
   if (d.d === 'thang') { xem.thang = o.value; ve(); }
   if (d.d === 'loc' || d.d === 'locThang') { xem[d.d] = o.value; xem.hien = 100; $('#dsgd').innerHTML = veDsGD(); }
   if (d.d === 'kyDau') { S.kyDau = o.value; S.t = Date.now(); luu(); ve(); }
@@ -1504,7 +1567,7 @@ document.addEventListener('change', (e) => {
     const y = window.scrollY, x = $('#lich') ? $('#lich').scrollLeft : 0; ve(); window.scrollTo(0, y); if ($('#lich')) $('#lich').scrollLeft = x;
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.f && e.target.tagName === 'INPUT') { e.target.blur(); ghi(); } if (e.key === 'Enter' && e.target.matches('div.muc[data-v]')) e.target.click(); if (e.key === 'Escape' && $('.nen')) $('.nen').click(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target.dataset.f || e.target.dataset.c) && e.target.tagName === 'INPUT') { e.target.blur(); ghi(); } if (e.key === 'Enter' && e.target.matches('div.muc[data-v]')) e.target.click(); if (e.key === 'Escape' && $('.nen')) $('.nen').click(); });
 window.addEventListener('hashchange', () => {
   if (dangO()[0] !== 'dongtien' && F.id) thoiSua();
   if (dangO()[0] !== 'no') N = null;
