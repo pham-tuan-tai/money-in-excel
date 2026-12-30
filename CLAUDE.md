@@ -17,6 +17,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - S.no: khoản vay và số tiền trả gốc theo tháng. S.xoa: dấu vết các dòng đã xóa.
 - Ảnh hóa đơn: giao dịch chỉ giữ mã ảnh trong hd (không có ảnh thì không có hd). Ảnh nằm trong IndexedDB mie2_anh của máy và ở hoadon/<mã>.jpg trên kho riêng tư, gửi sau khi gửi sổ. Không để ảnh trong so.json hay localStorage. Gỡ ảnh chỉ bỏ mã, file trên kho giữ nguyên.
 - Mỗi dòng có id và t (lúc sửa cuối). Sửa bằng sua(), xóa bằng bo(), rồi gọi luu(). Đi đường khác thì đồng bộ sẽ sai.
+- Số khởi đầu: nhập trong hộp thêm hoặc sửa tên ở Danh mục (hoiTen, ghiKD), lưu thành dòng Tài sản khởi đầu hoặc Nợ khởi đầu ở S.gd, không lưu ở S.dm. Tên có từ hai dòng khởi đầu thì sửa ở nhật ký.
 - Đối chiếu số dư: tên ở S.dm có thể có khopNgay, khopLuc, khopDu (lần khớp gần nhất với ngân hàng). Phần đang nhập dở nằm ở mie2_nhapdo của máy, không ghi vào sổ.
 - Đồng bộ: mọi lần gọi GitHub có hạn giờ. GOC.thu là mốc của lần gửi chưa rõ kết quả, để không báo nhầm hai máy cùng sửa.
 - Dữ liệu mẫu: địa chỉ có ?mau thì MAU là true, sổ do soMau() tạo trong bộ nhớ, 18 tháng tính lùi từ hôm nay, toàn hư cấu. Khi MAU thì không được ghi localStorage (trừ màu giao diện), IndexedDB hay gọi GitHub. Thêm tính năng mới thì thêm ví dụ vào soMau(), chụp hình và xem thử bằng bộ này.

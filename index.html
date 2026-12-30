@@ -55,6 +55,7 @@ h2.cap1 { font-size: 22px; font-weight: 400; margin: 10px 0; }
 h2.cap1:first-child { margin-top: 0; }
 h3 { font-size: 16px; font-weight: 400; }
 .muc.cap4 { padding-left: 34px; color: var(--mo); }
+.muc.cap4 .phu { white-space: nowrap; }
 #mau { display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--mo); padding: 8px 0; text-align: right; }
 #mau svg.i { width: 18px; height: 18px; }
 #mau.loi { color: var(--am); font-weight: 500; }
@@ -762,7 +763,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '5.4', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '5.5', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1177,8 +1178,8 @@ const HUONG_DAN = [
   ['Bắt đầu', [
     ['quan', 'Xem thử trước khi dùng', ['Vào <b>Dữ liệu</b>, bấm <b>Xem dữ liệu mẫu</b>. Đây là sổ hư cấu 18 tháng, sửa xóa thoải mái.', 'Bấm <b>Thoát</b> ở dải vàng phía trên để về sổ của mình. Hai sổ tách hẳn nhau.']],
     ['manhinh', 'Đưa app ra màn hình chính', ['iPhone: mở link bằng Safari, bấm nút <b>Chia sẻ</b>, chọn <b>Thêm vào MH chính</b>.', 'Mac: mở bằng Safari, vào menu <b>Tệp</b>, chọn <b>Thêm vào Dock</b>.', 'Nên làm bước này <b>trước khi nhập liệu</b>, rồi luôn mở app từ biểu tượng đó. App ở màn hình chính và app trong Safari giữ hai sổ riêng.']],
-    ['danhmuc', 'Tạo tài khoản và khoản nợ', ['Ở màn hình Bắt đầu, bấm <b>Tạo sổ mới từ đầu</b>. App tạo sẵn <b>Trong ví</b> và <b>Tài khoản chính</b>.', 'Vào <b>Danh mục</b>, bấm dấu cộng để thêm ngân hàng, ví điện tử, thẻ tín dụng, khoản đầu tư, khoản vay. Bấm bút chì để đổi tên.', 'Nhóm thu nhập và chi tiêu có sẵn, không cần tạo.']],
-    ['Tiền mặt', 'Nhập số dư ban đầu', ['Vào <b>Dòng tiền</b>, chọn loại <b>Tài sản khởi đầu</b>, nhập số tiền đang có, <b>Bên Nợ</b> là tài khoản đó. Mỗi tài khoản một lần.', 'Đang nợ thẻ hay nợ vay thì chọn loại <b>Nợ khởi đầu</b>, <b>Bên Có</b> là khoản nợ đó.']]
+    ['danhmuc', 'Tạo tài khoản và khoản nợ', ['Ở màn hình Bắt đầu, bấm <b>Tạo sổ mới từ đầu</b>. App tạo sẵn <b>Trong ví</b> và <b>Tài khoản chính</b>.', 'Vào <b>Danh mục</b>, bấm dấu cộng để thêm ngân hàng, ví điện tử, thẻ tín dụng, khoản đầu tư, khoản vay. Bấm vào tên có bút chì để đổi tên.', 'Nhóm thu nhập và chi tiêu có sẵn, không cần tạo.']],
+    ['Tiền mặt', 'Nhập số dư ban đầu', ['Vào <b>Danh mục</b>. Thêm tên mới thì nhập luôn số tiền đang có hoặc đang nợ, cùng ngày bắt đầu.', 'Tên đã có sẵn thì bấm vào tên đó để nhập. Muốn sửa số cũng bấm vào đây.', 'App tự ghi dòng <b>Tài sản khởi đầu</b> hoặc <b>Nợ khởi đầu</b> vào nhật ký. Số khởi đầu là số lúc bắt đầu ghi sổ, không phải số dư hiện tại.']]
   ]],
   ['Ghi hằng ngày', [
     ['nhap', 'Ghi một khoản chi', ['Vào <b>Dòng tiền</b>, nhập số tiền, nội dung, ngày.', '<b>Bên Nợ</b> là tiền đi vào đâu, ví dụ Ăn uống. <b>Bên Có</b> là tiền lấy từ đâu, ví dụ Tiền mặt.', 'Số tiền gõ tắt được: <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', 'Được hoàn tiền thì ghi số âm vào đúng mục đã chi, ví dụ <b>-200k</b>.']],
@@ -1740,26 +1741,60 @@ function veDanhMuc() {
   const the = ([ma, , nhom, ds], i) => { const sua4 = ma === 'TS' || ma === 'NO';
     return `<div class='the' style='order:${i}'><h2>${nhom}</h2>` + ds.map((c3) =>
       `<div class='muc'>${icon(c3)}<h3 class='ten'>${c3}</h3>${sua4 ? `<button data-v='themDM' data-x='${ma}|${c3}' aria-label='Thêm ${c3}'>${icon('cong')}</button>` : ''}</div>` +
-      (sua4 ? ct.filter((x) => x.ma === ma && x.c3 === c3 && x.c4 !== 'n/a').map((x) => `<button class='muc cap4' data-v='suaDM' data-x='${esc(x.id)}'><span class='ten'>${esc(x.c4)}</span>${icon('nhap')}</button>`).join('') : '')).join('') + `</div>`; };
+      (sua4 ? ct.filter((x) => x.ma === ma && x.c3 === c3 && x.c4 !== 'n/a').map((x) => `<button class='muc cap4' data-v='suaDM' data-x='${esc(x.id)}'><span class='ten'>${esc(x.c4)}</span>${chuKD(x.ten)}${icon('nhap')}</button>`).join('') : '')).join('') + `</div>`; };
   return ['TS', 'NO', 'TN', 'CT'].map((ma) => { const ds = KHUNG.filter((k) => k[0] === ma), t = ds.map(the);
       const cot = chiaDoi(t.map((x) => 1.6 + x.split("class='muc'").length - 1));
-      return `<h2 class='cap1'>${ds[0][1]}</h2><div class='cot2'>` + [0, 1].map((c) => `<div>${t.filter((_, i) => cot[i] === c).join('')}</div>`).join('') + `</div>`; }).join('') + `<p class='phu'>Chạm vào tên có bút chì để đổi, mọi giao dịch cũ đổi theo. Thu nhập và chi tiêu là danh mục cố định.</p>`;
+      return `<h2 class='cap1'>${ds[0][1]}</h2><div class='cot2'>` + [0, 1].map((c) => `<div>${t.filter((_, i) => cot[i] === c).join('')}</div>`).join('') + `</div>`; }).join('') + `<p class='phu'>Chạm vào tên có bút chì để đổi tên hoặc nhập số tiền khởi đầu. Số mờ bên phải là số khởi đầu, không phải số dư hiện tại. Thu nhập và chi tiêu là danh mục cố định.</p>`;
 }
-// Hỏi rồi thêm một tên cấp 4, trả về tên vừa thêm
-async function themTen(ma, c3) {
-  const ten = await hoiTen('Thêm vào ' + c3, '');
-  if (ten === undefined) return;
-  const loi = loiTen(ma, c3, ten); if (loi) return void bao(loi);
-  const na = S.dm.find((d) => d.ma === ma && d.c3 === c3 && d.c4 === 'n/a');
-  sua('dm', na ? Object.assign({}, na, { c4: ten }) : { id: maMoi(), ma, c3, c4: ten }); luu();
-  return ten;
+// Số khởi đầu của một tên cấp 4 là dòng Tài sản khởi đầu hoặc Nợ khởi đầu trong nhật ký, không lưu riêng ở S.dm
+const dongKD = (ten) => S.gd.filter((g) => (g.loai === 'Tài sản khởi đầu' && g.ctNo === ten) || (g.loai === 'Nợ khởi đầu' && g.ctCo === ten));
+const chuKD = (ten) => { const t = dongKD(ten).reduce((s, g) => s + g.tien, 0); return t ? `<span class='phu'>${so0(t)}</span>` : ''; };
+// Ngày gợi ý: theo số khởi đầu vừa nhập trong 7 ngày qua, không có thì hôm nay
+function ngayKD() {
+  const g = S.gd.filter((x) => x.loai.endsWith('khởi đầu') && x.t > Date.now() - 7 * 86400000 && ngayDung(x.ngay)).reduce((a, b) => (a && a.t >= b.t ? a : b), null);
+  return g ? g.ngay : homNay();
 }
-async function hoiTen(tieuDe, cu, nutXoa) {
-  let v = cu;
-  const hen1 = hoi(tieuDe, `<label class='o'>Tên riêng<input id='tenMoi' autocomplete='off' value='${esc(cu)}'></label>`, [['Lưu', 'dam'], ['Hủy']].concat(nutXoa ? [['Xóa', 'do']] : []));
-  const e = $('#tenMoi'); e.oninput = () => (v = e.value); e.focus();
-  const i = await hen1;
-  return i === 0 ? v.trim() : i === 2 ? null : undefined;
+function loiKD(v) {
+  if (!v.tien.trim()) return null;
+  const t = docTien(v.tien);
+  if (t === null) return ['Số tiền chưa đúng, ví dụ 500000, 500k hoặc 1,5tr', 'kdTien'];
+  if (t < 0) return ['Số tiền phải lớn hơn 0', 'kdTien'];
+  if (!ngayDung(v.ngay)) return ['Chọn ngày bắt đầu', 'kdNgay'];
+  return v.ngay > isoNgay(new Date(Date.now() + 31 * 86400000)) ? ['Ngày này còn xa, kiểm tra lại', 'kdNgay'] : null;
+}
+// Ghi, sửa hoặc xóa đúng dòng khởi đầu của tên d. Trả về hàm hoàn tác.
+function ghiKD(d, v) {
+  const ten = tenNhap(d), cu = dongKD(ten)[0], ts = d.ma === 'TS', tien = docTien(v.tien) || 0, nhom = KHUNG.find((k) => k[0] === d.ma && k[3].includes(d.c3))[2], KC = 'Không có';
+  if (!tien) { if (cu) bo('gd', cu.id); return () => cu && sua('gd', Object.assign({}, cu)); }
+  const moi = Object.assign({ id: maMoi(), nd: 'số dư đầu kỳ' }, cu, { ngay: v.ngay, loai: ts ? 'Tài sản khởi đầu' : 'Nợ khởi đầu', tien: cu && lamTron(cu.tien) === tien ? cu.tien : tien, nhomNo: ts ? nhom : KC, ctNo: ts ? ten : KC, nhomCo: ts ? KC : nhom, ctCo: ts ? KC : ten });
+  sua('gd', moi);
+  return () => (cu ? sua('gd', Object.assign({}, cu)) : bo('gd', moi.id));
+}
+// Hỏi rồi thêm một tên cấp 4, trả về tên vừa thêm. coKD: hỏi luôn số tiền khởi đầu
+async function themTen(ma, c3, coKD) {
+  const v = await hoiTen('Thêm vào ' + c3, Object.assign({ ten: '' }, coKD ? { tien: '', ngay: ngayKD(), nhan: (ma === 'NO' ? 'Số tiền đang nợ' : c3 === 'Tiền cho mượn' ? 'Số tiền đang cho mượn' : 'Số tiền đang có') + ' (có thể để trống)' } : {}),
+    (x) => { const loi = loiTen(ma, c3, x.ten); return loi ? [loi, 'tenMoi'] : coKD ? loiKD(x) : null; });
+  if (!v) return;
+  const na = S.dm.find((d) => d.ma === ma && d.c3 === c3 && d.c4 === 'n/a'), d = na ? Object.assign({}, na, { c4: v.ten }) : { id: maMoi(), ma, c3, c4: v.ten };
+  sua('dm', d); if (coKD && v.tien.trim()) ghiKD(d, v); luu();
+  return v.ten;
+}
+// v: ten, và nếu có ô số tiền thì thêm tien, ngay, nhan. soat(v) trả về [câu nhắc, id ô sai] thì hỏi lại, giữ phần đã gõ.
+// Trả về v khi lưu, null khi bấm Xóa, undefined khi hủy.
+async function hoiTen(tieuDe, v, soat, nutXoa) {
+  for (let loi = null; ;) {
+    const nhac = (id) => (loi && loi[1] === id ? `<div class='nhac' role='alert'>${esc(loi[0])}</div>` : ''), o = (id, nhan, gt, them) => `<label class='o'>${nhan}<input id='${id}' autocomplete='off' value='${esc(gt)}' ${them || ''}></label>` + nhac(id);
+    const hen1 = hoi(tieuDe, o('tenMoi', 'Tên riêng', v.ten) + (v.nhan ? o('kdTien', v.nhan, v.tien) + o('kdNgay', 'Ngày bắt đầu', v.ngay, `type='date'`) : '') + (v.ghiChu ? `<p class='phu'>${v.ghiChu}</p>` : ''), [['Lưu', 'dam'], ['Hủy']].concat(nutXoa ? [['Xóa', 'do']] : []));
+    [['tenMoi', 'ten'], ['kdTien', 'tien'], ['kdNgay', 'ngay']].forEach(([id, k]) => { const e = $('#' + id); if (!e) return;
+      e.oninput = () => (v[k] = e.value);
+      e.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); $(".hop [data-i='0']").click(); } };
+      if (k === 'tien') e.onchange = () => { const t = docTien(e.value); if (t !== null) v.tien = e.value = t.toLocaleString('en-US'); }; });
+    $('#' + (loi ? loi[1] : v.nhan && v.ten && !v.tien ? 'kdTien' : 'tenMoi')).focus();
+    const i = await hen1;
+    if (i !== 0) return i === 2 ? null : undefined;
+    v.ten = v.ten.trim(); loi = soat(v);
+    if (!loi) return v;
+  }
 }
 function loiTen(ma, c3, ten, id) {
   if (!ten) return 'Tên không được để trống.';
@@ -1979,7 +2014,7 @@ function xuatExcel() {
 // ---------- Bấm nút và gõ chữ ----------
 const VIEC = {
   nutBao: () => { $('#bao').hidden = true; if (viecBao) viecBao(); },
-  soMoi: () => { S.dm = []; [['TS', 'Tiền mặt', 'Trong ví'], ['TS', 'Thẻ ngân hàng', 'Tài khoản chính']].forEach(([ma, c3, c4]) => sua('dm', { id: maMoi(), ma, c3, c4 })); luu(); location.hash = 'danhmuc'; ve(); },
+  soMoi: () => { S.dm = []; [['TS', 'Tiền mặt', 'Trong ví'], ['TS', 'Thẻ ngân hàng', 'Tài khoản chính']].forEach(([ma, c3, c4]) => sua('dm', { id: maMoi(), ma, c3, c4 })); luu(); location.hash = 'danhmuc'; ve(); bao('Bấm vào từng tên để nhập số tiền đang có.'); },
   kieu: (x) => { F.kieu = x; if (x !== 'thuong') F.no = ''; ve(); },
   themChia: () => { F.chia.push({ no: '', tien: '' }); ve(); },
   boChia: (i) => { F.chia.splice(Number(i), 1); ve(); },
@@ -2014,7 +2049,7 @@ const VIEC = {
   themLich: () => { hienLich += 24; ve(); },
   xoaNo: async () => { const n = S.no.find((x) => x.id === N.x.id); if (!(await chac('Xóa thông tin vay này?', 'Chỉ xóa thông tin vay và lịch trả. Tên trong Danh mục và giao dịch trong nhật ký giữ nguyên.', 'Xóa'))) return; bo('no', n.id); luu(); N = null; location.hash = 'no'; bao('Đã xóa thông tin vay.', 'Hoàn tác', () => { sua('no', n); luu(); ve(); }); },
   themDM: async (x) => {
-    const [ma, c3] = x.split('|'), ten = await themTen(ma, c3);
+    const [ma, c3] = x.split('|'), ten = await themTen(ma, c3, true);
     if (!ten) return;
     ve();
     const v = dsVay().find((d) => d.ten === tenNhap({ c3, c4: ten }));
@@ -2022,22 +2057,35 @@ const VIEC = {
   },
   themNguoi: async () => { const [ma, c3] = loaiNguoi(), ten = await themTen(ma, c3); if (ten) { F.nguoi = cap(c3 === 'Tiền cho mượn' ? 'Tiền' : 'Khoản vay', tenNhap({ c3, c4: ten })); ve(); bao('Đã thêm ' + ten + ' vào Danh mục.'); } },
   suaDM: async (id) => {
-    const d = S.dm.find((x) => x.id === id), cu = tenNhap(d), dung = S.gd.filter((g) => g.ctNo === cu || g.ctCo === cu || g.noLai === cu), ten = await hoiTen(d.c3, d.c4, true);
-    if (ten === undefined || ten === d.c4) return;
-    if (ten === null) {
-      if (dung.length) return bao(`Không xóa được, tên này đang có ${dung.length} giao dịch.`);
+    let d = S.dm.find((x) => x.id === id);
+    const kd = dongKD(tenNhap(d)), no1 = d.ma === 'NO', goc = { ten: d.c4, tien: kd.length && kd[0].tien ? so0(kd[0].tien) : '', ngay: kd.length ? kd[0].ngay : ngayKD() };
+    const doiKD = (x) => kd.length < 2 && (docTien(x.tien) !== docTien(goc.tien) || (x.tien.trim() !== '' && (docTien(x.tien) === null || x.ngay !== goc.ngay)));
+    const v = await hoiTen(d.c3, Object.assign({}, goc, kd.length > 1 ? { ghiChu: `Tên này có ${kd.length} dòng khởi đầu, tổng ${so0(kd.reduce((s, g) => s + g.tien, 0))}. Muốn sửa số thì mở từng dòng ở nhật ký.` }
+      : { nhan: no1 ? 'Số nợ khởi đầu' : 'Số tiền khởi đầu', ghiChu: `Là số ${no1 ? 'đang nợ' : 'đang có'} vào ngày bắt đầu ghi sổ, không phải số dư hiện tại. Để trống nếu bắt đầu từ 0.` }),
+    (x) => { const loi = x.ten !== goc.ten && loiTen(d.ma, d.c3, x.ten, id); return loi ? [loi, 'tenMoi'] : doiKD(x) ? loiKD(x) : null; }, true);
+    if (v === undefined) return;
+    // Trong lúc hộp đang mở, đồng bộ có thể đã đổi sổ
+    d = S.dm.find((x) => x.id === id); if (!d) return bao('Tên này vừa bị xóa ở máy kia.');
+    const cu = tenNhap(d), dung = S.gd.filter((g) => g.ctNo === cu || g.ctCo === cu || g.noLai === cu), ten = v && (v.ten === goc.ten ? d.c4 : v.ten), suaKD = v && doiKD(v);
+    if (v && ten === d.c4) {
+      if (!suaKD) return;
+      const lui = ghiKD(d, v); luu(); ve();
+      return bao((docTien(v.tien) ? `Đã lưu số khởi đầu ${so0(docTien(v.tien))} cho ` : 'Đã bỏ số khởi đầu của ') + d.c4 + '.', 'Hoàn tác', () => { lui(); luu(); ve(); });
+    }
+    if (v === null) {
+      if (dung.length) return bao(`Không xóa được, tên này đang có ${dung.length} giao dịch.` + (dung.length === kd.length && kd.length === 1 ? ' Để trống số khởi đầu rồi lưu, sau đó xóa.' : ''));
       const no = S.no.filter((n) => n.ten === cu);
       if (no.length && !(await chac('Xóa cả thông tin vay?', esc(cu) + ' đang có thông tin vay và lịch trả ở Quản lý nợ. Xóa tên này thì phần đó cũng bị xóa.', 'Xóa cả hai'))) return;
       bo('dm', id); no.forEach((n) => bo('no', n.id)); luu(); ve();
       return bao('Đã xóa ' + cu + '.', 'Hoàn tác', () => { sua('dm', d); no.forEach((n) => sua('no', n)); luu(); ve(); });
     }
-    const loi = loiTen(d.ma, d.c3, ten, id); if (loi) return bao(loi);
     const moi = Object.assign({}, d, { c4: ten, cu: [...(d.cu || []), cu] }), tenMoi = tenNhap(moi);
     sua('dm', moi);
     dung.forEach((g) => sua('gd', Object.assign({}, g, { ctNo: g.ctNo === cu ? tenMoi : g.ctNo, ctCo: g.ctCo === cu ? tenMoi : g.ctCo }, g.noLai === cu ? { noLai: tenMoi } : {})));
     S.no.filter((n) => n.ten === cu).forEach((n) => sua('no', Object.assign({}, n, { ten: tenMoi })));
+    if (suaKD) ghiKD(moi, v);
     if (xem.loc === cu) xem.loc = tenMoi;
-    N = null; luu(); ve(); bao('Đã đổi tên ở ' + dung.length + ' giao dịch.');
+    N = null; luu(); ve(); bao('Đã đổi tên ở ' + dung.length + ' giao dịch.' + (suaKD ? ' Đã lưu số khởi đầu.' : ''));
   },
   chonLech: (x) => { const [i, ben] = x.split('|'), l = LECH[i], giu = l[ben]; if (giu) sua(l.b, Object.assign({}, giu)); else bo(l.b, l.id); LECH.splice(i, 1); luu(); ve(); },
   dongBoNgay: async () => { await dongBo(); ve(); bao(loiKho ? loiKho + '.' : 'Đã đồng bộ.'); },
