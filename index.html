@@ -754,7 +754,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '5.2', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '5.3', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -868,7 +868,7 @@ function soMau() {
   so.dm[1] = Object.assign({}, d, { khopNgay: cuoi, khopLuc: so.gd.length + 1, khopDu: soDu(so.gd, luong[1], cuoi) });
   return so;
 }
-const ANH_MAU = new Map([['mau-hoadon', `data:image/svg+xml,` + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='760' font-family='monospace' font-size='26'><rect width='600' height='760' fill='#fff'/><g fill='#333'><text x='300' y='90' text-anchor='middle' font-size='34'>QUÁN CƠM MẪU</text><text x='300' y='135' text-anchor='middle'>Hóa đơn hư cấu</text><text x='50' y='240'>Cơm phần x 4</text><text x='550' y='240' text-anchor='end'>480,000</text><text x='50' y='300'>Trà đá x 4</text><text x='550' y='300' text-anchor='end'>40,000</text><text x='50' y='360'>Trái cây</text><text x='550' y='360' text-anchor='end'>80,000</text><text x='50' y='470' font-size='32'>Tổng cộng</text><text x='550' y='470' text-anchor='end' font-size='32'>600,000</text><text x='300' y='640' text-anchor='middle'>Cảm ơn quý khách</text></g><path d='M50 410h500' stroke='#333' stroke-dasharray='8 8'/></svg>`)]]);
+const ANH_MAU = new Map([['mau-hoadon', `data:image/svg+xml,` + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='760' font-family='-apple-system, Helvetica, Arial, sans-serif' font-size='26'><rect width='600' height='760' fill='#fff'/><g fill='#333'><text x='300' y='90' text-anchor='middle' font-size='34'>QUÁN CƠM MẪU</text><text x='300' y='135' text-anchor='middle'>Hóa đơn hư cấu</text><text x='50' y='240'>Cơm phần x 4</text><text x='550' y='240' text-anchor='end'>480,000</text><text x='50' y='300'>Trà đá x 4</text><text x='550' y='300' text-anchor='end'>40,000</text><text x='50' y='360'>Trái cây</text><text x='550' y='360' text-anchor='end'>80,000</text><text x='50' y='470' font-size='32'>Tổng cộng</text><text x='550' y='470' text-anchor='end' font-size='32'>600,000</text><text x='300' y='640' text-anchor='middle'>Cảm ơn quý khách</text></g><path d='M50 410h500' stroke='#333' stroke-dasharray='8 8'/></svg>`)]]);
 let S = MAU ? soMau() : Object.assign(soTrang(), doc(KHOA.so, {}));
 let GOC = MAU ? { t: {}, sha: null } : doc(KHOA.goc, { t: {}, sha: null });
 let KHO = MAU ? null : doc(KHOA.kho, null);
