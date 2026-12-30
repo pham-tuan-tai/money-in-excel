@@ -154,6 +154,11 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 .khung img { display: block; width: 100%; cursor: zoom-in; }
 .khung img.to { width: auto; max-width: none; cursor: zoom-out; }
 .hien2 { display: none; }
+.muc.dangsua { background: var(--nhat); box-shadow: -16px 0 var(--nhat), 16px 0 var(--nhat); }
+.muc.dangsua:first-child { margin-top: -4px; padding-top: 17px; }
+.muc.dangsua:last-child { margin-bottom: -4px; padding-bottom: 17px; }
+.the.kin { overflow: hidden; }
+#dsnk { scroll-margin-top: 12px; }
 @media (max-width: 899px) {
   .chonthang { gap: 6px; }
   .chonthang select { padding-left: 8px; padding-right: 23px; background-position: right 9px center; }
@@ -194,6 +199,13 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .muc:hover { background: #F8FBFA; }
   .vien { margin: 0 0 14px; padding: 0; flex-wrap: wrap; }
 }
+@media (min-width: 1100px) {
+  .haiphan { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .khungnhap { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; border-radius: 24px; }
+  .khungnhap .the { margin: 0; }
+}
+@media (min-width: 900px) and (max-width: 1399px) { #dsnk .hien2 { display: none; } #dsnk .so { min-width: 0; } .haiphan { grid-template-columns: 340px minmax(0, 1fr); } }
+@media (min-width: 1400px) { #dsnk .hien2 { flex-basis: 170px; } }
 </style>
 </head>
 <body>
@@ -506,7 +518,7 @@ function soVoiExcel(cu, moi) {
 const ICON = {
   'nhap': `M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z`,
   'quan': `M19 5v2h-4V5h4M9 5v6H5V5h4m10 8v6h-4v-6h4M9 17v2H5v-2h4M21 3h-8v6h8V3zM11 3H3v10h8V3zm10 8h-8v10h8V11zm-10 4H3v6h8v-6z`,
-  'nhatky': `M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM15 20H6c-.55 0-1-.45-1-1v-1h10v2zm4-1c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zM16 7
+  'dongtien': `M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM15 20H6c-.55 0-1-.45-1-1v-1h10v2zm4-1c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zM16 7
 h2v2h-2zM9 10h6v2H9zM16 10h2v2h-2z`,
   'baocao': `M4 9h4v11H4zM16 13h4v7h-4zM10 4h4v16h-4z`,
   'no': `M6.5 10h-2v7h2v-7zm6 0h-2v7h2v-7zm8.5 9H2v2h19v-2zm-2.5-9h-2v7h2v-7zm-7-6.74L16.71 6H6.29l5.21-2.74m0-2.26L2 6v2h19V6l-9.5-5z`,
@@ -602,7 +614,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '3.5', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '3.6', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -845,15 +857,16 @@ function hoi(tieuDe, noiDung, nut) {
 }
 const chac = async (tieuDe, noiDung, nut) => (await hoi(tieuDe, `<p>${noiDung}</p>`, [[nut, 'dam'], ['Hủy']])) === 0;
 // ---------- Điều hướng ----------
-const TRANG = [['nhap', 'Nhập'], ['quan', 'Tổng quan'], ['nhatky', 'Nhật ký'], ['baocao', 'Báo cáo'], ['them', 'Thêm', 'gon'], ['no', 'Quản lý nợ', 'rong'], ['danhmuc', 'Danh mục', 'rong'], ['dongbo', 'Dữ liệu', 'rong']];
-const dangO = () => { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); return [TRANG.some((t) => t[0] === a) ? a : 'quan', b]; };
+const TRANG = [['dongtien', 'Dòng tiền'], ['quan', 'Tổng quan'], ['baocao', 'Báo cáo'], ['no', 'Quản lý nợ'], ['them', 'Thêm', 'gon'], ['danhmuc', 'Danh mục', 'rong'], ['dongbo', 'Dữ liệu', 'rong']];
+// Địa chỉ cũ #nhap và #nhatky, hoặc địa chỉ lạ, đều về Dòng tiền. #nhatky thì cuộn tới phần nhật ký.
+const dangO = () => { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); return [TRANG.some((t) => t[0] === a) ? a : 'dongtien', b]; };
 let xem = { thang: thangNay(), phan: 'A', tim: '', loc: '', locThang: '', hien: 100 };
 function ve() {
   const [t, con] = dangO();
-  $('nav').innerHTML = `<div class='hieu'>Money in Excel</div>` + TRANG.map(([m, ten, lop]) => `<a href='#${m}' class='${lop || ''} ${m === t || (m === 'them' && ['no', 'danhmuc', 'dongbo'].includes(t)) ? 'chon' : ''}'>${icon(m)}${ten}</a>`).join('');
-  $('h1').textContent = t === 'nhap' ? (F.id ? 'Sửa giao dịch' : 'Nhập giao dịch') : t === 'nhatky' ? 'Nhật ký dòng tiền' : t === 'baocao' ? 'Báo cáo tài chính' : TRANG.find((x) => x[0] === t)[1];
+  $('nav').innerHTML = `<div class='hieu'>Money in Excel</div>` + TRANG.map(([m, ten, lop]) => `<a href='#${m}' class='${lop || ''} ${m === t || (m === 'them' && ['danhmuc', 'dongbo'].includes(t)) ? 'chon' : ''}'>${icon(m)}${ten}</a>`).join('');
+  $('h1').textContent = t === 'baocao' ? 'Báo cáo tài chính' : TRANG.find((x) => x[0] === t)[1];
   const trong = !S.gd.length && !S.dm.length && t !== 'dongbo';
-  $('main').innerHTML = trong ? veBatDau() : { nhap: veNhap, quan: veQuan, nhatky: veNhatKy, baocao: veBaoCao, them: veThem, no: () => (con ? veMotNo(con) : veNo()), danhmuc: veDanhMuc, dongbo: veDuLieu }[t]();
+  $('main').innerHTML = trong ? veBatDau() : { dongtien: veDongTien, quan: veQuan, baocao: veBaoCao, them: veThem, no: () => (con ? veMotNo(con) : veNo()), danhmuc: veDanhMuc, dongbo: veDuLieu }[t]();
   document.querySelectorAll('.cuon.cuoi').forEach(chiaCot);
   vuaCot(); veHD();
   const chip = $('.vien .chon'); if (chip) chip.parentNode.scrollLeft = chip.offsetLeft - 60;
@@ -885,7 +898,7 @@ function veNeuRanh() {
 const veBatDau = () => `<div class='the hep'><h2>Bắt đầu</h2><p>Sổ trên máy này đang trống.</p>
   <a class='nut dam' style='text-decoration:none' href='#dongbo'>${icon('dongbo')}Kết nối kho hoặc nhập dữ liệu</a>
   <button class='nut' data-v='soMoi'>Tạo sổ mới từ đầu</button></div>`;
-const veThem = () => `<div class='the kin'>` + [['no', 'Khoản vay, lịch trả, gốc và lãi'], ['danhmuc', 'Tài khoản, khoản đầu tư, khoản nợ'], ['dongbo', 'Đồng bộ, nhập từ Excel, xuất file']].map(([m, p]) =>
+const veThem = () => `<div class='the kin'>` + [['danhmuc', 'Tài khoản, khoản đầu tư, khoản nợ'], ['dongbo', 'Đồng bộ, nhập từ Excel, xuất file']].map(([m, p]) =>
   `<a class='muc' href='#${m}'>${icon(m)}<span class='ten'>${TRANG.find((x) => x[0] === m)[1]}<small>${p}</small></span>${icon('toi')}</a>`).join('') + `</div><p class='phu'>Money in Excel ${PHIEN_BAN}</p>`;
 function dsThang() {
   const m = S.gd.map((g) => g.ngay.slice(0, 7)).concat(thangNay(), S.kyDau).sort(), ra = [];
@@ -923,11 +936,17 @@ function oNoLai() {
   const ds = [...new Set(dsVay().map((d) => d.ten).concat(F.noLai || []))];
   return `<label class='o'>Lãi của khoản nợ nào<select data-f='noLai'><option value=''>${ds.length ? 'Chưa chọn' : 'Chưa có khoản vay nào trong Danh mục'}</option>${ds.map((t) => `<option value='${esc(t)}' ${t === F.noLai ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
 }
+// Khung nhập và nhật ký chung một trang. Máy rộng thì hai cột, hẹp thì khung nhập ở trên.
+const veDongTien = () => `<div class='haiphan'><div class='khungnhap'>${veNhap()}</div><section id='dsnk'><h2>Nhật ký</h2>${veNhatKy()}</section></div>`;
+// Đang nhập dở mà mở một dòng ra sửa thì cất phần nhập dở, sửa xong lấy lại. cuonCu: chỗ đang xem trong nhật ký trước khi sửa.
+let nhapDo = null, cuonCu = null;
+function thoiSua() { F = nhapDo || F0(); nhapDo = null; }
+function xongSua() { const y = cuonCu; thoiSua(); cuonCu = null; ve(); if (y !== null) window.scrollTo(0, y); }
 function veNhap() {
   chinhF();
   const [dNo, dCo] = haiDs(), thuong = F.kieu === 'thuong', l = timLoai(F.loai);
   const kieu = F.id ? '' : `<div class='doan'>` + [['thuong', 'Một dòng'], ['chung', 'Mình trả chung'], ['nha', 'Người nhà trả']].map(([k, t]) => `<button data-v='kieu' data-x='${k}' class='${F.kieu === k ? 'chon' : ''}'>${t}</button>`).join('') + `</div>`;
-  return `<div class='the hep'>${kieu}
+  return `<div class='the hep'><h2>${F.id ? 'Sửa giao dịch' : 'Nhập giao dịch'}</h2>${kieu}
     <label class='o'>Số tiền<input class='tien' data-f='tien' inputmode='text' autocomplete='off' placeholder='50k, 1,5tr' value='${esc(F.tien)}'></label>
     ${F.kieu === 'chung' ? `<label class='o'>Phần của mình<input class='tien' data-f='phan' autocomplete='off' placeholder='Ví dụ: 25k' value='${esc(F.phan)}'></label>` : ''}
     <label class='o'>Nội dung<input data-f='nd' autocomplete='off' placeholder='Ví dụ: ăn phở' value='${esc(F.nd)}'></label><div id='goiy'></div>
@@ -980,7 +999,7 @@ function ghi() {
   if (loi) return nhacLoi(loi, 'f', [[/^Phần của mình/, 'phan'], [/số tiền|Số âm/i, 'tien'], [/nội dung/, 'nd'], [/ngày/i, 'ngay'], [/loại giao dịch/, 'loai'], [/bên Nợ/, 'no'], [/hai bên/, F.no ? 'co' : 'no'], [/./, 'co']]);
   const ds = dongTuF();
   if (F.id) {
-    sua('gd', Object.assign({ id: F.id }, ds[0])); luu(); F = F0(); location.hash = 'nhatky';
+    sua('gd', Object.assign({ id: F.id }, ds[0])); luu(); xongSua();
     return bao('Đã lưu thay đổi.');
   }
   const ids = ds.map((g) => { const id = maMoi(); sua('gd', Object.assign({ id }, g)); return id; });
@@ -1013,7 +1032,7 @@ function mucGD(g, ct) {
   const loi = kiemTra(g, ct), am = g.tien < 0, dau = am ? (dauSo(g) === '-' ? '+' : '-') : dauSo(g);
   // Dòng có hóa đơn chứa thêm nút xem ảnh, mà nút không được nằm trong nút, nên cả dòng là div
   const hd = (g.hd || []).length, the = hd ? 'div' : 'button';
-  return `<${the} class='muc' data-v='suaGD' data-x='${esc(g.id)}' ${hd ? `role='button' tabindex='0'` : ''}>${icon(hinhCua(g))}<span class='ten'>${esc(g.nd)}<small class='${loi ? 'am' : ''}'>${loi ? esc(loi) : esc(g.ctNo) + (g.noLai ? ' của ' + esc(g.noLai) : '') + ' ← ' + esc(g.ctCo)}</small></span>
+  return `<${the} class='muc ${F.id === g.id ? 'dangsua' : ''}' data-v='suaGD' data-x='${esc(g.id)}' ${hd ? `role='button' tabindex='0'` : ''}>${icon(hinhCua(g))}<span class='ten'>${esc(g.nd)}<small class='${loi ? 'am' : ''}'>${loi ? esc(loi) : esc(g.ctNo) + (g.noLai ? ' của ' + esc(g.noLai) : '') + ' ← ' + esc(g.ctCo)}</small></span>
     ${hd ? `<button class='ghim' data-v='xemHD' data-x='${esc(g.id)}' aria-label='Xem hóa đơn (${hd} ảnh)'>${icon('ghim')}</button>` : ''}<span class='hien2'>${esc(g.loai)}</span><span class='so ${dau === '-' ? 'am' : ''}'>${dau}${so0(Math.abs(g.tien))}</span></${the}>`;
 }
 function veQuan() {
@@ -1057,7 +1076,7 @@ function veNhatKy() {
     <select data-d='loc' aria-label='Lọc mục'><option value=''>Mọi mục</option>${loi ? `<option value='!' ${xem.loc === '!' ? 'selected' : ''}>Cần sửa (${loi})</option>` : ''}${chuaGan || xem.loc === '?' ? `<option value='?' ${xem.loc === '?' ? 'selected' : ''}>Lãi vay chưa chọn khoản nợ (${chuaGan})</option>` : ''}${ten.map((t) => `<option ${t === xem.loc ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div><div id='dsgd'>${veDsGD()}</div>`;
 }
 // ---------- Trang Báo cáo ----------
-const PHAN = [['A', 'Tài sản và nợ'], ['B', 'Thu và chi'], ['C', 'Đầu tư'], ['D', 'Nợ'], ['F', 'Dòng tiền']];
+const PHAN = [['A', 'Tài sản và nợ'], ['B', 'Thu và chi'], ['C', 'Đầu tư'], ['D', 'Nợ'], ['F', 'Tiền vào, tiền ra']];
 // Dòng không có số liệu thì ẩn, trừ dòng tiêu đề và dòng tổng
 const BAC = { nhom: 1, loai: 2, ct: 3 }, bang0 = (d) => d.so.every((x) => lamTron(x) === 0);
 // Dòng loại có tổng bằng 0 nhưng dòng con có số thì vẫn hiện, vì dòng con chỉ ghi tên riêng
@@ -1377,9 +1396,9 @@ const VIEC = {
   soMoi: () => { S.dm = []; [['TS', 'Tiền mặt', 'Trong ví'], ['TS', 'Thẻ ngân hàng', 'Tài khoản chính']].forEach(([ma, c3, c4]) => sua('dm', { id: maMoi(), ma, c3, c4 })); luu(); location.hash = 'danhmuc'; ve(); },
   kieu: (x) => { F.kieu = x; if (x !== 'thuong') F.no = ''; ve(); },
   ghi, luuNo, ketNoi,
-  huySua: () => { F = F0(); location.hash = 'nhatky'; },
-  suaGD: (id) => { const g = S.gd.find((x) => x.id === id); F = { id, kieu: 'thuong', ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so0(g.tien) === '-' ? '0' : so0(g.tien), phan: '', no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '', hd: g.hd || [] }; location.hash = 'nhap'; window.scrollTo(0, 0); },
-  xoaGD: () => { const g = S.gd.find((x) => x.id === F.id); bo('gd', g.id); luu(); F = F0(); location.hash = 'nhatky'; bao('Đã xóa giao dịch.', 'Hoàn tác', () => { sua('gd', g); luu(); ve(); }); },
+  huySua: xongSua,
+  suaGD: (id) => { const g = S.gd.find((x) => x.id === id), oDay = dangO()[0] === 'dongtien'; if (!F.id) { nhapDo = F; cuonCu = oDay ? window.scrollY : null; } F = { id, kieu: 'thuong', ngay: g.ngay, nd: g.nd, loai: g.loai, tien: so0(g.tien) === '-' ? '0' : so0(g.tien), phan: '', no: cap(g.nhomNo, g.ctNo), co: cap(g.nhomCo, g.ctCo), noLai: g.noLai || '', hd: g.hd || [] }; if (!oDay) return (location.hash = 'dongtien'); ve(); if (haiCot()) $('.khungnhap').scrollTop = 0; else window.scrollTo(0, 0); },
+  xoaGD: () => { const g = S.gd.find((x) => x.id === F.id); bo('gd', g.id); luu(); xongSua(); bao('Đã xóa giao dịch.', 'Hoàn tác', () => { sua('gd', g); luu(); ve(); }); },
   xemHD: (id) => { hopAnh(S.gd.find((x) => x.id === id).hd, [['Đóng', 'dam']]); },
   anhF: async (id) => { const f = F; if ((await hopAnh([id], [['Đóng', 'dam'], ['Gỡ ảnh khỏi giao dịch', 'do']])) === 1) { f.hd = f.hd.filter((x) => x !== id); veHD(); if (f.id) bao('Bấm Lưu thay đổi để gỡ hẳn.'); } },
   phongAnh: (x, e) => e.classList.toggle('to'),
@@ -1462,7 +1481,15 @@ document.addEventListener('change', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.f && e.target.tagName === 'INPUT') { e.target.blur(); ghi(); } if (e.key === 'Enter' && e.target.matches('div.muc[data-v]')) e.target.click(); if (e.key === 'Escape' && $('.nen')) $('.nen').click(); });
-window.addEventListener('hashchange', () => { if (dangO()[0] !== 'nhap' && F.id) F = F0(); if (dangO()[0] !== 'no') N = null; ve(); window.scrollTo(0, 0); });
+const haiCot = () => window.innerWidth >= 1100;
+window.addEventListener('hashchange', () => {
+  if (dangO()[0] !== 'dongtien' && F.id) thoiSua();
+  if (dangO()[0] !== 'no') N = null;
+  ve(); window.scrollTo(0, 0);
+  if (location.hash === '#nhatky' && !haiCot() && $('#dsnk')) $('#dsnk').scrollIntoView();
+});
+// Chạm lại mục đang mở thì về đầu trang
+$('nav').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && a.hash === location.hash) window.scrollTo(0, 0); });
 window.addEventListener('online', dongBo);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dongBo(); });
 setInterval(() => { if (!document.hidden) dongBo(); }, 120000);
