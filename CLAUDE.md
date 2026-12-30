@@ -25,13 +25,13 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Vay tín chấp chỉ trả dần định kỳ. Vay thế chấp có ba kế hoạch. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
 - Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Báo cáo dùng số của nhật ký.
 ## Giao diện
-- Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền app trắng, cam #E3B58F, số âm #9D5116.
-- Ô nhập: kiểu ô tìm của Google Fonts, nền #F5F6FB, chữ #3E3F43, bo tròn hai đầu, không viền. Nhắc lỗi: nền #FBF1D9.
+- Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền app trắng, nền menu #EDF3F0, nền thẻ số tổng #F6F9F7 (không viền), cam #E3B58F, số âm #9D5116.
+- Ô nhập: kiểu ô tìm của Google Fonts, nền #F5F6FB, chữ #3E3F43, bo tròn hai đầu, không viền, ô số tiền cùng cỡ với ô khác. Nhắc lỗi: nền #FBF1D9.
 - Phong cách Material của Google: thẻ viền mảnh bo góc lớn, nút dạng viên thuốc, tiêu đề nét thường, mục đang chọn nền xanh nhạt, đầu bảng nền trắng. Bảng nằm trong thẻ có lề (.the.bang): đường kẻ thụt vào, không dải nền màu, dòng cuối không kẻ.
-- Cỡ chữ chỉ dùng: 36, 28, 22 (tên app, tiêu đề cấp 1 ở Danh mục), 18 (tiêu đề thẻ), 16 (nội dung, ô nhập, nút lớn), 14 (chữ phụ, bảng, nhãn, nút nhỏ), 12 (thanh dưới iPhone).
+- Cỡ chữ chỉ dùng: 36, 28, 22 (tiêu đề cấp 1 ở Danh mục), 18 (tiêu đề thẻ), 16 (nội dung, ô nhập, nút lớn), 14 (chữ phụ, bảng, nhãn, nút nhỏ), 12 (chữ trong menu).
 - Font: Google Sans, nhúng sẵn trong khối style đầu của index.html (đừng đọc cả khối này, rất dài). Biểu tượng: Material Icons của Google, kiểu nét viền. Màu biểu tượng theo loại nằm trong MAU_ICON, chỉ dùng: #034D57, #4B8791, #C07A56, #2B5597, #B0522D, #7F7F7F, #4F8F6B, #857A2E, #A35F82, #7665AE. Cùng nhóm không trùng màu.
 - Trang: Dòng tiền (khung nhập và nhật ký chung một trang, mở app vào đây), Tổng quan, Báo cáo, Quản lý nợ, Danh mục, Dữ liệu. Từ 1100px trang Dòng tiền chia hai cột, hẹp hơn thì khung nhập ở trên, nhật ký ở dưới.
-- Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có thanh bên trái. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
+- Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có menu cột hẹp 96px bên trái: hình app ở trên, biểu tượng trên, chữ dưới. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
 ## Trước khi giao bản mới
 - Thử ở khổ 390x844 và 1440x900: không tràn ngang, không có lỗi trong Console.
 - Thử ghi, sửa, xóa, hoàn tác, đồng bộ hai máy, mất mạng rồi có mạng lại, xuất Excel.
