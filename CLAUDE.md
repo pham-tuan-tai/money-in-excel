@@ -28,6 +28,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Báo cáo dùng số của nhật ký.
 ## Giao diện
 - Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền app trắng, nền menu #EDF3F0, nền thẻ số tổng #F6F9F7 (không viền), cam #E3B58F, số âm #9D5116.
+- Sáng và tối: mọi màu là biến ở :root, bản tối ở :root.toi (nền xám đen kiểu Google Icons). Không viết mã màu thẳng vào CSS, thêm màu thì thêm cả hai bản. Biểu tượng dùng biến --i<mã màu>. Nút đổi .sangtoi: cuối menu trên Mac, góc trên bên phải trên iPhone. Chưa bấm thì theo máy, đã bấm thì nhớ ở mie2_giaodien của máy đó, không ghi vào sổ.
 - Ô nhập: kiểu ô tìm của Google Fonts, nền #F5F6FB, chữ #3E3F43, bo tròn hai đầu, không viền, ô số tiền cùng cỡ với ô khác. Nhắc lỗi: nền #FBF1D9.
 - Phong cách Material của Google: thẻ viền mảnh bo góc lớn, nút dạng viên thuốc, tiêu đề nét thường, mục đang chọn nền xanh nhạt, đầu bảng nền trắng. Bảng nằm trong thẻ có lề (.the.bang): đường kẻ thụt vào, không dải nền màu, dòng cuối không kẻ.
 - Báo cáo: mỗi phần một thẻ có tiêu đề trong thẻ, chỉ dòng nhóm và dòng tổng chữ đậm, các bảng tháng cột bằng nhau và vuốt cùng nhau. Báo cáo Tài sản và Quản lý nợ mở đầu bằng thẻ số tổng như Tổng quan. Thanh chọn phần dùng .doan. Nút phụ là nút chữ (.them), không viền.
