@@ -7,7 +7,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Kho này công khai. Không đưa vào đây tên người, tên tài khoản, số liệu thật, mã truy cập hay file so.json. Ví dụ phải là dữ liệu hư cấu.
 ## Các file
 - index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: font, CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
-- sw.js: giúp app mở được khi mất mạng.
+- sw.js: giúp app mở được khi mất mạng, hoặc khi mạng chậm quá 4 giây.
 - Dữ liệu nằm ở một kho riêng tư khác, file so.json. Mã truy cập chỉ lưu trong máy người dùng.
 ## Dữ liệu
 - S.gd: giao dịch, gồm ngay, nd (nội dung), loai, tien, nhomNo, ctNo, nhomCo, ctCo.
@@ -15,6 +15,8 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - S.no: khoản vay và số tiền trả gốc theo tháng. S.xoa: dấu vết các dòng đã xóa.
 - Ảnh hóa đơn: giao dịch chỉ giữ mã ảnh trong hd (không có ảnh thì không có hd). Ảnh nằm trong IndexedDB mie2_anh của máy và ở hoadon/<mã>.jpg trên kho riêng tư, gửi sau khi gửi sổ. Không để ảnh trong so.json hay localStorage. Gỡ ảnh chỉ bỏ mã, file trên kho giữ nguyên.
 - Mỗi dòng có id và t (lúc sửa cuối). Sửa bằng sua(), xóa bằng bo(), rồi gọi luu(). Đi đường khác thì đồng bộ sẽ sai.
+- Đối chiếu số dư: tên ở S.dm có thể có khopNgay, khopLuc, khopDu (lần khớp gần nhất với ngân hàng). Phần đang nhập dở nằm ở mie2_nhapdo của máy, không ghi vào sổ.
+- Đồng bộ: mọi lần gọi GitHub có hạn giờ. GOC.thu là mốc của lần gửi chưa rõ kết quả, để không báo nhầm hai máy cùng sửa.
 - Đổi cấu trúc dữ liệu thì phải đọc được sổ cũ. Không đổi tên các khóa lưu bắt đầu bằng mie2_.
 - Kiểu nhập: Thông thường, Trả hộ (kieu 'chung'), Được trả hộ (kieu 'nha'). Có hoàn lại thì ghi Cho mượn hoặc Vay nợ (Mượn người quen), không thì ghi Gia đình hoặc Quà tặng. Trả nợ có ô tiền lãi thì tách gốc và lãi, dòng lãi có noLai.
 - Nhóm: chia nhiều mục, trả hộ, được trả hộ và trả nợ gồm gốc lãi ghi thành nhiều dòng, nội dung có đuôi (1/3), (2/3), (3/3), chung ngày, tài khoản và ảnh, cùng mã nhom. Mở một dòng thì sửa hoặc xóa cả nhóm. Dòng cũ không có nhom thì nhomCua() ghép theo nội dung, không chắc thì sửa từng dòng. Chia nhiều mục: mục đầu nhận phần còn lại nên tổng luôn khớp.
@@ -25,7 +27,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Đảo nợ chỉ giữa các khoản vay. Số âm chỉ dùng cho chi tiêu được hoàn tiền.
 - Lãi, lỗ đầu tư ghi thẳng vào tài sản đầu tư cùng loại.
 - Vay tín chấp chỉ trả dần định kỳ. Vay thế chấp có ba kế hoạch. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
-- Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Báo cáo dùng số của nhật ký.
+- Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Bấm Kỳ trả nợ sắp tới chỉ điền sẵn khung nhập. Báo cáo dùng số của nhật ký.
 ## Giao diện
 - Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền app trắng, nền menu #EDF3F0, nền thẻ số tổng #F6F9F7 (không viền), cam #E3B58F, số âm #9D5116.
 - Sáng và tối: mọi màu là biến ở :root, bản tối ở :root.toi (nền xám đen kiểu Google Icons). Không viết mã màu thẳng vào CSS, thêm màu thì thêm cả hai bản. Biểu tượng dùng biến --i<mã màu>. Nút đổi .sangtoi: cuối menu trên Mac, góc trên bên phải trên iPhone. Chưa bấm thì theo máy, đã bấm thì nhớ ở mie2_giaodien của máy đó, không ghi vào sổ.
