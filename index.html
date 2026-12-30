@@ -108,6 +108,15 @@ input::placeholder, textarea::placeholder { color: #5F6368; font-weight: 400; }
 .muc .so small { display: block; font-weight: 400; color: var(--mo); font-size: 14px; }
 .ngay { font-size: 14px; font-weight: 500; color: var(--dam); margin: 14px 2px 6px; }
 .the.kin { padding: 4px 16px; }
+/* Danh sách nợ. iPhone: các ô thông tin xếp hai cột dưới tên. Mac: mỗi ô là một cột của bảng. */
+.khoan .muc { flex-wrap: wrap; row-gap: 8px; }
+.khoan .dau, .khoan .trong, .khoan .cacO .laiCon, .khoan .cacO .khop { display: none; }
+.khoan .cacO { order: 1; flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding-left: 34px; font-size: 14px; }
+.khoan .cacO .nhan { display: block; color: var(--mo); }
+.khoan .cacO .ca { grid-column: 1 / -1; }
+.khoan .cacO .ca .nhan { display: inline; margin-right: 6px; color: inherit; }
+.khoan .thanh { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--nhat); overflow: hidden; }
+.khoan .thanh i { display: block; height: 100%; background: var(--vua); }
 /* Bảng nằm trong thẻ có lề, để đường kẻ thụt vào như các thẻ khác */
 .the.bang { padding: 6px 16px; }
 .the.bang h2 { margin: 10px 0 2px; }
@@ -222,6 +231,18 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .muc:hover { background: #F8FBFA; }
   .vien { width: fit-content; }
   .mac { display: inline; }
+  .dt { display: none; }
+  .the.khoan { display: grid; grid-template-columns: 24px minmax(140px, 1fr) repeat(6, auto); --g: clamp(12px, 2vw, 30px); column-gap: var(--g); }
+  .khoan .muc .ten { margin-left: calc(12px - var(--g)); }
+  .khoan .muc, .khoan .dau { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: normal; align-items: center; }
+  .khoan .dau { padding: 9px 0; border-bottom: 1px solid var(--vua); color: var(--mo); font-size: 14px; font-weight: 500; text-align: right; }
+  .khoan .dau :first-child { grid-column: 1 / 3; text-align: left; }
+  .khoan .cacO { display: contents; }
+  .khoan .cacO > span, .khoan .cacO .ca { display: block; grid-column: auto; font-size: 14px; text-align: right; white-space: nowrap; }
+  .khoan .cacO .nhan, .khoan .cacO .ca .nhan { display: none; }
+  .khoan .cacO small { display: block; color: var(--mo); font-size: 14px; }
+  .khoan .muc .so { font-size: 14px; }
+  .khoan .laiCon, .khoan .dau .laiCon { display: none; }
   .dauphan { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 12px; }
   .dauphan h2, .dauphan .doan { margin: 0; }
   .dauphan .doan { flex: 0 1 480px; }
@@ -249,6 +270,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .ond:not(:focus-within):not(:hover) .goiy { display: none; }
 }
 @media (min-width: 1100px) {
+  .the.khoan { grid-template-columns: 24px minmax(140px, 1fr) repeat(7, auto); }
+  .khoan .cacO .laiCon, .khoan .dau .laiCon { display: block; }
   .khungnhap .the { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .khungnhap h2 { grid-row: 1; margin: 10px 0 0; min-height: 50px; }
   .khungnhap .doan { grid-row: 1; grid-column: 3 / -1; }
@@ -673,7 +696,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '4.5', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '4.6', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:${MAU_ICON[t]}'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1328,18 +1351,26 @@ function veNo() {
     .map((x) => { const l = x.n && lichNo(x.n, S.kyDau); const c = l && doiChieu(x.n, l, S.gd, nay).pop(), k = c && c.tong;
       return Object.assign(x, { l, t: l && tomTatNo(l, nay), lech: k && k.coKH ? k.tong : 0 }); }), tot = ds.filter((x) => x.t);
   const thangToi = tot.map((x) => x.t.toi).filter((x) => x).sort()[0];
-  const o = (t, x, mau) => `<div class='the'><span class='phu'>${t}</span><b class='${mau || ''}'>${x}</b></div>`;
+  const o = (t, x, mau, them) => `<div class='the'><span class='phu'>${t}</span><b class='${mau || ''}'>${x}</b>${them ? `<span class='phu'>${them}</span>` : ''}</div>`;
   // Khoản thiếu không được bù bằng khoản trả dư, nên có khoản thiếu thì chỉ cộng phần thiếu
   const cong1 = (ds1) => ds1.reduce((a, b) => a + b, 0), thieu = cong1(tot.map((x) => Math.min(0, x.lech))), du = cong1(tot.map((x) => Math.max(0, x.lech)));
-  const conNo = tot.filter((x) => x.t.het || x.t.du > 0), het = conNo.some((x) => !x.t.het) ? 'Chưa xác định' : vnThang(conNo.map((x) => x.t.het).sort().pop()) || '-', chua = ds.length - tot.length;
+  const conNo = tot.filter((x) => x.t.het || x.t.du > 0), coHet = conNo.map((x) => x.t.het).filter((x) => x).sort(), khongHet = conNo.length - coHet.length, chua = ds.length - tot.length;
   const dong = ({ ten, dm, n, t, lech }) => {
-    const phu = !n ? 'Chưa có thông tin vay, bấm để nhập' : !t ? esc(loiNo(n, S.kyDau)) : (t.toi ? 'Kỳ ' + vnThang(t.toi) + ': ' + nghin(t.tienToi) : 'Chưa có lịch trả') + (t.het ? `<span class='mac'>, hết nợ ${vnThang(t.het)}</span>` : '');
-    return `<a class='muc' href='#no/${esc(n ? n.id : 'dm-' + dm)}'>${icon(cap3(ten))}<span class='ten'>${esc(ten)}<small class='${t ? '' : 'am'}'>${phu}</small>${lech ? `<small class='${lech < 0 ? 'am' : ''}'>${lech < 0 ? 'Thiếu' : 'Trả dư'} ${nghin(Math.abs(lech))}<span class='mac'> so với kế hoạch</span></small>` : ''}</span><span class='so'>${nghin(t ? t.du : duNhatKy(ten, nay))}${t ? '' : '<small>theo nhật ký</small>'}</span></a>`;
+    const nk = duNhatKy(ten, nay), lechNK = t && Math.abs(t.du - nk) >= 1000, phu = !n ? 'Chưa có thông tin vay, bấm để nhập' : !t ? esc(loiNo(n, S.kyDau)) : '';
+    // Phần gốc đã trả theo lịch, làm tròn xuống để chưa trả hết thì chưa ghi 100%. Chưa giải ngân thì chưa có.
+    const tra = t && n.gn.slice(0, 7) <= nay ? Math.max(0, Math.min(100, Math.floor((1 - t.du / n.vay) * 100 + 1e-9))) : null;
+    const cot = (nhan, x, lop) => `<span class='${x === '-' ? 'trong ' : ''}${lop || ''}'><span class='nhan'>${nhan}</span>${x}</span>`;
+    return `<a class='muc' href='#no/${esc(n ? n.id : 'dm-' + dm)}'>${icon(cap3(ten))}<span class='ten'>${esc(ten)}${phu ? `<small class='am'>${phu}</small>` : ''}${lech ? `<small class='${lech < 0 ? 'am' : ''}'>${lech < 0 ? 'Thiếu' : 'Trả dư'} ${nghin(Math.abs(lech))}<span class='mac'> so với kế hoạch</span></small>` : ''}</span><span class='cacO'>` +
+      cot(t && t.toi ? 'Kỳ ' + vnThang(t.toi) : 'Kỳ tới', t && t.toi ? `${nghin(t.tienToi)}<small class='mac'>${vnThang(t.toi)}</small>` : '-') + cot('Lãi suất', t ? Number(((n.lai || 0) * 100).toFixed(2)) + '%' : '-') +
+      cot('Hết nợ', t && t.het ? vnThang(t.het) : '-') + cot('Đã trả gốc', tra === null ? '-' : `${tra}%<span class='thanh'><i style='width:${tra}%'></i></span>`) +
+      cot('Lãi còn lại', t && t.laiCon !== null ? nghin(t.laiCon) : '-', 'laiCon') + cot('Nhật ký đang ghi', nghin(nk), 'ca ' + (lechNK ? 'am' : 'khop')) +
+      `</span><span class='so'>${t ? nghin(t.du) : `<span class='dt'>${nghin(nk)}<small>theo nhật ký</small></span><span class='mac'>-</span>`}</span></a>`;
   };
+  const dau = `<div class='dau'><span>Khoản nợ</span><span>Kỳ tới</span><span>Lãi suất</span><span>Hết nợ</span><span>Đã trả gốc</span><span class='laiCon'>Lãi còn lại</span><span>Dư nợ nhật ký</span><span>Dư nợ theo lịch</span></div>`;
   return (tot.length ? `<div class='the tong'><span class='phu'>Tổng dư nợ theo lịch</span><div class='lon'>${nghin(tot.reduce((s, x) => s + x.t.du, 0))}</div>
     <span class='phu'>Nhật ký đang ghi ${nghin(tot.reduce((s, x) => s + duNhatKy(x.ten, nay), 0))}${chua ? `, chưa gồm ${chua} khoản chưa có lịch` : ''}</span></div>
-    <div class='luoi ba'>${o('Trả tháng ' + (vnThang(thangToi) || 'tới'), nghin(tot.reduce((s, x) => s + (x.t.toi === thangToi ? x.t.tienToi : 0), 0)))}${o('Dự kiến hết nợ', het)}${thieu ? o('Đang thiếu so với kế hoạch', nghin(-thieu), 'am') : du ? o('Trả dư so với kế hoạch', nghin(du)) : o('So với kế hoạch', 'Đủ')}</div>` : '') + `
-    <div class='the kin'>${ds.map(dong).join('') || `<p style='padding:12px 0'>Chưa có khoản nợ nào. Thêm tên ở Danh mục, nhóm Khoản vay.</p>`}</div>
+    <div class='luoi ba'>${o('Trả tháng ' + (vnThang(thangToi) || 'tới'), nghin(tot.reduce((s, x) => s + (x.t.toi === thangToi ? x.t.tienToi : 0), 0)))}${o('Dự kiến hết nợ', coHet.length ? vnThang(coHet.pop()) : conNo.length ? 'Chưa xác định' : '-', '', coHet.length && khongHet ? `Chưa gồm ${khongHet} khoản chưa xác định` : '')}${thieu ? o('Đang thiếu so với kế hoạch', nghin(-thieu), 'am') : du ? o('Trả dư so với kế hoạch', nghin(du)) : o('So với kế hoạch', 'Đủ')}</div>` : '') + `
+    ${ds.length ? `<div class='the kin khoan'>${dau}${ds.map(dong).join('')}</div>` : `<div class='the kin'><p style='padding:12px 0'>Chưa có khoản nợ nào. Thêm tên ở Danh mục, nhóm Khoản vay.</p></div>`}
     <a class='them rieng' href='#danhmuc'>${icon('cong')}Thêm khoản nợ ở Danh mục</a>
     <p class='phu'>Số hiển thị làm tròn đến nghìn, tính toán vẫn theo số đầy đủ. Lịch này là kế hoạch, không tự ghi vào nhật ký.</p>`;
 }
