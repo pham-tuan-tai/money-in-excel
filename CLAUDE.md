@@ -17,6 +17,8 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Mỗi dòng có id và t (lúc sửa cuối). Sửa bằng sua(), xóa bằng bo(), rồi gọi luu(). Đi đường khác thì đồng bộ sẽ sai.
 - Đối chiếu số dư: tên ở S.dm có thể có khopNgay, khopLuc, khopDu (lần khớp gần nhất với ngân hàng). Phần đang nhập dở nằm ở mie2_nhapdo của máy, không ghi vào sổ.
 - Đồng bộ: mọi lần gọi GitHub có hạn giờ. GOC.thu là mốc của lần gửi chưa rõ kết quả, để không báo nhầm hai máy cùng sửa.
+- Dữ liệu mẫu: địa chỉ có ?mau thì MAU là true, sổ do soMau() tạo trong bộ nhớ, 18 tháng tính lùi từ hôm nay, toàn hư cấu. Khi MAU thì không được ghi localStorage (trừ màu giao diện), IndexedDB hay gọi GitHub. Thêm tính năng mới thì thêm ví dụ vào soMau(), chụp hình và xem thử bằng bộ này.
+- Xóa hết (xoaHet): bắt tải bản sao lưu và gõ XÓA, xóa bằng bo() để máy kia trống theo.
 - Đổi cấu trúc dữ liệu thì phải đọc được sổ cũ. Không đổi tên các khóa lưu bắt đầu bằng mie2_.
 - Kiểu nhập: Thông thường, Trả hộ (kieu 'chung'), Được trả hộ (kieu 'nha'). Có hoàn lại thì ghi Cho mượn hoặc Vay nợ (Mượn người quen), không thì ghi Gia đình hoặc Quà tặng. Trả nợ có ô tiền lãi thì tách gốc và lãi, dòng lãi có noLai.
 - Nhóm: chia nhiều mục, trả hộ, được trả hộ và trả nợ gồm gốc lãi ghi thành nhiều dòng, nội dung có đuôi (1/3), (2/3), (3/3), chung ngày, tài khoản và ảnh, cùng mã nhom. Mở một dòng thì sửa hoặc xóa cả nhóm. Dòng cũ không có nhom thì nhomCua() ghép theo nội dung, không chắc thì sửa từng dòng. Chia nhiều mục: mục đầu nhận phần còn lại nên tổng luôn khớp.
