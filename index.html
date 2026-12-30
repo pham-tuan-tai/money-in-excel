@@ -74,6 +74,8 @@ nav .hieu { display: none; }
 nav .sangtoi { display: none; }
 .the { background: var(--nen); border: 1px solid var(--vien); border-radius: 24px; padding: 16px; margin-bottom: 14px; }
 .the p { color: var(--mo); font-size: 14px; margin-bottom: 10px; }
+/* Thẻ kết thúc bằng nút, ô nhập hay chữ thì lề dưới bằng lề trên */
+.the > .nut:last-child, .the > p:last-child, .the > .o:last-child, .the > .o:last-child > :last-child { margin-bottom: 0; }
 .the ol { padding-left: 20px; margin-bottom: 12px; }
 .the li { margin-bottom: 6px; }
 .nut { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 20px; border-radius: 24px; font-weight: 500; text-align: center; color: var(--dam); border: 1px solid var(--vien); background: var(--nen); margin-bottom: 10px; }
@@ -268,6 +270,12 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .cot2 > div { display: flex; flex-direction: column; }
   .cot2 .the:last-child { flex: 1; }
   .doi.cot2 { align-items: stretch; }
+  /* Trang Dữ liệu: xếp theo hàng, hai thẻ cùng hàng cao bằng nhau, thẻ .ngang chiếm cả hàng */
+  .doi.hang2 { align-items: stretch; row-gap: 14px; margin-bottom: 14px; }
+  .hang2 > .the { order: var(--o); margin: 0; display: flex; flex-direction: column; }
+  .hang2 > .ngang { grid-column: 1 / -1; }
+  .hang2 .gian, .hang2 .gian textarea, .hang2 p:has(+ .nut) { flex: 1; }
+  .hang2 .gian { display: flex; flex-direction: column; }
   .muc:hover { background: var(--re); }
   .vien { width: fit-content; }
   .mac { display: inline; }
@@ -754,7 +762,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '5.3', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '5.4', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1199,7 +1207,7 @@ const veHuongDan = () => {
   const the = ([ten, ds], i) => `<div class='the hd' style='order:${i}'><h2>${ten}</h2>` + ds.map(([bt, hoi, buoc], j) =>
     `<details data-hd='${i}.${j}' ${moHD === i + '.' + j ? 'open' : ''}><summary class='muc'>${icon(bt)}<span class='ten'>${hoi}</span>${icon('toi')}</summary><ul>${buoc.map((b) => `<li>${b}</li>`).join('')}</ul></details>`).join('') + `</div>`;
   const t = HUONG_DAN.map(the);
-  return `<div class='doi theothutu'><div>${t[0]}${t[2]}</div><div>${t[1]}${t[3]}</div></div><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
+  return `<div class='doi cot2 theothutu'><div>${t[0]}${t[3]}</div><div>${t[1]}${t[2]}</div></div><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
 };
 // Mở mục này thì khép mục kia, và nhớ mục đang mở khi trang vẽ lại lúc đồng bộ
 document.addEventListener('toggle', (e) => {
@@ -1703,7 +1711,7 @@ function veMotNo(id) {
     <div id='nhac'></div><button class='nut dam' data-v='luuNo'>Lưu thông tin vay</button>${luuRoi ? `<button class='nut do' data-v='xoaNo'>${icon('xoa')}Xóa thông tin vay</button>` : ''}`;
   const tomTat = luuRoi && l ? [['Kế hoạch', esc(luuRoi.kh)], ['Số vay ban đầu', nghin(luuRoi.vay)], ['Lãi suất mỗi năm', Number(((luuRoi.lai || 0) * 100).toFixed(4)) + '%'], ['Ngày giải ngân', vnNgay(luuRoi.gn)]]
     .concat(luuRoi.dh ? [['Ngày đáo hạn', vnNgay(luuRoi.dh)]] : []).map(([a, b]) => `<div class='muc'><span class='ten'>${a}</span><span class='so dai'>${b}</span></div>`).join('') + `<button class='them' data-v='moNo'>${icon('nhap')}Sửa thông tin vay</button>` : '';
-  return `<a class='ve' href='#no'>${icon('lui')}Danh sách nợ</a><div class='doi ${mo ? '' : 'deu'}'>${ket}<div class='the'><h2>${l ? 'Thông tin vay' : esc(x.ten)}</h2>${mo ? form : tomTat}</div></div>${l ? veDoiChieu(luuRoi, l) : ''}${bang}`;
+  return `<a class='ve' href='#no'>${icon('lui')}Danh sách nợ</a><div class='doi deu'>${ket}<div class='the'><h2>${l ? 'Thông tin vay' : esc(x.ten)}</h2>${mo ? form : tomTat}</div></div>${l ? veDoiChieu(luuRoi, l) : ''}${bang}`;
 }
 // id lấy theo danh mục, để hai máy cùng nhập một khoản thì không thành hai khoản
 const idNo = (ten) => { const d = S.dm.find((y) => tenNhap(y) === ten); return d ? 'no-' + d.id : maMoi(); };
@@ -1760,7 +1768,7 @@ function loiTen(ma, c3, ten, id) {
 }
 // ---------- Trang Dữ liệu ----------
 const moTa = (b, x) => (!x ? 'Đã xóa' : b === 'gd' ? vnNgay(x.ngay) + ', ' + x.nd + ', ' + so0(x.tien) + ', ' + x.ctNo + (x.noLai ? ' của ' + x.noLai : '') + ' ← ' + x.ctCo + (x.hd ? ', ' + x.hd.length + ' ảnh hóa đơn' : '') : b === 'dm' ? tenNhap(x) : x.ten + ', vay ' + so0(x.vay) + ', lãi ' + Number(((x.lai || 0) * 100).toFixed(4)) + '%');
-const theLech = () => (LECH.length ? `<div class='the'><h2>Hai máy cùng sửa một dòng</h2><p>App đang tạm dùng bản sửa sau. Bạn chọn bản muốn giữ.</p>` + LECH.map((x, i) => `<button class='nut' data-v='chonLech' data-x='${i}|may'>Máy này: ${esc(moTa(x.b, x.may))}</button><button class='nut' data-v='chonLech' data-x='${i}|kho'>Máy kia: ${esc(moTa(x.b, x.kho))}</button><br>`).join('') + `</div>` : '');
+const theLech = () => (LECH.length ? `<div class='the'><h2>Hai máy cùng sửa một dòng</h2><p>App đang tạm dùng bản sửa sau. Bạn chọn bản muốn giữ.</p>` + LECH.map((x, i) => `<button class='nut' data-v='chonLech' data-x='${i}|may'>Máy này: ${esc(moTa(x.b, x.may))}</button><button class='nut' data-v='chonLech' data-x='${i}|kho'>Máy kia: ${esc(moTa(x.b, x.kho))}</button>`).join('<br>') + `</div>` : '');
 const laThu = (g) => /^thử:/.test(g.nd);
 function veDuLieu() {
   const n = chuaGui(), a = anhCho().length, thu = S.gd.filter(laThu).length;
@@ -1771,18 +1779,20 @@ function veDuLieu() {
       <label class='o'>Tên kho dữ liệu<input id='kTen' autocapitalize='none' autocomplete='off' value='money-data'></label>
       <label class='o'>Mã truy cập<input id='kMa' type='password' autocomplete='off' placeholder='github_pat_...'></label><div id='nhac'></div><button class='nut dam' data-v='ketNoi'>${icon('dongbo')}Kết nối</button>`;
   const xuat = `<button class='nut dam' data-v='xuatExcel'>${icon('tai')}Xuất file Excel</button>`, cuoi = `<p class='phu'>Money in Flow ${PHIEN_BAN}, ${S.gd.length} giao dịch</p>`;
-  const linkMau = `<button class='them' data-v='chepMau'>${icon('dan')}Chép link dữ liệu mẫu</button><a class='them' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a>`;
+  const linkMau = `<button class='nut' data-v='chepMau'>${icon('dan')}Chép link dữ liệu mẫu</button><a class='nut' style='text-decoration:none' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a>`;
   if (MAU) return `<div class='the hep'><h2>Dữ liệu mẫu</h2><p>Mọi con số ở đây là hư cấu. Sửa, xóa thoải mái, thoát ra là hết, sổ thật không bị ảnh hưởng.</p>${xuat}<button class='nut' data-v='thoatMau'>Thoát dữ liệu mẫu</button>${linkMau}</div>` + cuoi;
   const coSo = S.gd.length || S.dm.length || S.no.length;
-  return theLech() + `<div class='doi'><div><div class='the'><h2>Đồng bộ</h2>${ketNoi}</div>
-    <div class='the'><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 18 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
-    ${thu ? `<div class='the'><h2>Dữ liệu thử</h2><p>Sổ đang có ${thu} dòng bắt đầu bằng “thử:”. Xóa trước khi dùng thật.</p><button class='nut do' data-v='xoaThu'>${icon('xoa')}Xóa ${thu} dòng thử</button></div>` : ''}
-    <div class='the'><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div></div>
-    <div><div class='the'><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
-      <label class='o'>Dán vào đây<textarea id='dan' placeholder='Dán dữ liệu'></textarea></label><button class='nut' data-v='docDan'>${icon('dan')}Đọc phần vừa dán</button></div>
-    <div class='the'><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
+  // Mã viết theo thứ tự trên iPhone. o() là thứ tự trên Mac, chọn sao cho hai thẻ cùng hàng dài gần bằng nhau
+  const o = (noi, chua) => `style='--o:${KHO ? noi : chua}'`;
+  return theLech() + `<div class='doi hang2'><div class='the' ${o(1, 1)}><h2>Đồng bộ</h2>${ketNoi}</div>
+    <div class='the' ${o(4, 3)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 18 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
+    ${thu ? `<div class='the ngang' ${o(0, 0)}><h2>Dữ liệu thử</h2><p>Sổ đang có ${thu} dòng bắt đầu bằng “thử:”. Xóa trước khi dùng thật.</p><button class='nut do' data-v='xoaThu'>${icon('xoa')}Xóa ${thu} dòng thử</button></div>` : ''}
+    <div class='the ${coSo ? '' : 'ngang'}' ${o(5, 5)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
+    <div class='the' ${o(3, 2)}><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
+      <label class='o gian'>Dán vào đây<textarea id='dan' placeholder='Dán dữ liệu'></textarea></label><button class='nut' data-v='docDan'>${icon('dan')}Đọc phần vừa dán</button></div>
+    <div class='the' ${o(2, 4)}><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
       <label class='nut'>${icon('dongbo')}Khôi phục từ bản sao lưu<input type='file' id='tep' accept='.json,application/json' style='display:none'></label></div>
-    ${coSo ? `<div class='the'><h2>Bắt đầu lại từ đầu</h2><p>Xóa hết giao dịch, danh mục và thông tin vay, ở máy này và trên kho.</p><button class='nut do' data-v='xoaHet'>${icon('xoa')}Xóa hết dữ liệu</button></div>` : ''}</div></div>` + cuoi;
+    ${coSo ? `<div class='the' ${o(6, 6)}><h2>Bắt đầu lại từ đầu</h2><p>Xóa hết giao dịch, danh mục và thông tin vay, ở máy này và trên kho.</p><button class='nut do' data-v='xoaHet'>${icon('xoa')}Xóa hết dữ liệu</button></div>` : ''}</div>` + cuoi;
 }
 // Xóa hết: phải có mạng nếu đã kết nối kho, phải tải bản sao lưu, phải gõ XÓA
 async function xoaHet() {
