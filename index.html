@@ -179,6 +179,17 @@ td input { width: 128px; min-height: 44px; padding: 4px 8px; border: 0; border-r
 #bao[hidden] { display: none; }
 .muc > button.ghim { margin: -10px -10px; color: var(--vua); }
 div.muc[data-v] { cursor: pointer; }
+/* iPhone xếp theo thứ tự 1, 2, 3, 4; Mac chia hai cột cho cân */
+@media (max-width: 899px) { .theothutu { display: flex; flex-direction: column; } .theothutu > div { display: contents; } }
+.hd details { border-bottom: 1px solid var(--ke); }
+.hd details:last-child { border: 0; }
+.hd summary { list-style: none; cursor: pointer; border: 0; }
+.hd summary::-webkit-details-marker { display: none; }
+.hd summary > svg.i:last-child { color: var(--mo); transition: transform .15s; }
+.hd details[open] summary > svg.i:last-child { transform: rotate(90deg); }
+.hd ul { margin: 0 0 14px; padding-left: 20px; }
+.hd li { margin-bottom: 8px; line-height: 1.5; }
+.hd li::marker { color: var(--vua); }
 /* Chia một lần chi thành nhiều mục */
 .them { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border-radius: 22px; color: var(--dam); font-size: 14px; font-weight: 500; }
 .ono .them { margin: -8px 0 6px; }
@@ -629,6 +640,8 @@ function soVoiExcel(cu, moi) {
 }
 // Material Icons của Google, giấy phép Apache 2.0
 const ICON = {
+  'manhinh': `M18 1.01 8 1c-1.1 0-2 .9-2 2v3h2V5h10v14H8v-1H6v3c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM10 15h2V8H5v2h3.59L3 15.59 4.41 17 10 11.41V15z`,
+  'huongdan': `M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z`,
   'khop': `M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM19.41 10.42 17.99 9l-3.17 3.17-1.41-1.42L12 12.16 14.82 15zM5 7h5v2H5zm0 4h5v2H5zm0 4h5v2H5z`,
   'trang': `M9.37 5.51A7.35 7.35 0 0 0 9.1 7.5c0 4.08 3.32 7.4 7.4 7.4.68 0 1.35-.09 1.99-.27A7.014 7.014 0 0 1 12 19c-3.86 0-7-3.14-7-7 0-2.93 1.81-5.45 4.37-6.49zM12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z`,
   'troi': `M12 9c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3m0-2c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z`,
@@ -740,7 +753,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '4.9', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '5.0', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1087,7 +1100,7 @@ function hoi(tieuDe, noiDung, nut) {
 }
 const chac = async (tieuDe, noiDung, nut) => (await hoi(tieuDe, `<p>${noiDung}</p>`, [[nut, 'dam'], ['Hủy']])) === 0;
 // ---------- Điều hướng ----------
-const TRANG = [['dongtien', 'Dòng tiền'], ['quan', 'Tổng quan'], ['baocao', 'Báo cáo'], ['no', 'Quản lý nợ'], ['them', 'Thêm', 'gon'], ['danhmuc', 'Danh mục', 'rong'], ['dongbo', 'Dữ liệu', 'rong']];
+const TRANG = [['dongtien', 'Dòng tiền'], ['quan', 'Tổng quan'], ['baocao', 'Báo cáo'], ['no', 'Quản lý nợ'], ['them', 'Thêm', 'gon'], ['danhmuc', 'Danh mục', 'rong'], ['dongbo', 'Dữ liệu', 'rong'], ['huongdan', 'Hướng dẫn', 'an']];
 // Địa chỉ cũ #nhap và #nhatky, hoặc địa chỉ lạ, đều về Dòng tiền. #nhatky thì cuộn tới phần nhật ký.
 const dangO = () => { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); return [TRANG.some((t) => t[0] === a) ? a : 'dongtien', b]; };
 const xem0 = () => ({ thang: thangNay(), phan: 'A', tim: '', loc: '', locThang: '', hien: 100 });
@@ -1095,11 +1108,11 @@ let xem = xem0();
 const iconTrang = (m) => (m === 'dongbo' ? 'dulieu' : m);
 function ve() {
   const [t, con] = dangO();
-  $('nav').innerHTML = `<img class='hieu' alt='Money in Excel' src='${$("link[rel='apple-touch-icon']").href}'>` + TRANG.map(([m, ten, lop]) => { const chon = m === t || (m === 'them' && ['danhmuc', 'dongbo'].includes(t)); return `<a href='#${m}' class='${lop || ''} ${chon ? 'chon' : ''}'>${icon(iconTrang(m), chon)}${ten}</a>`; }).join('') + "<button class='sangtoi' data-v='doiMau'></button>";
+  $('nav').innerHTML = `<img class='hieu' alt='Money in Excel' src='${$("link[rel='apple-touch-icon']").href}'>` + TRANG.filter((x) => x[2] !== 'an').map(([m, ten, lop]) => { const chon = m === t || (m === 'them' && ['danhmuc', 'dongbo', 'huongdan'].includes(t)) || (m === 'dongbo' && t === 'huongdan'); return `<a href='#${m}' class='${lop || ''} ${chon ? 'chon' : ''}'>${icon(iconTrang(m), chon)}${ten}</a>`; }).join('') + "<button class='sangtoi' data-v='doiMau'></button>";
   veNutMau();
   $('h1').innerHTML = t === 'baocao' ? `Báo cáo<span class='dai'> tài chính</span>` : TRANG.find((x) => x[0] === t)[1];
-  const trong = !S.gd.length && !S.dm.length && t !== 'dongbo';
-  $('main').innerHTML = trong ? veBatDau() : { dongtien: veDongTien, quan: veQuan, baocao: veBaoCao, them: veThem, no: () => (con ? veMotNo(con) : veNo()), danhmuc: veDanhMuc, dongbo: veDuLieu }[t]();
+  const trong = !S.gd.length && !S.dm.length && !['dongbo', 'huongdan'].includes(t);
+  $('main').innerHTML = trong ? veBatDau() : { dongtien: veDongTien, quan: veQuan, baocao: veBaoCao, them: veThem, no: () => (con ? veMotNo(con) : veNo()), danhmuc: veDanhMuc, dongbo: veDuLieu, huongdan: veHuongDan }[t]();
   chiaCac([...document.querySelectorAll('.cuon.cuoi')]);
   vuaCot(); veHD(); veConLai(); giuNhap();
   const chip = $('.vien .chon'); if (chip) chip.parentNode.scrollLeft = chip.offsetLeft - 60;
@@ -1146,9 +1159,53 @@ function veNeuRanh() {
 const veBatDau = () => `<div class='the hep'><h2>Bắt đầu</h2><p>Sổ đang trống.${KHO ? ' Máy này đã kết nối kho, ghi gì cũng tự đồng bộ.' : ''}</p>
   ${KHO ? `<button class='nut dam' data-v='soMoi'>Tạo sổ mới từ đầu</button><a class='nut' style='text-decoration:none' href='#dongbo'>Nhập từ Excel hoặc khôi phục bản sao lưu</a>`
     : `<a class='nut dam' style='text-decoration:none' href='#dongbo'>${icon('dongbo')}Kết nối kho hoặc nhập dữ liệu</a><button class='nut' data-v='soMoi'>Tạo sổ mới từ đầu</button>`}
-  <button class='them' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button></div>`;
-const veThem = () => `<div class='the kin'>` + [['danhmuc', 'Tài khoản, khoản đầu tư, khoản nợ'], ['dongbo', 'Đồng bộ, nhập từ Excel, xuất file']].map(([m, p]) =>
+  <button class='them' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button><a class='them' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a></div>`;
+const veThem = () => `<div class='the kin'>` + [['danhmuc', 'Tài khoản, khoản đầu tư, khoản nợ'], ['dongbo', 'Đồng bộ, nhập từ Excel, xuất file'], ['huongdan', 'Cách dùng từng phần của app']].map(([m, p]) =>
   `<a class='muc' href='#${m}'>${icon(iconTrang(m))}<span class='ten'>${TRANG.find((x) => x[0] === m)[1]}<small>${p}</small></span>${icon('toi')}</a>`).join('') + `</div><p class='phu'>Money in Excel ${PHIEN_BAN}</p>`;
+// ---------- Trang Hướng dẫn ----------
+// Mỗi mục: biểu tượng, câu hỏi, các bước. Đổi cách dùng ở đâu thì sửa mục đó ở đây.
+const HUONG_DAN = [
+  ['Bắt đầu', [
+    ['quan', 'Xem thử trước khi dùng', ['Vào <b>Dữ liệu</b>, bấm <b>Xem dữ liệu mẫu</b>. Đây là sổ hư cấu 18 tháng, sửa xóa thoải mái.', 'Bấm <b>Thoát</b> ở dải vàng phía trên để về sổ của mình. Hai sổ tách hẳn nhau.']],
+    ['manhinh', 'Đưa app ra màn hình chính', ['iPhone: mở link bằng Safari, bấm nút <b>Chia sẻ</b>, chọn <b>Thêm vào MH chính</b>.', 'Mac: mở bằng Safari, vào menu <b>Tệp</b>, chọn <b>Thêm vào Dock</b>.', 'Nên làm bước này <b>trước khi nhập liệu</b>, rồi luôn mở app từ biểu tượng đó. App ở màn hình chính và app trong Safari giữ hai sổ riêng.']],
+    ['danhmuc', 'Tạo tài khoản và khoản nợ', ['Ở màn hình Bắt đầu, bấm <b>Tạo sổ mới từ đầu</b>. App tạo sẵn <b>Trong ví</b> và <b>Tài khoản chính</b>.', 'Vào <b>Danh mục</b>, bấm dấu cộng để thêm ngân hàng, ví điện tử, thẻ tín dụng, khoản đầu tư, khoản vay. Bấm bút chì để đổi tên.', 'Nhóm thu nhập và chi tiêu có sẵn, không cần tạo.']],
+    ['Tiền mặt', 'Nhập số dư ban đầu', ['Vào <b>Dòng tiền</b>, chọn loại <b>Tài sản khởi đầu</b>, nhập số tiền đang có, <b>Bên Nợ</b> là tài khoản đó. Mỗi tài khoản một lần.', 'Đang nợ thẻ hay nợ vay thì chọn loại <b>Nợ khởi đầu</b>, <b>Bên Có</b> là khoản nợ đó.']]
+  ]],
+  ['Ghi hằng ngày', [
+    ['nhap', 'Ghi một khoản chi', ['Vào <b>Dòng tiền</b>, nhập số tiền, nội dung, ngày.', '<b>Bên Nợ</b> là tiền đi vào đâu, ví dụ Ăn uống. <b>Bên Có</b> là tiền lấy từ đâu, ví dụ Tiền mặt.', 'Số tiền gõ tắt được: <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', 'Được hoàn tiền thì ghi số âm vào đúng mục đã chi, ví dụ <b>-200k</b>.']],
+    ['Lương', 'Nhận lương, thưởng', ['Chọn loại <b>Nhận thu nhập chủ động</b>. <b>Bên Nợ</b> là tài khoản nhận tiền, <b>Bên Có</b> là Lương, Thưởng hoặc nguồn khác.']],
+    ['Thẻ tín dụng', 'Quẹt thẻ và trả nợ thẻ', ['Quẹt thẻ: ghi như một khoản chi, <b>Bên Có</b> chọn thẻ tín dụng. Chi tiêu tính ngay lúc quẹt.', 'Trả nợ thẻ: chọn loại <b>Chuyển tiền nội bộ</b>, <b>Bên Nợ</b> là thẻ tín dụng, <b>Bên Có</b> là thẻ ngân hàng. Khoản này không tính là chi tiêu lần nữa.']],
+    ['dongtien', 'Một hóa đơn, nhiều mục chi', ['Nhập tổng tiền, bấm <b>Chia nhiều mục</b>, rồi nhập số tiền cho từng mục thêm vào.', 'Mục đầu tự nhận phần còn lại nên tổng luôn khớp.', 'Muốn sửa thì bấm vào một dòng trong nhật ký, app mở cả nhóm.']],
+    ['Tiền cho mượn', 'Trả hộ và được trả hộ', ['<b>Trả hộ</b>: mình trả cho cả nhóm. Nhập tổng tiền và phần của mình.', '<b>Được trả hộ</b>: người khác trả cho mình.', 'Có hoàn lại thì chọn người, app tự ghi thành khoản cho mượn hoặc khoản vay.']],
+    ['Chứng khoán', 'Tiết kiệm và đầu tư', ['Gửi tiết kiệm hoặc mua thêm: chọn loại <b>Tăng vốn đầu tư</b>. Rút ra: <b>Rút vốn đầu tư</b>.', 'Giá trị tăng hoặc giảm: chọn <b>Ghi nhận lãi đầu tư</b> hoặc <b>Ghi nhận lỗ đầu tư</b>, nhập phần chênh lệch.']],
+    ['chup', 'Lưu ảnh hóa đơn', ['Khi nhập, bấm <b>Chụp hoặc chọn ảnh</b>. Dòng có ảnh hiện cái ghim trong nhật ký, bấm vào để xem.']],
+    ['nhap', 'Sửa, xóa, tìm lại', ['Bấm vào một dòng trong nhật ký để sửa hoặc xóa. Lỡ tay thì bấm <b>Hoàn tác</b> ngay lúc đó.', 'Ô tìm nhận nội dung, tên, số tiền, ngày. Lọc thêm theo tháng hoặc tài khoản.']]
+  ]],
+  ['Theo dõi', [
+    ['quan', 'Mình đang có bao nhiêu', ['<b>Tổng quan</b> cho biết tài sản ròng, tức là tổng tài sản trừ tổng nợ, và thu chi trong tháng.', '<b>Báo cáo</b> là bảng chi tiết từng tháng. Vuốt ngang để xem tháng trước.']],
+    ['khop', 'Kiểm tra số dư có đúng không', ['Ở <b>Tổng quan</b>, bấm <b>Đối chiếu số dư</b>, nhập số dư thật trong app ngân hàng.', 'Lệch thì app chỉ ra những dòng đáng ngờ. Khớp thì đánh dấu để lần sau chỉ phải dò từ đó.', 'Nên làm mỗi tuần một lần.']],
+    ['no', 'Theo dõi khoản vay', ['Thêm tên khoản vay ở <b>Danh mục</b>, rồi vào <b>Quản lý nợ</b> bấm vào tên đó để nhập số tiền vay, lãi suất, ngày vay, ngày đáo hạn.', 'App tính lịch trả từng tháng và so với số thực trả trong nhật ký.', 'Đến kỳ, bấm vào <b>Kỳ trả nợ sắp tới</b> ở Tổng quan, app điền sẵn gốc và lãi, bạn chỉ cần xem lại rồi ghi.', 'Lịch tính theo lãi suất bạn nhập, có thể lệch chút ít so với ngân hàng.']]
+  ]],
+  ['Giữ dữ liệu', [
+    ['dulieu', 'Dữ liệu của mình nằm ở đâu', ['Nằm ngay trên máy của bạn. Người làm app không thấy được.', 'Chưa kết nối kho thì sổ chỉ có ở máy đó. Mất máy hoặc xóa dữ liệu trình duyệt là mất sổ, nên nhớ sao lưu.']],
+    ['dongbo', 'Dùng chung iPhone và Mac', ['Cần một tài khoản GitHub miễn phí. Vào github.com tạo kho mới tên <b>money-data</b>, chọn <b>Private</b>.', 'Vào <b>Settings</b>, <b>Developer settings</b>, <b>Personal access tokens</b>, <b>Fine-grained tokens</b>, tạo mã mới.', 'Ở <b>Repository access</b> chỉ chọn kho money-data. Ở <b>Permissions</b>, thêm <b>Contents</b> với quyền <b>Read and write</b>.', 'Mở app, vào <b>Dữ liệu</b>, điền tên tài khoản, tên kho và mã. Làm lại bước này trên máy thứ hai.', 'Mã giống như mật khẩu, đừng gửi cho ai. Mã hết hạn thì tạo mã mới rồi bấm <b>Đổi mã truy cập</b>.']],
+    ['tai', 'Sao lưu và khôi phục', ['Vào <b>Dữ liệu</b>, bấm <b>Sao lưu toàn bộ sổ</b> và cất file ở nơi an toàn. Nên làm mỗi tháng.', 'Cần lấy lại thì bấm <b>Khôi phục từ bản sao lưu</b> và chọn file đó.', '<b>Xuất file Excel</b> để xem hoặc tính thêm bên ngoài. Bản sao lưu và file Excel không gồm ảnh hóa đơn.']],
+    ['dongbo', 'Không có mạng thì sao', ['Vẫn mở và ghi bình thường nếu máy đã từng mở app. Có mạng lại thì app tự gửi phần chưa gửi.', 'Hai máy cùng sửa một dòng thì app hỏi bạn giữ bản nào.']]
+  ]]
+];
+let moHD = '';
+const veHuongDan = () => {
+  const the = ([ten, ds], i) => `<div class='the hd' style='order:${i}'><h2>${ten}</h2>` + ds.map(([bt, hoi, buoc], j) =>
+    `<details data-hd='${i}.${j}' ${moHD === i + '.' + j ? 'open' : ''}><summary class='muc'>${icon(bt)}<span class='ten'>${hoi}</span>${icon('toi')}</summary><ul>${buoc.map((b) => `<li>${b}</li>`).join('')}</ul></details>`).join('') + `</div>`;
+  const t = HUONG_DAN.map(the);
+  return `<div class='doi theothutu'><div>${t[0]}${t[2]}</div><div>${t[1]}${t[3]}</div></div><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Excel ${PHIEN_BAN}</p>`;
+};
+// Mở mục này thì khép mục kia, và nhớ mục đang mở khi trang vẽ lại lúc đồng bộ
+document.addEventListener('toggle', (e) => {
+  const x = e.target.dataset && e.target.dataset.hd;
+  if (!x) return;
+  if (e.target.open) { moHD = x; document.querySelectorAll('.hd details[open]').forEach((d) => { if (d !== e.target) d.open = false; }); } else if (moHD === x) moHD = '';
+}, true);
 function dsThang() {
   const m = S.gd.filter((g) => ngayDung(g.ngay)).map((g) => g.ngay.slice(0, 7)).concat(thangNay(), S.kyDau).sort(), ra = [];
   for (let i = soThang(m[m.length - 1]); i >= soThang(m[0]); i--) ra.push(tuSo(i));
@@ -1709,11 +1766,11 @@ function veDuLieu() {
   const ketNoi = KHO ? `<p>Kho <b>${esc(KHO.chu)}/${esc(KHO.ten)}</b>. ${loiKho ? `<b class='am'>${esc(loiKho)}.</b>` : lanCuoi ? 'Lần cuối ' + hai(lanCuoi.getHours()) + ':' + hai(lanCuoi.getMinutes()) + '.' : ''} ${n || a ? [n && n + ' thay đổi', a && a + ' ảnh hóa đơn'].filter(Boolean).join(', ') + ' chưa gửi.' : 'Không có thay đổi chờ gửi.'}</p>
       <button class='nut dam' data-v='dongBoNgay'>${icon('dongbo')}Đồng bộ ngay</button><button class='nut' data-v='doiMa'>Đổi mã truy cập</button><button class='nut do' data-v='ngat'>Ngắt kết nối máy này</button>`
     : `<p>Sổ được lưu vào một kho GitHub riêng tư của bạn. Làm một lần trên mỗi máy.</p>
-      <label class='o'>Tên tài khoản GitHub<input id='kChu' autocapitalize='none' autocomplete='off' value='${esc(/github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] : '')}'></label>
+      <label class='o'>Tên tài khoản GitHub<input id='kChu' autocapitalize='none' autocomplete='off' value=''></label>
       <label class='o'>Tên kho dữ liệu<input id='kTen' autocapitalize='none' autocomplete='off' value='money-data'></label>
       <label class='o'>Mã truy cập<input id='kMa' type='password' autocomplete='off' placeholder='github_pat_...'></label><div id='nhac'></div><button class='nut dam' data-v='ketNoi'>${icon('dongbo')}Kết nối</button>`;
   const xuat = `<button class='nut dam' data-v='xuatExcel'>${icon('tai')}Xuất file Excel</button>`, cuoi = `<p class='phu'>Money in Excel ${PHIEN_BAN}, ${S.gd.length} giao dịch</p>`;
-  const linkMau = `<button class='them' data-v='chepMau'>${icon('dan')}Chép link dữ liệu mẫu</button>`;
+  const linkMau = `<button class='them' data-v='chepMau'>${icon('dan')}Chép link dữ liệu mẫu</button><a class='them' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a>`;
   if (MAU) return `<div class='the hep'><h2>Dữ liệu mẫu</h2><p>Mọi con số ở đây là hư cấu. Sửa, xóa thoải mái, thoát ra là hết, sổ thật không bị ảnh hưởng.</p>${xuat}<button class='nut' data-v='thoatMau'>Thoát dữ liệu mẫu</button>${linkMau}</div>` + cuoi;
   const coSo = S.gd.length || S.dm.length || S.no.length;
   return theLech() + `<div class='doi'><div><div class='the'><h2>Đồng bộ</h2>${ketNoi}</div>
@@ -1919,6 +1976,7 @@ const VIEC = {
   xemMau: () => { location.href = location.pathname + '?mau#quan'; },
   thoatMau: () => { location.href = location.pathname; },
   chepMau: () => navigator.clipboard.writeText(location.origin + location.pathname + '?mau#quan').then(() => bao('Đã chép link. Người mở chỉ thấy dữ liệu mẫu.'), () => bao('Không chép được. Thêm ?mau vào cuối địa chỉ app.')),
+  chepHD: () => navigator.clipboard.writeText(location.origin + location.pathname + '#huongdan').then(() => bao('Đã chép link hướng dẫn.'), () => bao('Không chép được. Thêm #huongdan vào cuối địa chỉ app.')),
   suaTuHop: (id) => { document.querySelectorAll('.nen').forEach((e) => e.remove()); VIEC.suaGD(id); },
   huySua: xongSua,
   suaGD: (id) => { const oDay = dangO()[0] === 'dongtien'; if (!F.id) { nhapDo = F; cuonCu = oDay ? window.scrollY : null; } F = moSua(id); if (!oDay) return (location.hash = 'dongtien'); ve(); window.scrollTo(0, 0); },
