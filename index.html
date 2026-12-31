@@ -769,7 +769,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '5.6', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '5.7', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1116,8 +1116,8 @@ function hoi(tieuDe, noiDung, nut) {
 }
 const chac = async (tieuDe, noiDung, nut) => (await hoi(tieuDe, `<p>${noiDung}</p>`, [[nut, 'dam'], ['Hủy']])) === 0;
 // ---------- Điều hướng ----------
-const TRANG = [['dongtien', 'Dòng tiền'], ['quan', 'Tổng quan'], ['baocao', 'Báo cáo'], ['no', 'Quản lý nợ'], ['them', 'Thêm', 'gon'], ['danhmuc', 'Danh mục', 'rong'], ['dongbo', 'Dữ liệu', 'rong'], ['huongdan', 'Hướng dẫn', 'an']];
-// Địa chỉ cũ #nhap và #nhatky, hoặc địa chỉ lạ, đều về Dòng tiền. #nhatky thì cuộn tới phần nhật ký.
+const TRANG = [['dongtien', 'Giao dịch'], ['quan', 'Tổng quan'], ['baocao', 'Báo cáo'], ['no', 'Quản lý nợ'], ['them', 'Thêm', 'gon'], ['danhmuc', 'Danh mục', 'rong'], ['dongbo', 'Dữ liệu', 'rong'], ['huongdan', 'Hướng dẫn', 'an']];
+// Địa chỉ cũ #nhap và #nhatky, hoặc địa chỉ lạ, đều về Giao dịch. #nhatky thì cuộn tới phần nhật ký.
 const dangO = () => { const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); return [TRANG.some((t) => t[0] === a) ? a : 'dongtien', b]; };
 const xem0 = () => ({ thang: thangNay(), phan: 'A', tim: '', loc: '', locThang: '', hien: 100 });
 let xem = xem0();
@@ -1188,7 +1188,7 @@ const HUONG_DAN = [
     ['Tiền mặt', 'Nhập số dư ban đầu', ['Vào <b>Danh mục</b>. Thêm tên mới thì nhập luôn số tiền đang có hoặc đang nợ, cùng ngày bắt đầu.', 'Tên đã có sẵn thì bấm vào tên đó để nhập. Muốn sửa số cũng bấm vào đây.', 'App tự ghi dòng <b>Tài sản khởi đầu</b> hoặc <b>Nợ khởi đầu</b> vào nhật ký. Số khởi đầu là số lúc bắt đầu ghi sổ, không phải số dư hiện tại.']]
   ]],
   ['Ghi hằng ngày', [
-    ['nhap', 'Ghi một khoản chi', ['Vào <b>Dòng tiền</b>, nhập số tiền, nội dung, ngày.', '<b>Bên Nợ</b> là tiền đi vào đâu, ví dụ Ăn uống. <b>Bên Có</b> là tiền lấy từ đâu, ví dụ Tiền mặt.', 'Số tiền gõ tắt được: <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', 'Được hoàn tiền thì ghi số âm vào đúng mục đã chi, ví dụ <b>-200k</b>.']],
+    ['nhap', 'Ghi một khoản chi', ['Vào <b>Giao dịch</b>, nhập số tiền, nội dung, ngày.', '<b>Bên Nợ</b> là tiền đi vào đâu, ví dụ Ăn uống. <b>Bên Có</b> là tiền lấy từ đâu, ví dụ Tiền mặt.', 'Số tiền gõ tắt được: <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', 'Được hoàn tiền thì ghi số âm vào đúng mục đã chi, ví dụ <b>-200k</b>.']],
     ['Lương', 'Nhận lương, thưởng', ['Chọn loại <b>Nhận thu nhập chủ động</b>. <b>Bên Nợ</b> là tài khoản nhận tiền, <b>Bên Có</b> là Lương, Thưởng hoặc nguồn khác.']],
     ['Thẻ tín dụng', 'Quẹt thẻ và trả nợ thẻ', ['Quẹt thẻ: ghi như một khoản chi, <b>Bên Có</b> chọn thẻ tín dụng. Chi tiêu tính ngay lúc quẹt.', 'Trả nợ thẻ: chọn loại <b>Chuyển tiền nội bộ</b>, <b>Bên Nợ</b> là thẻ tín dụng, <b>Bên Có</b> là thẻ ngân hàng. Khoản này không tính là chi tiêu lần nữa.']],
     ['dongtien', 'Một hóa đơn, nhiều mục chi', ['Nhập tổng tiền, bấm <b>Chia nhiều mục</b>, rồi nhập số tiền cho từng mục thêm vào.', 'Mục đầu tự nhận phần còn lại nên tổng luôn khớp.', 'Muốn sửa thì bấm vào một dòng trong nhật ký, app mở cả nhóm.']],
@@ -1592,7 +1592,7 @@ function veNhatKy() {
     <select data-d='loc' aria-label='Lọc mục'><option value=''>Mọi mục</option>${loi ? `<option value='!' ${xem.loc === '!' ? 'selected' : ''}>Cần sửa (${loi})</option>` : ''}${chuaGan || xem.loc === '?' ? `<option value='?' ${xem.loc === '?' ? 'selected' : ''}>Lãi vay chưa chọn khoản nợ (${chuaGan})</option>` : ''}${ten.map((t) => `<option ${t === xem.loc ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div><div id='dsgd'>${veDsGD()}</div>`;
 }
 // ---------- Trang Báo cáo ----------
-const PHAN = [['A', 'Tài sản và nợ', 'canbang'], ['B', 'Thu và chi', 'Tiền mặt'], ['C', 'Đầu tư', 'Chứng khoán'], ['D', 'Nợ', 'no'], ['F', 'Tiền vào, tiền ra', 'vaora']];
+const PHAN = [['A', 'Tài sản và nợ', 'canbang'], ['B', 'Thu và chi', 'Tiền mặt'], ['C', 'Đầu tư', 'Chứng khoán'], ['D', 'Nợ', 'no'], ['F', 'Dòng tiền', 'vaora']];
 // Dòng không có số liệu thì ẩn, trừ dòng tiêu đề và dòng tổng
 const BAC = { nhom: 1, loai: 2, ct: 3 }, bang0 = (d) => d.so.every((x) => lamTron(x) === 0);
 // Dòng loại có tổng bằng 0 nhưng dòng con có số thì vẫn hiện, vì dòng con chỉ ghi tên riêng
@@ -1703,7 +1703,7 @@ function veMotNo(id) {
   let bang = '';
   if (l) {
     const cuoi = t.het ? l.findIndex((r) => r.m === t.het) : 360, so = Math.min(361, cuoi + 1, Math.max(hienLich, 1));
-    bang = `<div class='the bang'><h2>Lịch trả</h2><div class='cuon' id='lich'><table><tr><th>Tháng</th>${lh ? '<th>Nhập trả gốc</th>' : ''}<th>Dòng tiền</th><th>Trả gốc</th><th>Trả lãi</th><th>Dư nợ</th></tr>` + l.slice(0, so).map((r, i) =>
+    bang = `<div class='the bang'><h2>Lịch trả</h2><div class='cuon' id='lich'><table><tr><th>Tháng</th>${lh ? '<th>Nhập trả gốc</th>' : ''}<th>Tổng trả</th><th>Trả gốc</th><th>Trả lãi</th><th>Dư nợ</th></tr>` + l.slice(0, so).map((r, i) =>
       `<tr class='${r.m.endsWith('-01') && i ? 'nam' : ''}'><td>${vnThang(r.m)}</td>${lh ? `<td>${i ? `<input data-t='${r.m}' autocomplete='off' aria-label='Trả gốc tháng ${vnThang(r.m)}' value='${luuRoi.tra && luuRoi.tra[r.m] ? so0(luuRoi.tra[r.m]) : ''}'>` : ''}</td>` : ''}<td class='${mauSo(r.dong)}'>${i ? nghin(r.dong) : ''}</td><td>${i ? nghin(r.goc) : ''}</td><td>${i ? nghin(r.lai) : ''}</td><td><b>${nghin(r.du)}</b></td></tr>`).join('') + `</table></div></div>` + (so < cuoi + 1 && so < 361 ? `<button class='them rieng' data-v='themLich'>${icon('cong')}Xem thêm 24 tháng</button>` : '');
   }
   const ket = t ? `<div class='the'><h2>${esc(luuRoi.ten)}</h2>` + [['Dư nợ tháng này theo lịch', nghin(t.du)], ['Dư nợ trong nhật ký', nghin(nk)], ['Tháng trả tới', vnThang(t.toi) || 'Chưa có lịch trả'], ['Số tiền trả tới', nghin(t.tienToi)], ['Dự kiến hết nợ', vnThang(t.het) || 'Chưa xác định'], ['Tiền lãi từ nay đến hết', t.laiCon === null ? 'Chưa xác định' : nghin(t.laiCon)]].map(([a, b]) => `<div class='muc'><span class='ten'>${a}</span><span class='so'>${b}</span></div>`).join('') +
@@ -2014,7 +2014,7 @@ function xuatExcel() {
     { ten: 'Danh mục', rong: [8, 16, 26, 24, 30, 42], dong: [['Mã', 'Cấp 1', 'Cấp 2 (Nhóm)', 'Cấp 3 (Loại)', 'Cấp 4 (Tên riêng)', 'Tên nhập trong Nhật ký'], ...chiTiet(S.dm).map((x) => [x.ma, x.c1, x.nhom, x.c3, x.c4 || '', x.ten])] },
     { ten: 'Báo cáo', rong: [40, ...R.T.map(() => 17)], dong: [['Tháng', ...R.T.map(vnThang)], ...trai(R.A), [], ...trai(R.B), [], ...trai(R.F), [], tieu('Theo dõi đầu tư', 'Khởi đầu', 'Đã nộp', 'Đã rút', 'Lãi/lỗ', 'Số dư'), ...trai(R.C), [], tieu('Theo dõi nợ', 'Khởi đầu', 'Nợ thêm', 'Đã trả', 'Dư nợ'), ...trai(R.D)] },
     { ten: 'Khoản nợ', rong: [38, 16, 38, 17, 15, 11, 15, 14, 17], dong: [['Tên khoản nợ', 'Loại nợ', 'Kế hoạch trả nợ', 'Số vay ban đầu', 'Ngày giải ngân', 'Lãi suất', 'Ngày đáo hạn', 'Kỳ trả lãi', 'Gốc đã trả trước'], ...S.no.map((n) => [n.ten, n.loai, n.kh, n.vay, ngay(n.gn), { v: n.lai || 0, s: 6 }, ngay(n.dh), n.ky, n.daTra || 0])] },
-    { ten: 'Lịch trả nợ', rong: [12, 38, 17, 17, 17, 17], dong: [['Tháng', 'Khoản nợ', 'Dòng tiền', 'Trả gốc', 'Trả lãi', 'Dư nợ'], ...tot.flatMap(({ n, l }) => { const t = tomTatNo(l, S.kyDau), c = t.het ? l.findIndex((r) => r.m === t.het) : 60; return l.slice(1, c + 1).map((r) => [vnThang(r.m), n.ten, r.dong, r.goc, r.lai, r.du]); })] }
+    { ten: 'Lịch trả nợ', rong: [12, 38, 17, 17, 17, 17], dong: [['Tháng', 'Khoản nợ', 'Tổng trả', 'Trả gốc', 'Trả lãi', 'Dư nợ'], ...tot.flatMap(({ n, l }) => { const t = tomTatNo(l, S.kyDau), c = t.het ? l.findIndex((r) => r.m === t.het) : 60; return l.slice(1, c + 1).map((r) => [vnThang(r.m), n.ten, r.dong, r.goc, r.lai, r.du]); })] }
   ]);
 }
 // ---------- Bấm nút và gõ chữ ----------

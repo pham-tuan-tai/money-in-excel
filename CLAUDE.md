@@ -44,7 +44,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Cỡ chữ chỉ dùng: 36, 28, 22 (tiêu đề cấp 1 ở Danh mục), 18 (tiêu đề thẻ), 16 (nội dung, ô nhập, nút lớn), 14 (chữ phụ, bảng, nhãn, nút nhỏ), 12 (chữ trong menu).
 - Font: Google Sans, nhúng sẵn trong khối style đầu của index.html (đừng đọc cả khối này, rất dài). Biểu tượng: Material Icons của Google, kiểu nét viền; riêng mục đang chọn trong menu dùng bản tô đặc (ICON_DAC), cỡ 24. Màu biểu tượng theo loại nằm trong MAU_ICON, chỉ dùng: #034D57, #4B8791, #C07A56, #2B5597, #B0522D, #7F7F7F, #4F8F6B, #857A2E, #A35F82, #7665AE. Cùng nhóm không trùng màu.
 - Hướng dẫn sử dụng: trang #huongdan, nội dung ở HUONG_DAN, mở từ Thêm, Dữ liệu, màn hình Bắt đầu và dữ liệu mẫu, không nằm trong menu. Đổi tên nút hoặc cách dùng thì sửa luôn ở đây.
-- Trang: Dòng tiền (khung nhập và nhật ký chung một trang, mở app vào đây), Tổng quan, Báo cáo, Quản lý nợ, Danh mục, Dữ liệu. Khung nhập luôn ở trên, nhật ký ở dưới. Trên Mac khung nhập trải ngang: 2 ô mỗi hàng, từ 1100px là 4 ô. Nội dung trên Mac rộng tối đa 1280px, nằm giữa phần bên phải menu.
+- Trang: Giao dịch (mã dongtien, khung nhập và nhật ký chung một trang, mở app vào đây), Tổng quan, Báo cáo, Quản lý nợ, Danh mục, Dữ liệu. Khung nhập luôn ở trên, nhật ký ở dưới. Trên Mac khung nhập trải ngang: 2 ô mỗi hàng, từ 1100px là 4 ô. Nội dung trên Mac rộng tối đa 1280px, nằm giữa phần bên phải menu.
 - Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có menu cột hẹp 96px bên trái: hình app ở trên, biểu tượng trên, chữ dưới. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
 ## Trước khi giao bản mới
 - Thử ở khổ 390x844 và 1440x900: không tràn ngang, không có lỗi trong Console.
