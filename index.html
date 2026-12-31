@@ -992,7 +992,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '5.9', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '5.10', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1854,9 +1854,7 @@ function veDsGD() {
     const cau = (ma === 'TS' ? ['Tiền vào', 'Tiền ra'] : ma === 'NO' ? ['Đã trả', 'Nợ thêm'] : ['Tổng chi', 'Tổng nhận']).map((t, i) => [t, hai2[i]]).filter((x) => ma === 'TS' || ma === 'NO' || x[1]).map(([t, x]) => `${t} ${so0(x)}`).join(', ');
     ra = `<p class='phu'>${ds.length} dòng${cau ? '. ' + cau : ''}</p>`;
   }
-  // Bộ Tài mỗi ngày một thẻ, bộ Apple mỗi tháng một thẻ và ghi ngày trong dòng
-  const thang = laApple(), khoa = (g) => (thang ? g.ngay.slice(0, 7) : g.ngay);
-  ds.slice(0, xem.hien).forEach((g) => { if (khoa(g) !== truoc) { ra += (truoc ? '</div>' : '') + `<div class='ngay'>${thang ? 'Tháng ' + vnThang(khoa(g)) : vnNgay(g.ngay)}</div><div class='the kin'>`; truoc = khoa(g); } ra += mucGD(g, ct, thang); });
+  ds.slice(0, xem.hien).forEach((g) => { if (g.ngay !== truoc) { ra += (truoc ? '</div>' : '') + `<div class='ngay'>${vnNgay(g.ngay)}</div><div class='the kin'>`; truoc = g.ngay; } ra += mucGD(g, ct); });
   return ra + (truoc ? '</div>' : '') + (ds.length > xem.hien ? `<button class='them' data-v='hienThem'>${icon('cong')}Xem thêm ${ds.length - xem.hien} dòng</button>` : '');
 }
 function veNhatKy() {

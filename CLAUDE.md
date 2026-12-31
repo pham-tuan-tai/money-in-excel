@@ -43,7 +43,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Bố cục riêng của bộ Apple:
   - Khung nhập trên iPhone và tấm sửa là danh sách, tên bên trái, giá trị bên phải (.gon, hai nhóm .cum), phải thấy nút ghi mà không cần cuộn. veO() vẽ các ô cho cả hai bộ.
   - Sửa giao dịch mở trong tấm (.tam): iPhone trượt từ dưới lên, Mac nổi ở giữa. Hủy trái, Lưu phải, xóa ở cuối. Đã đổi mà đóng thì hỏi lại. Hộp hoi() có ô nhập cũng theo kiểu này.
-  - Nhật ký mỗi tháng một thẻ, ngày ghi trong dòng. Khoản chi chữ đen (.chi), màu đỏ chỉ để cảnh báo.
+  - Nhật ký mỗi ngày một thẻ như bộ Tài. Thẻ Giao dịch mới nhất ở Tổng quan ghi ngày trong dòng. Khoản chi chữ đen (.chi), màu đỏ chỉ để cảnh báo.
   - Báo cáo thu gọn tên cấp 4 dưới dòng cấp 3, máy nhớ mục đang mở ở mie2_mobc, không ghi vào sổ.
   - Mac: menu 210px có chữ cạnh biểu tượng từ 1240px, dưới mức đó là 86px; tìm và lọc cùng hàng với chữ Nhật ký; bảng xen màu dòng thay cho đường kẻ.
   - iPhone: cuộn thì tên trang hiện nhỏ ở đầu màn hình (#thanh), nút và ô bấm được cao rộng từ 44px.
