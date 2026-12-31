@@ -9,13 +9,13 @@
 <meta name='apple-mobile-web-app-status-bar-style' content='default'>
 <meta name='theme-color' content='#FFFFFF'>
 <script>
-// Chọn sáng hay tối trước khi vẽ để không chớp trắng. Chưa bấm nút thì theo máy, đã bấm thì nhớ riêng trên máy này
+// Chọn bộ giao diện (Tài hoặc Apple) và sáng hay tối trước khi vẽ để không chớp. Chưa bấm nút thì theo máy, đã bấm thì nhớ riêng trên máy này
 const mayToi = window.matchMedia('(prefers-color-scheme: dark)');
 function datMau() {
-  let chon = null; try { chon = localStorage.getItem('mie2_giaodien'); } catch (e) { /* máy chặn lưu */ }
+  let chon = null, apple = false; try { chon = localStorage.getItem('mie2_giaodien'); apple = localStorage.getItem('mie2_bo') === 'apple'; } catch (e) { /* máy chặn lưu */ }
   const toi = chon ? chon === 'toi' : mayToi.matches;
-  document.documentElement.classList.toggle('toi', toi);
-  document.querySelector("meta[name='theme-color']").content = toi ? '#131314' : '#FFFFFF';
+  document.documentElement.classList.toggle('toi', toi); document.documentElement.classList.toggle('apple', apple);
+  document.querySelector("meta[name='theme-color']").content = apple ? (toi ? '#000000' : '#F2F2F7') : toi ? '#131314' : '#FFFFFF';
   return toi;
 }
 datMau();
@@ -329,6 +329,70 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .khungnhap .phu { grid-column: 1 / 3; }
   .khungnhap .hang { grid-column: 3 / -1; }
 }
+/* Chỗ chọn bộ giao diện ở trang Dữ liệu. --bo... là màu mẫu của từng bộ */
+:root { --bot1: #034D57; --bot2: #4B8791; --bot3: #E3B58F; --boa1: #1E6EF4; --boa2: #008932; --boa3: #E9152D; }
+:root.toi { --bot1: #9CCFD6; --boa1: #5CB8FF; --boa2: #4AD968; --boa3: #FF6165; }
+.cacbo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bo { display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 10px; border: 1px solid var(--vien); border-radius: 20px; background: var(--nen); text-align: left; font-weight: 500; }
+.bo[data-x=tai] { font-family: 'Google Sans', sans-serif; }
+.bo[data-x=apple] { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+.bo i { display: flex; gap: 2px; }
+.bo i::before, .bo i::after, .bo i span { content: ''; width: 14px; height: 14px; border-radius: 50%; }
+.bo[data-x=tai] i::before { background: var(--bot1); } .bo[data-x=tai] i span { background: var(--bot2); } .bo[data-x=tai] i::after { background: var(--bot3); }
+.bo[data-x=apple] i::before { background: var(--boa1); } .bo[data-x=apple] i span { background: var(--boa2); } .bo[data-x=apple] i::after { background: var(--boa3); }
+.bo svg.i { width: 20px; height: 20px; margin-left: auto; visibility: hidden; color: var(--dam); }
+.bo[aria-pressed=true] { background: var(--nhat); border-color: transparent; color: var(--dam); }
+.bo[aria-pressed=true] svg.i { visibility: visible; }
+/* ===== BỘ APPLE: theo Human Interface Guidelines. Chỉ ghi đè màu, font và hình khối, bố cục dùng chung với bộ Tài.
+   Màu lấy ở bảng màu hệ thống, bản tương phản cao. --trang: nền trang, --ten: tiêu đề, --doan: nền thanh chọn, --vienchon: mục đang chọn, --xanhxam: chữ xanh trên nền xám, --noi: bóng menu */
+:root.apple { --dam: #1E6EF4; --vua: #1E6EF4; --nhat: #E3EDFE; --nen: #FFFFFF; --menu: rgba(255, 255, 255, .86); --lop: #FFFFFF; --vien: transparent; --chu: #000000; --mo: #636368; --am: #D70015; --cam: #FFB3B8; --nhap: #EEEEF0; --chunhap: #000000; --vang: #FFF4D6; --tren: #FFFFFF; --hop: #FFFFFF; --ke: #E2E2E5; --re: #F7F7FA; --remenu: rgba(120, 120, 128, .16); --chunhat: #636368; --bao: #2C2C2E; --baochu: #FFFFFF; --baonut: #5CB8FF; --man: rgba(0, 0, 0, .3); --bong: rgba(0, 0, 0, .16); --ray: #E5E5EA; --day: #1E6EF4;
+  --trang: #F2F2F7; --ten: #000000; --doan: #E4E4E9; --vienchon: #FFFFFF; --xanhxam: #0066CC; --noi: 0 4px 24px rgba(0, 0, 0, .14); --bongchon: 0 1px 4px rgba(0, 0, 0, .14);
+  --i4F8F6B: #008932; --i857A2E: #A16A00; --iA35F82: #E7124D; --i7665AE: #564ADE; --i4B8791: #008198; --iC07A56: #C55300; --i034D57: #1E6EF4; --i2B5597: #007EAE; --iB0522D: #E9152D; --i7F7F7F: #6C6C70; }
+:root.apple.toi { --dam: #5CB8FF; --vua: #5CB8FF; --nhat: #12365C; --nen: #1C1C1E; --menu: rgba(36, 36, 38, .86); --lop: #1C1C1E; --chu: #FFFFFF; --mo: #A5A5AC; --am: #FF6165; --cam: #6B2A2D; --nhap: #2C2C2E; --chunhap: #FFFFFF; --vang: #3A2E10; --tren: #00264A; --hop: #1C1C1E; --ke: #38383A; --re: #242426; --remenu: rgba(120, 120, 128, .3); --chunhat: #A5A5AC; --bao: #EBEBF0; --baochu: #000000; --baonut: #0066CC; --man: rgba(0, 0, 0, .6); --bong: rgba(0, 0, 0, .5); --ray: #3A3A3C; --day: #5CB8FF;
+  --trang: #000000; --ten: #FFFFFF; --doan: #2C2C2E; --vienchon: #58585C; --xanhxam: #5CB8FF; --noi: 0 0 0 .5px rgba(255, 255, 255, .16), 0 6px 28px rgba(0, 0, 0, .6); --bongchon: none;
+  --i4F8F6B: #4AD968; --i857A2E: #FEDF43; --iA35F82: #FF8AC4; --i7665AE: #A7AAFF; --i4B8791: #3BDDEC; --iC07A56: #FFA056; --i034D57: #5CB8FF; --i2B5597: #6DD9FF; --iB0522D: #FF6165; --i7F7F7F: #AEAEB2; }
+/* Font hệ thống của Apple có sẵn trên máy, điều khoản không cho nhúng */
+.apple body { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: var(--trang); }
+.apple h1 { font-size: 34px; font-weight: 700; color: var(--ten); }
+.apple h2, .apple h2.cap1 { font-weight: 600; color: var(--ten); }
+.apple b, .apple .nut, .apple .muc .so, .apple tr.nhom td, .apple tr.loai:not(.con) td, .apple tr.tong td { font-weight: 600; }
+.apple .muc .so small { font-weight: 400; }
+.apple .lon { font-weight: 700; color: var(--ten); }
+.apple .luoi b:not(.am) { color: var(--ten); }
+.apple tr.tong td:not(.am), .apple tr.rong td:not(.am), .apple .chung, .apple .chia .dau { color: var(--ten); }
+.apple label.o, .apple .hoadon, .apple .ngay { font-weight: 400; color: var(--mo); }
+.apple .ngay { margin-left: 16px; }
+.apple label.o input, .apple label.o select, .apple label.o textarea, .apple .tim input, .apple .chonthang select, .apple .loc select { border-radius: 14px; }
+.apple .tim input, .apple .loc select, .apple .chonthang select { background-color: var(--nen); }
+.apple .nut:not(.dam) { background: var(--remenu); border-color: transparent; color: var(--ten); }
+.apple .nut.do { color: var(--am); }
+.apple .nut:active, .apple .them:active, .apple .doan button:active, .apple .chonthang button:active, .apple .bo:active { opacity: .6; }
+.apple .ve, .apple .them, .apple #daiMau button, .apple .bo[aria-pressed=true] { color: var(--xanhxam); }
+.apple th, .apple .khoan .dau { border-bottom-color: var(--ke); }
+.apple tr.nam td { border-top-color: var(--mo); }
+.apple .chia, .apple .khung, .apple .dsanh button, .apple .goiy, .apple .bo:not([aria-pressed=true]) { border-color: var(--ke); }
+.apple .doan { flex-wrap: nowrap; gap: 0; width: max-content; max-width: 100%; padding: 3px; border-radius: 22px; background: var(--doan); }
+.apple .doan button { min-height: 38px; border: 0; background: none; color: var(--ten); }
+.apple .doan button.chon { background: var(--vienchon); box-shadow: var(--bongchon); }
+.apple .doan svg.i { display: none; }
+.apple .vien { margin: 0 0 14px; }
+.apple nav { background: var(--menu); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: var(--noi); }
+.apple nav a.chon { color: var(--xanhxam); }
+@media (max-width: 899px) {
+  .apple nav { left: 16px; right: 16px; bottom: max(12px, calc(env(safe-area-inset-bottom) - 12px)); padding: 5px; border-radius: 34px; }
+  .apple nav a { gap: 0; padding: 5px 0 6px; border-radius: 28px; }
+  .apple nav a svg.i { height: 28px; padding: 2px 0; }
+  .apple nav a.chon { background: var(--remenu); }
+  .apple nav a.chon svg.i { background: none; }
+  .apple .khungnhap .doan, .apple .dauphan .doan { width: 100%; }
+  .apple .khungnhap .doan button, .apple .dauphan .doan button { flex: 1 1 auto; padding: 6px 4px; }
+}
+@media (min-width: 900px) {
+  .apple nav { left: 10px; top: 10px; bottom: 10px; width: 86px; border-radius: 26px; }
+  .cacbo { grid-template-columns: repeat(2, minmax(0, 260px)); }
+}
+@media (min-width: 1100px) { .apple .khungnhap .doan { justify-self: end; } }
+@media (prefers-reduced-transparency: reduce) { .apple nav { background: var(--nen); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 </style>
 </head>
 <body>
@@ -769,7 +833,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '5.7', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '5.8', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -974,9 +1038,12 @@ async function dongBo() {
   if (loiKho ? goiLai : chuaGui() || anhCho().length) henDongBo();
   goiLai = false;
 }
-// Nút sáng tối: cuối menu trên Mac, góc trên bên phải trên iPhone
+// Nút sáng tối: cuối menu trên Mac, góc trên bên phải trên iPhone. Bộ giao diện chọn ở trang Dữ liệu
+const boNay = () => (document.documentElement.classList.contains('apple') ? 'apple' : 'tai');
+const theBo = (them) => `<div class='the ngang' ${them || ''}><h2>Giao diện</h2><p>Chỉ đổi màu và kiểu chữ trên máy này.</p><div class='cacbo'>${[['tai', 'Tài'], ['apple', 'Apple']].map(([m, ten]) => `<button class='bo' data-v='chonBo' data-x='${m}' aria-pressed='${m === boNay()}'><i><span></span></i>${ten}${icon('ok')}</button>`).join('')}</div></div>`;
 function veNutMau() {
   const toi = datMau();
+  document.querySelectorAll('.bo').forEach((e) => e.setAttribute('aria-pressed', e.dataset.x === boNay()));
   document.querySelectorAll('.sangtoi').forEach((e) => { e.innerHTML = icon(toi ? 'troi' : 'trang'); e.title = toi ? 'Đổi sang giao diện sáng' : 'Đổi sang giao diện tối'; e.setAttribute('aria-label', e.title); });
 }
 function veMau() {
@@ -1184,6 +1251,7 @@ const HUONG_DAN = [
   ['Bắt đầu', [
     ['quan', 'Xem thử trước khi dùng', ['Vào <b>Dữ liệu</b>, bấm <b>Xem dữ liệu mẫu</b>. Đây là sổ hư cấu 18 tháng, sửa xóa thoải mái.', 'Bấm <b>Thoát</b> ở dải vàng phía trên để về sổ của mình. Hai sổ tách hẳn nhau.']],
     ['manhinh', 'Đưa app ra màn hình chính', ['iPhone: mở link bằng Safari, bấm nút <b>Chia sẻ</b>, chọn <b>Thêm vào MH chính</b>.', 'Mac: mở bằng Safari, vào menu <b>Tệp</b>, chọn <b>Thêm vào Dock</b>.', 'Nên làm bước này <b>trước khi nhập liệu</b>, rồi luôn mở app từ biểu tượng đó. App ở màn hình chính và app trong Safari giữ hai sổ riêng.']],
+    ['troi', 'Đổi màu và kiểu chữ', ['Vào <b>Dữ liệu</b>, thẻ <b>Giao diện</b>, chọn bộ <b>Tài</b> hoặc <b>Apple</b>.', 'Nút mặt trời, mặt trăng đổi nền sáng hoặc tối: iPhone ở góc trên bên phải, Mac ở cuối menu.', 'Mỗi máy nhớ lựa chọn riêng, sổ không thay đổi.']],
     ['danhmuc', 'Tạo tài khoản và khoản nợ', ['Ở màn hình Bắt đầu, bấm <b>Tạo sổ mới từ đầu</b>. App tạo sẵn <b>Trong ví</b> và <b>Tài khoản chính</b>.', 'Vào <b>Danh mục</b>, bấm dấu cộng để thêm ngân hàng, ví điện tử, thẻ tín dụng, khoản đầu tư, khoản vay. Bấm vào tên có bút chì để đổi tên.', 'Nhóm thu nhập và chi tiêu có sẵn, không cần tạo.']],
     ['Tiền mặt', 'Nhập số dư ban đầu', ['Vào <b>Danh mục</b>. Thêm tên mới thì nhập luôn số tiền đang có hoặc đang nợ, cùng ngày bắt đầu.', 'Tên đã có sẵn thì bấm vào tên đó để nhập. Muốn sửa số cũng bấm vào đây.', 'App tự ghi dòng <b>Tài sản khởi đầu</b> hoặc <b>Nợ khởi đầu</b> vào nhật ký. Số khởi đầu là số lúc bắt đầu ghi sổ, không phải số dư hiện tại.']]
   ]],
@@ -1821,19 +1889,20 @@ function veDuLieu() {
       <label class='o'>Mã truy cập<input id='kMa' type='password' autocomplete='off' placeholder='github_pat_...'></label><div id='nhac'></div><button class='nut dam' data-v='ketNoi'>${icon('dongbo')}Kết nối</button>`;
   const xuat = `<button class='nut dam' data-v='xuatExcel'>${icon('tai')}Xuất file Excel</button>`, cuoi = `<p class='phu'>Money in Flow ${PHIEN_BAN}, ${S.gd.length} giao dịch</p>`;
   const linkMau = `<button class='nut' data-v='chepMau'>${icon('dan')}Chép link dữ liệu mẫu</button><a class='nut' style='text-decoration:none' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a>`;
-  if (MAU) return `<div class='the hep'><h2>Dữ liệu mẫu</h2><p>Mọi con số ở đây là hư cấu. Sửa, xóa thoải mái, thoát ra là hết, sổ thật không bị ảnh hưởng.</p>${xuat}<button class='nut' data-v='thoatMau'>Thoát dữ liệu mẫu</button>${linkMau}</div>` + cuoi;
+  if (MAU) return `<div class='the hep'><h2>Dữ liệu mẫu</h2><p>Mọi con số ở đây là hư cấu. Sửa, xóa thoải mái, thoát ra là hết, sổ thật không bị ảnh hưởng.</p>${xuat}<button class='nut' data-v='thoatMau'>Thoát dữ liệu mẫu</button>${linkMau}</div>${theBo().replace('ngang', 'hep')}` + cuoi;
   const coSo = S.gd.length || S.dm.length || S.no.length;
   // Mã viết theo thứ tự trên iPhone. o() là thứ tự trên Mac, chọn sao cho hai thẻ cùng hàng dài gần bằng nhau
   const o = (noi, chua) => `style='--o:${KHO ? noi : chua}'`;
   return theLech() + `<div class='doi hang2'><div class='the' ${o(1, 1)}><h2>Đồng bộ</h2>${ketNoi}</div>
-    <div class='the' ${o(4, 3)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 18 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
+    ${theBo(o(3, 3))}
+    <div class='the' ${o(5, 4)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 18 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
     ${thu ? `<div class='the ngang' ${o(0, 0)}><h2>Dữ liệu thử</h2><p>Sổ đang có ${thu} dòng bắt đầu bằng “thử:”. Xóa trước khi dùng thật.</p><button class='nut do' data-v='xoaThu'>${icon('xoa')}Xóa ${thu} dòng thử</button></div>` : ''}
-    <div class='the ${coSo ? '' : 'ngang'}' ${o(5, 5)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
-    <div class='the' ${o(3, 2)}><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
+    <div class='the ${coSo ? '' : 'ngang'}' ${o(6, 6)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
+    <div class='the' ${o(4, 2)}><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
       <label class='o gian'>Dán vào đây<textarea id='dan' placeholder='Dán dữ liệu'></textarea></label><button class='nut' data-v='docDan'>${icon('dan')}Đọc phần vừa dán</button></div>
-    <div class='the' ${o(2, 4)}><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
+    <div class='the' ${o(2, 5)}><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
       <label class='nut'>${icon('dongbo')}Khôi phục từ bản sao lưu<input type='file' id='tep' accept='.json,application/json' style='display:none'></label></div>
-    ${coSo ? `<div class='the' ${o(6, 6)}><h2>Bắt đầu lại từ đầu</h2><p>Xóa hết giao dịch, danh mục và thông tin vay, ở máy này và trên kho.</p><button class='nut do' data-v='xoaHet'>${icon('xoa')}Xóa hết dữ liệu</button></div>` : ''}</div>` + cuoi;
+    ${coSo ? `<div class='the' ${o(7, 7)}><h2>Bắt đầu lại từ đầu</h2><p>Xóa hết giao dịch, danh mục và thông tin vay, ở máy này và trên kho.</p><button class='nut do' data-v='xoaHet'>${icon('xoa')}Xóa hết dữ liệu</button></div>` : ''}</div>` + cuoi;
 }
 // Xóa hết: phải có mạng nếu đã kết nối kho, phải tải bản sao lưu, phải gõ XÓA
 async function xoaHet() {
@@ -2038,6 +2107,10 @@ const VIEC = {
   doiMau: () => {
     const moi = document.documentElement.classList.contains('toi') ? 'sang' : 'toi';
     try { localStorage.setItem('mie2_giaodien', moi); } catch (e) { return bao('Máy không cho lưu lựa chọn này.'); }
+    veNutMau();
+  },
+  chonBo: (m) => {
+    try { localStorage.setItem('mie2_bo', m); } catch (e) { return bao('Máy không cho lưu lựa chọn này.'); }
     veNutMau();
   },
   phongAnh: (x, e) => e.classList.toggle('to'),
