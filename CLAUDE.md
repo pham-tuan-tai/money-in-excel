@@ -52,7 +52,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Danh sách nợ (.khoan): Mac là bảng nhiều cột, dưới 1100px ẩn cột Lãi còn lại. iPhone là các ô xếp hai cột dưới tên, thông tin trống thì ẩn, dòng nhật ký chỉ hiện khi lệch với lịch.
 - Cỡ chữ gọi qua biến --c12 đến --c36 và --cnhap (ô nhập), không viết số thẳng vào CSS. iPhone chữ chính 17, chữ phụ 13, tiêu đề 34, to theo cỡ chữ cài trong máy. Mac chữ chính 15, chữ phụ 13, tiêu đề 28.
 - Biểu tượng: Material Icons của Google, kiểu nét viền; riêng mục đang chọn trong menu dùng bản tô đặc (ICON_DAC), cỡ 24 (22 khi menu có chữ cạnh). Màu biểu tượng theo loại nằm trong MAU_ICON, mã ở đó là tên biến, màu hiện ra lấy ở --i<mã>, chỉ dùng: #034D57, #4B8791, #C07A56, #2B5597, #B0522D, #7F7F7F, #4F8F6B, #857A2E, #A35F82, #7665AE. Cùng nhóm không trùng màu.
-- Hướng dẫn sử dụng: trang #huongdan, nội dung ở HUONG_DAN, mở từ Thêm, Dữ liệu, màn hình Bắt đầu và dữ liệu mẫu, không nằm trong menu. Đổi tên nút hoặc cách dùng thì sửa luôn ở đây.
+- Hướng dẫn sử dụng: trang #huongdan, nội dung ở HUONG_DAN, mở từ cuối menu trên Mac (ngay trên nút sáng tối), từ Thêm trên iPhone và từ màn hình Bắt đầu. Đổi tên nút hoặc cách dùng thì sửa luôn ở đây.
 - Trang: Giao dịch (mã dongtien, khung nhập và nhật ký chung một trang, mở app vào đây), Tổng quan, Báo cáo, Quản lý nợ, Danh mục, Dữ liệu. Khung nhập luôn ở trên, nhật ký ở dưới. Trên Mac khung nhập trải ngang: 2 ô mỗi hàng, từ 1100px là 4 ô. Nội dung trên Mac rộng tối đa 1280px, nằm giữa phần bên phải menu.
 - Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có menu bên trái. Dưới 1240px là cột hẹp, biểu tượng trên, chữ dưới. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
 ## Trước khi giao bản mới
