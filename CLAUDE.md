@@ -6,7 +6,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Báo đúng những gì đã kiểm tra và những gì chưa kiểm tra được.
 - Kho này công khai. Không đưa vào đây tên người, tên tài khoản, số liệu thật, mã truy cập hay file so.json. Ví dụ phải là dữ liệu hư cấu.
 ## Các file
-- index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: font, CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
+- index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
 - sw.js: giúp app mở được khi mất mạng, khi mạng chậm quá 4 giây, hoặc khi địa chỉ cũ báo lỗi sau khi dời app.
 - app.webmanifest: tên, hình và trang mở đầu khi thêm app vào màn hình chính hoặc Dock.
 - Hình app: sóng và đồng tiền. icon-180.png, icon-512.png dùng cho màn hình chính và Dock (Safari cần file riêng, không nhận ảnh nhúng). Hình trên tab và trong menu nhúng ở thẻ link rel='icon'. Đổi hình thì đổi cả ba, nền trắng, màu #034D57, #4B8791, #E8A671.
@@ -20,7 +20,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Số khởi đầu: nhập trong hộp thêm hoặc sửa tên ở Danh mục (hoiTen, ghiKD), lưu thành dòng Tài sản khởi đầu hoặc Nợ khởi đầu ở S.gd, không lưu ở S.dm. Tên có từ hai dòng khởi đầu thì sửa ở nhật ký.
 - Đối chiếu số dư: tên ở S.dm có thể có khopNgay, khopLuc, khopDu (lần khớp gần nhất với ngân hàng). Phần đang nhập dở nằm ở mie2_nhapdo của máy, không ghi vào sổ.
 - Đồng bộ: mọi lần gọi GitHub có hạn giờ. GOC.thu là mốc của lần gửi chưa rõ kết quả, để không báo nhầm hai máy cùng sửa.
-- Dữ liệu mẫu: địa chỉ có ?mau thì MAU là true, sổ do soMau() tạo trong bộ nhớ, 18 tháng tính lùi từ hôm nay, toàn hư cấu. Khi MAU thì không được ghi localStorage (trừ màu và bộ giao diện), IndexedDB hay gọi GitHub. Thêm tính năng mới thì thêm ví dụ vào soMau(), chụp hình và xem thử bằng bộ này.
+- Dữ liệu mẫu: địa chỉ có ?mau thì MAU là true, sổ do soMau() tạo trong bộ nhớ, 18 tháng tính lùi từ hôm nay, toàn hư cấu. Khi MAU thì không được ghi localStorage (trừ màu sáng tối), IndexedDB hay gọi GitHub. Thêm tính năng mới thì thêm ví dụ vào soMau(), chụp hình và xem thử bằng bộ này.
 - Xóa hết (xoaHet): bắt tải bản sao lưu và gõ XÓA, xóa bằng bo() để máy kia trống theo.
 - Đổi cấu trúc dữ liệu thì phải đọc được sổ cũ. Không đổi tên các khóa lưu bắt đầu bằng mie2_.
 - Tên hai ô chọn đổi theo loại giao dịch, nằm ở cột cuối của LOAI (chi tiêu: Chi vào, Trả từ), lấy qua nhanF(). Trên màn hình không dùng chữ bên Nợ, bên Có hay dấu mũi tên, dòng nhật ký ghi 'Ăn uống, từ Tiền mặt' (haiBen). Trong mã và file Excel vẫn là Nợ và Có.
@@ -36,27 +36,25 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Vay tín chấp chỉ trả dần định kỳ. Vay thế chấp có ba kế hoạch. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
 - Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Bấm Kỳ trả nợ sắp tới chỉ điền sẵn khung nhập. Báo cáo dùng số của nhật ký.
 ## Giao diện
-- Màu: xanh đậm #034D57, xanh vừa #4B8791, xanh nhạt #D7E3DC, nền app trắng, nền menu #EDF3F0, nền thẻ số tổng #F6F9F7 (không viền), cam #E3B58F, số âm #9D5116.
-- Sáng và tối: mọi màu là biến ở :root, bản tối ở :root.toi (nền xám đen kiểu Google Icons). Không viết mã màu thẳng vào CSS, thêm màu thì thêm cả hai bản. Biểu tượng dùng biến --i<mã màu>. Nút đổi .sangtoi: cuối menu trên Mac, góc trên bên phải trên iPhone. Chưa bấm thì theo máy, đã bấm thì nhớ ở mie2_giaodien của máy đó, không ghi vào sổ.
-- Bộ giao diện: Tài (mặc định, mọi quy tắc ở mục này) và Apple (lớp .apple trên thẻ html). Chọn ở thẻ Giao diện trang Dữ liệu, nhớ ở mie2_bo của máy đó, không ghi vào sổ. CSS của bộ Apple nằm trong khối BỘ APPLE cuối CSS. HTML khác nhau giữa hai bộ thì hỏi laApple(), kieuGon() (khung nhập dạng danh sách) và laTam() (tấm sửa). Sửa giao diện thì xem lại cả hai bộ, mỗi bộ sáng và tối.
-- Bộ Apple theo Human Interface Guidelines (developer.apple.com/design): font hệ thống (-apple-system, điều khoản không cho nhúng SF Pro hay SF Symbols), màu hệ thống bản tương phản cao, nền xám thẻ trắng không viền, xanh dương chỉ cho nút, liên kết và mục đang chọn, tiêu đề đen nét đậm cỡ 34, .doan là một thanh liền không biểu tượng, menu nổi kính mờ. Chữ xanh trên nền xám dùng --xanhxam. Tương phản chữ từ 4.5.
-- Bố cục riêng của bộ Apple:
-  - Khung nhập trên iPhone và tấm sửa là danh sách, tên bên trái, giá trị bên phải (.gon, hai nhóm .cum), phải thấy nút ghi mà không cần cuộn. veO() vẽ các ô cho cả hai bộ.
+- Giao diện theo Human Interface Guidelines của Apple (developer.apple.com/design): font hệ thống (-apple-system, điều khoản không cho nhúng SF Pro hay SF Symbols), màu hệ thống bản tương phản cao, nền xám #F2F2F7, thẻ trắng không viền, xanh dương #1E6EF4 chỉ cho nút, liên kết và mục đang chọn, chữ đen, số âm #D70015. Chữ xanh trên nền xám dùng --xanhxam. Tương phản chữ từ 4.5. Bộ giao diện cũ tên Tài đã bỏ từ bản 6.0, khóa mie2_bo còn sót trong máy thì bỏ qua.
+- Sáng và tối: mọi màu là biến ở :root, bản tối ở :root.toi (nền đen, thẻ #1C1C1E). Không viết mã màu thẳng vào CSS, thêm màu thì thêm cả hai bản. Biểu tượng dùng biến --i<mã màu>. Nút đổi .sangtoi: cuối menu trên Mac, góc trên bên phải trên iPhone. Chưa bấm thì theo máy, đã bấm thì nhớ ở mie2_giaodien của máy đó, không ghi vào sổ.
+- Bố cục (kieuGon() là khung nhập dạng danh sách, laTam() là đang mở tấm sửa; trong CSS, phần HÌNH KHỐI KIỂU APPLE viết sau và thắng phần trên):
+  - Khung nhập trên iPhone và tấm sửa là danh sách, tên bên trái, giá trị bên phải (.gon, hai nhóm .cum), phải thấy nút ghi mà không cần cuộn. veO() vẽ các ô cho cả khung nhập và tấm sửa.
   - Sửa giao dịch mở trong tấm (.tam): iPhone trượt từ dưới lên, Mac nổi ở giữa. Hủy trái, Lưu phải, xóa ở cuối. Đã đổi mà đóng thì hỏi lại. Hộp hoi() có ô nhập cũng theo kiểu này.
-  - Nhật ký mỗi ngày một thẻ như bộ Tài. Thẻ Giao dịch mới nhất ở Tổng quan ghi ngày trong dòng. Khoản chi chữ đen (.chi), màu đỏ chỉ để cảnh báo.
+  - Nhật ký mỗi ngày một thẻ. Thẻ Giao dịch mới nhất ở Tổng quan ghi ngày trong dòng. Khoản chi chữ đen (.chi), màu đỏ chỉ để cảnh báo.
   - Báo cáo thu gọn tên cấp 4 dưới dòng cấp 3, máy nhớ mục đang mở ở mie2_mobc, không ghi vào sổ.
   - Mac: menu 210px có chữ cạnh biểu tượng từ 1240px, dưới mức đó là 86px; tìm và lọc cùng hàng với chữ Nhật ký; bảng xen màu dòng thay cho đường kẻ.
   - iPhone: cuộn thì tên trang hiện nhỏ ở đầu màn hình (#thanh), nút và ô bấm được cao rộng từ 44px.
-- Ô nhập: kiểu ô tìm của Google Fonts, nền #F5F6FB, chữ #3E3F43, bo tròn hai đầu, không viền, ô số tiền cùng cỡ với ô khác. Nhắc lỗi: nền #FBF1D9.
-- Phong cách Material của Google: thẻ viền mảnh bo góc lớn, nút dạng viên thuốc, tiêu đề nét thường, mục đang chọn nền xanh nhạt, đầu bảng nền trắng. Bảng nằm trong thẻ có lề (.the.bang): đường kẻ thụt vào, không dải nền màu, dòng cuối không kẻ.
-- Báo cáo: mỗi phần một thẻ có tiêu đề trong thẻ, chỉ dòng nhóm và dòng tổng chữ đậm, các bảng tháng cột bằng nhau và vuốt cùng nhau. Báo cáo Tài sản và Quản lý nợ mở đầu bằng thẻ số tổng như Tổng quan. Thanh chọn phần dùng .doan: mỗi mục một viên riêng như Google Translate, mục đang chọn nền xanh nhạt không viền, biểu tượng chỉ hiện trên Mac. Nút phụ là nút chữ (.them), không viền.
+- Ô nhập: nền --nhap, bo góc 12 đến 14, không viền. Nhắc lỗi: nền --vang, ô sai chữ hoặc viền đỏ.
+- Nút dạng viên thuốc, tiêu đề trang nét đậm cỡ 34 (Mac 28), menu nổi kính mờ. Bảng nằm trong thẻ có lề (.the.bang), dòng cuối không kẻ.
+- Báo cáo: mỗi phần một thẻ có tiêu đề trong thẻ, chỉ dòng nhóm và dòng tổng chữ đậm, các bảng tháng cột bằng nhau và vuốt cùng nhau. Báo cáo Tài sản và Quản lý nợ mở đầu bằng thẻ số tổng như Tổng quan. Thanh chọn phần dùng .doan: một thanh liền, mục đang chọn là viên trắng nổi, không biểu tượng. Nút phụ là nút chữ (.them), không viền.
 - Trang hai cột trên Mac: đáy hai cột phải bằng nhau, lề dưới trong thẻ bằng lề trên. Trang Dữ liệu (.hang2) xếp theo hàng, thứ tự trên Mac ở --o, mã viết theo thứ tự iPhone; các trang khác dùng .cot2, thẻ cuối tự giãn.
 - Danh sách nợ (.khoan): Mac là bảng nhiều cột, dưới 1100px ẩn cột Lãi còn lại. iPhone là các ô xếp hai cột dưới tên, thông tin trống thì ẩn, dòng nhật ký chỉ hiện khi lệch với lịch.
-- Cỡ chữ gọi qua biến --c12 đến --c36 và --cnhap (ô nhập), không viết số thẳng vào CSS. Bộ Apple đổi giá trị các biến: iPhone chữ chính 17, chữ phụ 13 và to theo cỡ chữ cài trong máy, Mac chữ chính 15, chữ phụ 13. Bộ Tài chỉ dùng: 36, 28, 22 (tiêu đề cấp 1 ở Danh mục), 18 (tiêu đề thẻ), 16 (nội dung, ô nhập, nút lớn), 14 (chữ phụ, bảng, nhãn, nút nhỏ), 12 (chữ trong menu).
-- Font: Google Sans, nhúng sẵn trong khối style đầu của index.html (đừng đọc cả khối này, rất dài). Biểu tượng: Material Icons của Google, kiểu nét viền; riêng mục đang chọn trong menu dùng bản tô đặc (ICON_DAC), cỡ 24. Màu biểu tượng theo loại nằm trong MAU_ICON, chỉ dùng: #034D57, #4B8791, #C07A56, #2B5597, #B0522D, #7F7F7F, #4F8F6B, #857A2E, #A35F82, #7665AE. Cùng nhóm không trùng màu.
+- Cỡ chữ gọi qua biến --c12 đến --c36 và --cnhap (ô nhập), không viết số thẳng vào CSS. iPhone chữ chính 17, chữ phụ 13, tiêu đề 34, to theo cỡ chữ cài trong máy. Mac chữ chính 15, chữ phụ 13, tiêu đề 28.
+- Biểu tượng: Material Icons của Google, kiểu nét viền; riêng mục đang chọn trong menu dùng bản tô đặc (ICON_DAC), cỡ 24 (22 khi menu có chữ cạnh). Màu biểu tượng theo loại nằm trong MAU_ICON, mã ở đó là tên biến, màu hiện ra lấy ở --i<mã>, chỉ dùng: #034D57, #4B8791, #C07A56, #2B5597, #B0522D, #7F7F7F, #4F8F6B, #857A2E, #A35F82, #7665AE. Cùng nhóm không trùng màu.
 - Hướng dẫn sử dụng: trang #huongdan, nội dung ở HUONG_DAN, mở từ Thêm, Dữ liệu, màn hình Bắt đầu và dữ liệu mẫu, không nằm trong menu. Đổi tên nút hoặc cách dùng thì sửa luôn ở đây.
 - Trang: Giao dịch (mã dongtien, khung nhập và nhật ký chung một trang, mở app vào đây), Tổng quan, Báo cáo, Quản lý nợ, Danh mục, Dữ liệu. Khung nhập luôn ở trên, nhật ký ở dưới. Trên Mac khung nhập trải ngang: 2 ô mỗi hàng, từ 1100px là 4 ô. Nội dung trên Mac rộng tối đa 1280px, nằm giữa phần bên phải menu.
-- Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có menu cột hẹp 96px bên trái: hình app ở trên, biểu tượng trên, chữ dưới. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
+- Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có menu bên trái, hình app ở trên. Dưới 1240px là cột hẹp, biểu tượng trên, chữ dưới. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
 ## Trước khi giao bản mới
 - Thử ở khổ 390x844 và 1440x900: không tràn ngang, không có lỗi trong Console.
 - Thử ghi, sửa, xóa, hoàn tác, đồng bộ hai máy, mất mạng rồi có mạng lại, xuất Excel.
