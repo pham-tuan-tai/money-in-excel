@@ -554,6 +554,45 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root .hd .nut:not(.dam) { color: var(--xanhxam); }
 .moidung p { margin: 0 0 12px; }
 .moidung .nut { margin-bottom: 0; }
+/* Sơ đồ dòng tiền. Màu theo tài sản ròng: .giau xanh lá, .ngheo cam, .cho xanh dương, .dau xám */
+.thesd .giau { --m: var(--i4F8F6B); }
+.thesd .ngheo { --m: var(--iC07A56); }
+.thesd .cho { --m: var(--i2B5597); }
+.thesd .dau { --m: var(--i7F7F7F); }
+.hinhsd { padding: 10px; border-radius: 18px; background: var(--trang); }
+.hinhsd svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.hinhsd text { font-size: 12px; fill: var(--mo); text-anchor: middle; }
+.hinhsd .td { font-size: 14.5px; font-weight: 700; fill: var(--ten); }
+.hinhsd .kh { fill: var(--tamthe); }
+.hinhsd .ts { fill: var(--nhat); }
+.hinhsd rect.sang { stroke: var(--dam); stroke-width: 2.5; }
+.hinhsd .nhants { font-weight: 700; fill: var(--xanhxam); text-anchor: start; }
+.hinhsd .mt { cursor: pointer; }
+.hinhsd .mt path { fill: none; stroke: var(--m); stroke-width: 3; }
+.hinhsd marker.mt path { fill: var(--m); stroke: none; }
+.hinhsd .mt path.bam { stroke: transparent; stroke-width: 34; }
+.hinhsd .mt text { font-size: 12.5px; font-weight: 600; fill: var(--m); }
+.hinhsd .mt.sang path:not(.bam) { stroke-width: 5; }
+.hinhsd .mt.chim { opacity: .25; }
+.nutsd { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; gap: 8px; margin: 12px -17px; padding: 0 17px; overflow-x: auto; scrollbar-width: none; }
+.nutsd::-webkit-scrollbar { display: none; }
+.nutsd button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 15px; border-radius: 22px; background: var(--remenu); color: var(--ten); font-size: var(--c14); font-weight: 600; white-space: nowrap; }
+.nutsd button.chon { background: var(--dam); color: var(--tren); }
+.nutsd i, .chusd i { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--m); }
+.nutsd .chon i { background: currentColor; }
+.ketsd { margin: 0 0 8px; }
+.ketsd p { margin: 0; font-size: var(--c16); line-height: 1.45; color: var(--ten); }
+.ketsd p.chusd { display: flex; align-items: center; gap: 10px; }
+.ketsd p.phu { font-size: var(--c14); color: var(--mo); }
+.ketsd b.chusd i { margin-right: 7px; }
+.thangsd .hdo:last-child span { font-weight: 600; }
+.thangsd .hdo small { font-weight: 400; }
+@media (min-width: 900px) {
+  #sodo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 8px; }
+  .nutsd { display: flex; flex-wrap: wrap; margin: 0 0 14px; padding: 0; }
+  .nutsd button { min-height: 36px; }
+  .thangsd { grid-template-columns: repeat(3, 1fr); align-items: start; }
+}
 /* Dẫn từng bước: màn tối khoét đúng ô cần bấm, thẻ giải thích nằm cạnh ô đó */
 .dan { position: fixed; inset: 0; z-index: 25; background: var(--man); }
 .danvong { position: fixed; z-index: 26; border: 3px solid var(--dam); border-radius: 18px; pointer-events: none; }
@@ -1015,7 +1054,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '6.6', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '6.7', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1505,6 +1544,71 @@ const HUONG_DAN = [
   ]]
 ];
 let moHD = '';
+// ---------- Sơ đồ dòng tiền ở trang Hướng dẫn ----------
+// Mỗi việc: chữ trên nút, loại giao dịch trong LOAI, ví dụ, số tiền, [nhóm, tên] bên Nợ, [nhóm, tên] bên Có, giải thích, mũi tên hoặc khối được làm sáng.
+// Giàu thêm hay nghèo đi, tăng hay giảm bao nhiêu đều tính bằng baoCao(), không ghi sẵn.
+const KHONG = ['Không có', 'Không có'], O_TIEN = ['Tiền', 'Thẻ ngân hàng'], O_THE = ['Thẻ tín dụng', 'Thẻ tín dụng'], O_VAY = ['Khoản vay', 'Vay tín chấp'], O_DT = ['Tài sản đầu tư', 'Tiền gửi tiết kiệm'], O_AN = ['Chi tiêu thiết yếu', 'Ăn uống'];
+const SO_DO = {
+  thu: ['Nhận thu nhập', 'Nhận thu nhập chủ động', 'Nhận lương 15tr', 15e6, O_TIEN, ['Thu nhập chủ động', 'Lương'], 'Tiền từ bên ngoài vào túi bạn. Lương, thưởng, quà tặng đều ghi kiểu này.', 'thu'],
+  chi: ['Chi tiêu', 'Thanh toán chi tiêu', 'Đi chợ 200k bằng tiền mặt', 2e5, O_AN, ['Tiền', 'Tiền mặt'], 'Tiền rời khỏi túi bạn và không quay lại.', 'chi'],
+  quet: ['Quẹt thẻ', 'Thanh toán chi tiêu', 'Quẹt thẻ 500k mua đồ', 5e5, O_AN, O_THE, 'Tiền trong tài khoản còn nguyên nhưng nợ tăng. Vì vậy tính là chi tiêu ngay lúc quẹt.', 'quet'],
+  lai: ['Ghi nhận lãi', 'Ghi nhận lãi đầu tư', 'Khoản đầu tư tăng giá 1tr', 1e6, O_DT, ['Lãi đầu tư', 'Tiền gửi tiết kiệm'], 'Giá tăng, tiền lãi, tiền cho thuê đều cộng thẳng vào khoản đầu tư.', 'lai'],
+  lo: ['Ghi nhận lỗ', 'Ghi nhận lỗ đầu tư', 'Khoản đầu tư giảm giá 1tr', 1e6, ['Lỗ đầu tư', 'Chứng khoán'], ['Tài sản đầu tư', 'Chứng khoán'], 'Giá giảm thì trừ thẳng vào khoản đầu tư.', 'lo'],
+  vay: ['Vay nợ', 'Vay nợ', 'Vay 10tr', 1e7, O_TIEN, O_VAY, 'Có thêm tiền nhưng cũng thêm nợ đúng bằng vậy. Vay không làm bạn giàu hơn.', 'vay'],
+  tra: ['Trả nợ', 'Trả nợ', 'Trả 2tr tiền gốc', 2e6, O_VAY, O_TIEN, 'Tiền giảm, nợ cũng giảm. Trả gốc không phải chi tiêu, chỉ tiền lãi vay mới là chi tiêu.', 'tra'],
+  trathe: ['Trả nợ thẻ', 'Chuyển tiền nội bộ', 'Trả 500k nợ thẻ tín dụng', 5e5, O_THE, O_TIEN, 'Ghi bằng loại Chuyển tiền nội bộ. Chi tiêu đã tính lúc quẹt nên không tính lần nữa.', 'tra'],
+  tang: ['Tăng vốn đầu tư', 'Tăng vốn đầu tư', 'Gửi tiết kiệm 2tr', 2e6, O_DT, O_TIEN, 'Tiền chuyển từ tài khoản sang tiết kiệm, vẫn là của bạn nên không phải chi tiêu.', 'tang'],
+  rut: ['Rút vốn đầu tư', 'Rút vốn đầu tư', 'Rút tiết kiệm 2tr', 2e6, O_TIEN, O_DT, 'Tiền về lại tài khoản. Không phải thu nhập, vì vốn là tiền của bạn.', 'rut'],
+  muon: ['Cho mượn', 'Cho mượn', 'Cho bạn mượn 1tr', 1e6, ['Tiền', 'Tiền cho mượn'], O_TIEN, 'Tiền đang ở chỗ người khác nhưng vẫn là của bạn, nên nằm trong khối Tiền.', '', 'tien'],
+  nhanlai: ['Nhận lại tiền', 'Nhận lại tiền cho mượn', 'Bạn trả lại 1tr', 1e6, O_TIEN, ['Tiền', 'Tiền cho mượn'], 'Tiền về lại tài khoản, không phải thu nhập.', '', 'tien'],
+  noibo: ['Chuyển nội bộ', 'Chuyển tiền nội bộ', 'Rút 1tr tiền mặt', 1e6, ['Tiền', 'Tiền mặt'], O_TIEN, 'Từ tài khoản này sang tài khoản kia của mình, vẫn nằm trong khối Tiền.', '', 'tien'],
+  dao: ['Đảo nợ', 'Đảo nợ', 'Vay chỗ này 5tr để trả chỗ kia', 5e6, O_VAY, ['Khoản vay', 'Mượn người quen'], 'Nợ chuyển từ người này sang người khác, tổng nợ giữ nguyên.', '', 'no'],
+  tskd: ['Tài sản khởi đầu', 'Tài sản khởi đầu', 'Lúc bắt đầu ghi sổ đang có 12tr', 12e6, O_TIEN, KHONG, 'Chỉ ghi một lần để app biết bạn đang có gì. Không tính là thu nhập.', '', 'ts', 1],
+  nokd: ['Nợ khởi đầu', 'Nợ khởi đầu', 'Lúc bắt đầu ghi sổ đang nợ 3tr', 3e6, KHONG, O_VAY, 'Chỉ ghi một lần để app biết bạn đang nợ gì. Không tính là chi tiêu.', '', 'no', 1]
+};
+// Mũi tên: đường đi, chỗ đặt chữ, chữ
+const MUI_TEN = { thu: ['M36 54V104', 44, 84, 'start', 'Nhận'], chi: ['M150 106V56', 142, 84, 'end', 'Chi'], quet: ['M271 106V56', 263, 84, 'end', 'Quẹt thẻ'], vay: ['M228 136H182', 206, 129, 'middle', 'Vay'], tra: ['M180 168H226', 205, 184, 'middle', 'Trả nợ'],
+  tang: ['M36 202V246', 44, 229, 'start', 'Gửi vào'], rut: ['M150 248V204', 142, 229, 'end', 'Rút ra'], lai: ['M228 274H182', 206, 267, 'middle', 'Lãi'], lo: ['M180 300H226', 205, 316, 'middle', 'Lỗ'] };
+const gdVD = (x) => ({ ngay: homNay(), nd: '', loai: x[1], tien: x[3], nhomNo: x[4][0], ctNo: x[4][1], nhomCo: x[5][0], ctCo: x[5][1] });
+// Tổng tài sản, tổng nợ, tài sản ròng sau các dòng ví dụ
+const baTong = (gd) => { const A = baoCao(Object.assign(soTrang(), { gd }), thangNay(), 1).A, lay = (t) => lamTron(A.find((d) => d.ten === t).so[0]); return [lay('Tổng tài sản'), lay('Tổng nợ'), lay('A3. Tài sản ròng')]; };
+const huongSD = (x) => (x[9] ? 'dau' : ((r) => (r > 0 ? 'giau' : r < 0 ? 'ngheo' : 'cho'))(baTong([gdVD(x)])[2]));
+const HUONG = { giau: 'Bạn giàu thêm', ngheo: 'Bạn nghèo đi', cho: 'Chỉ chuyển chỗ, không giàu thêm hay nghèo đi', dau: 'Ghi lúc bắt đầu sổ' };
+const gonTien = (n) => (n >= 1e6 ? n / 1e6 + 'tr' : n / 1e3 + 'k');
+let viecSD = '';
+function veSoDo() {
+  const chon = SO_DO[viecSD], huong = Object.fromEntries(Object.keys(SO_DO).map((k) => [k, huongSD(SO_DO[k])]));
+  const khoi = (k, x, y, w, h, ten, ds) => `<rect class='kh ${chon && chon[8] === k ? 'sang' : ''}' x='${x}' y='${y}' width='${w}' height='${h}' rx='13'/><text x='${x + w / 2}' y='${y + h / 2 + 5 - ds.length * 8}' class='td'>${ten}</text>` + ds.map((d, i) => `<text x='${x + w / 2}' y='${y + h / 2 + 21 - ds.length * 8 + i * 16}'>${d}</text>`).join('');
+  const ten = Object.entries(MUI_TEN).map(([k, [d, x, y, neo, chu]]) => { const sang = chon && chon[7] === k; return `<g class='mt ${huong[k]} ${chon ? (sang ? 'sang' : 'chim') : ''}' data-v='soDo' data-x='${k}'><path class='bam' d='${d}'/><path d='${d}' marker-end='url(#mui-${huong[k]})'/><text x='${x}' y='${y}' style='text-anchor:${neo}'>${chu}</text></g>`; }).join('');
+  const hinh = `<svg viewBox='-1 -1 314 360' role='img' aria-label='Sơ đồ dòng tiền giữa thu nhập, chi tiêu, tiền, nợ, đầu tư và thị trường'><defs>${['giau', 'ngheo', 'cho'].map((h) => `<marker id='mui-${h}' class='mt ${h}' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='12' markerHeight='12' markerUnits='userSpaceOnUse' orient='auto'><path d='M0 0L10 5L0 10z'/></marker>`).join('')}</defs>
+    <rect class='ts ${chon && chon[8] === 'ts' ? 'sang' : ''}' x='0' y='98' width='186' height='258' rx='20'/><text x='14' y='346' class='nhants'>TÀI SẢN CỦA MÌNH</text>
+    ${khoi('tn', 0, 0, 100, 52, 'Thu nhập', ['Lương, thưởng'])}${khoi('ct', 110, 0, 202, 52, 'Chi tiêu', ['Ăn uống, nhà ở, đi lại'])}${khoi('tien', 8, 108, 170, 92, 'Tiền', ['Tiền mặt, ngân hàng', 'Ví, tiền cho mượn'])}${khoi('no', 230, 108, 82, 92, 'Nợ', ['Thẻ tín dụng', 'Khoản vay'])}${khoi('dt', 8, 250, 170, 74, 'Đầu tư', ['Tiết kiệm, chứng khoán...'])}${khoi('tt', 230, 250, 82, 74, 'Thị trường', ['Lên, xuống'])}${ten}</svg>`;
+  const nut = Object.entries(SO_DO).map(([k, x]) => `<button data-v='soDo' data-x='${k}' class='${k === viecSD ? 'chon' : ''}' aria-pressed='${k === viecSD}'><i class='${huong[k]}'></i>${x[0]}</button>`).join('');
+  const doi = (n) => (n ? (n > 0 ? 'tăng ' : 'giảm ') + gonTien(Math.abs(n)) : 'không đổi');
+  const ket = chon ? `<div class='hdc'>${chon[2]}</div>${hNhom(...baTong([gdVD(chon)]).map((n, i) => hDong(0, ['Tổng tài sản', 'Nợ', 'Tài sản ròng'][i], doi(n))))}<p><b class='chusd'><i class='${huong[viecSD]}'></i>${HUONG[huong[viecSD]]}.</b> ${chon[6]}</p>`
+    : Object.entries(HUONG).map(([k, t]) => `<p class='chusd'><i class='${k}'></i>${t}</p>`).join('') + `<p class='phu'>Giàu hay nghèo ở đây là tài sản ròng: tổng tài sản trừ tổng nợ.</p>`;
+  return `<div class='hinhsd'>${hinh}</div><div><div class='nutsd'>${nut}</div><div class='hinh ketsd' aria-live='polite'>${ket}</div></div>`;
+}
+// Một tháng hư cấu, để thấy các con số trong báo cáo cộng lại ra sao
+const THANG_VD = [['thu', 2e7], ['chi', 1e7], ['quet', 2e6], ['lai', 1e6], ['lo', 5e5], ['vay', 5e6], ['tra', 3e6], ['trathe', 15e5]];
+function veThangVD() {
+  const gd = THANG_VD.map(([k, tien]) => Object.assign(gdVD(SO_DO[k]), { tien })), t = Object.fromEntries(THANG_VD), [ts, no, rong] = baTong(gd), dau = (n) => (n > 0 ? '+' : '') + so0(n);
+  return hNhom(hDong(0, 'Thu nhập chủ động', dau(t.thu)), hDong(0, 'Chi tiêu', dau(-t.chi - t.quet), { phu: 'Gồm cả quẹt thẻ' }), hDong(0, 'Lãi đầu tư', dau(t.lai)), hDong(0, 'Lỗ đầu tư', dau(-t.lo)), hDong(0, 'Thu nhập ròng', dau(rong), { phu: 'Phần tài sản ròng tăng thêm', lop: 'to' })) +
+    hNhom(hDong(0, 'Vay nợ, quẹt thẻ', dau(t.vay + t.quet)), hDong(0, 'Trả nợ, trả nợ thẻ', dau(-t.tra - t.trathe)), hDong(0, 'Thay đổi của nợ', dau(no), { phu: 'Phần nợ tăng thêm', lop: 'to' })) +
+    hNhom(hDong(0, 'Dòng tiền trong tháng', dau(ts), { phu: 'Phần tổng tài sản tăng thêm', lop: 'to' }));
+}
+const theSoDo = () => `<div class='the hd thesd'><h2>Tiền đi như thế nào</h2><p>Bấm một việc hoặc một mũi tên để xem tiền đi đâu.</p><div id='sodo'>${veSoDo()}</div>
+  <details data-hd='thang' ${moHD === 'thang' ? 'open' : ''}><summary class='muc'>${icon('baocao')}<span class='ten'>Cộng lại cả tháng</span>${icon('toi')}</summary><div class='hinh thangsd'>${veThangVD()}</div><p class='phu'>Ví dụ hư cấu. Dòng tiền trong tháng bằng thu nhập ròng cộng thay đổi của nợ. Cho mượn, chuyển nội bộ, đầu tư thêm, rút vốn, đảo nợ chỉ chuyển chỗ nên không có ở đây. Số khởi đầu cũng không tính vào tháng.</p></details></div>`;
+function chonSD(k) {
+  viecSD = viecSD === k ? '' : k;
+  const cuon = $('.nutsd').scrollLeft;
+  $('#sodo').innerHTML = veSoDo();
+  const d = $('.nutsd'), b = d.querySelector(`[data-x='${k}']`), a = d.getBoundingClientRect(), r = b.getBoundingClientRect();
+  d.scrollLeft = cuon;
+  const lech = r.left - a.left - cuon;
+  if (lech < 0 || lech + r.width > a.width) d.scrollLeft = r.left - a.left - (a.width - r.width) / 2;
+  b.focus({ preventScroll: true });
+}
 const veHuongDan = () => {
   // Bước có dấu * ở đầu là lưu ý, không đánh số
   const cacBuoc = (ds) => { let n = 0; return ds.map((b) => (b[0] === '*' ? `<li class='luuy'>${b.slice(1)}</li>` : `<li>${soBuoc(++n)}<span>${b}</span></li>`)).join(''); };
@@ -1512,7 +1616,7 @@ const veHuongDan = () => {
   const the = ([ten, ds], i) => `<div class='the hd' style='order:${i}'><h2>${ten}</h2>` + ds.map(([bt, hoi, buoc, hinh, thu], j) =>
     `<details data-hd='${i}.${j}' ${moHD === i + '.' + j ? 'open' : ''}><summary class='muc'>${icon(bt)}<span class='ten'>${hoi}</span>${icon('toi')}</summary><div class='hinh' aria-hidden='true'>${hinh()}</div><ol>${cacBuoc(buoc)}</ol>${nut(thu)}</details>`).join('') + `</div>`;
   const t = HUONG_DAN.map(the);
-  return `<div class='the moidung'><div><h2>Mới dùng lần đầu?</h2><p>App dẫn bạn ghi khoản chi đầu tiên, 5 bước, trên sổ mẫu.</p></div><button class='nut dam' data-v='thuMau' data-x='dan'>${icon('nhap')}Dẫn tôi từng bước</button></div>
+  return `<div class='the moidung'><div><h2>Mới dùng lần đầu?</h2><p>App dẫn bạn ghi khoản chi đầu tiên, 5 bước, trên sổ mẫu.</p></div><button class='nut dam' data-v='thuMau' data-x='dan'>${icon('nhap')}Dẫn tôi từng bước</button></div>${theSoDo()}
   <div class='doi cot2 theothutu'><div>${t[0]}${t[3]}</div><div>${t[1]}${t[2]}</div></div><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
 };
 // Mở mục này thì khép mục kia, và nhớ mục đang mở khi trang vẽ lại lúc đồng bộ
@@ -2454,6 +2558,7 @@ const VIEC = {
   themChia: () => { F.chia.push({ no: '', tien: '' }); ve(); },
   boChia: (i) => { F.chia.splice(Number(i), 1); ve(); },
   ghi: () => ghi(), luuNo, ketNoi, traKy, khopSoDu, xoaHet,
+  soDo: (k) => chonSD(k),
   thuMau: (x) => lamThu(x), danToi, danThoi,
   xemMau: () => { location.href = location.pathname + '?mau#quan'; },
   thoatMau: () => { location.href = location.pathname; },
