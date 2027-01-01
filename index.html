@@ -15,7 +15,7 @@ function datMau() {
   let chon = null; try { chon = localStorage.getItem('mie2_giaodien'); } catch (e) { /* máy chặn lưu */ }
   const toi = chon ? chon === 'toi' : mayToi.matches;
   document.documentElement.classList.toggle('toi', toi);
-  document.querySelector("meta[name='theme-color']").content = toi ? '#000000' : '#F2F2F7';
+  document.querySelector("meta[name='theme-color']").content = window.innerWidth < 900 ? (toi ? '#000000' : '#F2F2F7') : toi ? '#1E1E1F' : '#FFFFFF';
   return toi;
 }
 datMau();
@@ -29,11 +29,18 @@ datMau();
 <title>Money in Flow</title>
 <style>
 :root { --dam: #1E6EF4; --vua: #1E6EF4; --nhat: #E3EDFE; --nen: #FFFFFF; --menu: rgba(255, 255, 255, .86); --lop: #FFFFFF; --vien: transparent; --chu: #000000; --mo: #636368; --am: #D70015; --cam: #FFB3B8; --nhap: #EEEEF0; --chunhap: #000000; --vang: #FFF4D6; --tren: #FFFFFF; --hop: #FFFFFF; --ke: #E2E2E5; --re: #F7F7FA; --remenu: rgba(120, 120, 128, .16); --chunhat: #636368; --bao: #2C2C2E; --baochu: #FFFFFF; --baonut: #5CB8FF; --man: rgba(0, 0, 0, .3); --mandan: rgba(0, 0, 0, .34); --bong: rgba(0, 0, 0, .16); --ray: #E5E5EA; --day: #1E6EF4; --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2712%27%20height=%278%27%3E%3Cpath%20d=%27M1%201l5%205%205-5%27%20fill=%27none%27%20stroke=%27%233E3F43%27%20stroke-width=%272%27/%3E%3C/svg%3E); color-scheme: light; --trang: #F2F2F7; --ten: #000000; --doan: #E4E4E9; --vienchon: #FFFFFF; --xanhxam: #0066CC; --noi: 0 4px 24px rgba(0, 0, 0, .14); --bongchon: 0 1px 4px rgba(0, 0, 0, .14); --tam: #F2F2F7; --tamthe: #FFFFFF; --tamke: #E2E2E5;
-  --i4F8F6B: #008932; --i857A2E: #A16A00; --iA35F82: #E7124D; --i7665AE: #564ADE; --i4B8791: #008198; --iC07A56: #C55300; --i034D57: #1E6EF4; --i2B5597: #007EAE; --iB0522D: #E9152D; --i7F7F7F: #6C6C70;
+  --i4F8F6B: #008932; --iC07A56: #C55300; --i2B5597: #007EAE; --i7F7F7F: #6C6C70;
+  --o-duong: #007AFF; --o-xanhla: #34C759; --o-cam: #FF9500; --o-do: #FF3B30; --o-hong: #FF2D55; --o-tim: #5856D6; --o-ngoc: #00B5C4; --o-troi: #32ADE6; --o-nau: #A2845E; --o-xam: #8E8E93; --o-hinh: #FFFFFF;
   --c12: 12px; --c14: 13px; --c16: 15px; --c18: 17px; --c22: 20px; --c28: 28px; --c36: 34px; --cnhap: 15px; --c34: 28px; }
-/* Bản tối. Màu lấy ở bảng màu hệ thống của Apple, bản tương phản cao. --trang: nền trang, --ten: tiêu đề, --doan: nền thanh chọn, --vienchon: mục đang chọn, --xanhxam: chữ xanh trên nền xám, --noi: bóng menu, --tam, --tamthe, --tamke: nền, nhóm ô và đường kẻ của tấm nổi, --i<mã>: màu biểu tượng, --c<số>: cỡ chữ, --cnhap: ô nhập */
-:root.toi { --dam: #5CB8FF; --vua: #5CB8FF; --nhat: #12365C; --nen: #1C1C1E; --menu: rgba(36, 36, 38, .86); --lop: #1C1C1E; --chu: #FFFFFF; --mo: #A5A5AC; --am: #FF6165; --cam: #6B2A2D; --nhap: #2C2C2E; --chunhap: #FFFFFF; --vang: #3A2E10; --tren: #00264A; --hop: #1C1C1E; --ke: #38383A; --re: #242426; --remenu: rgba(120, 120, 128, .3); --chunhat: #A5A5AC; --bao: #EBEBF0; --baochu: #000000; --baonut: #0066CC; --man: rgba(0, 0, 0, .6); --mandan: rgba(0, 0, 0, .52); --bong: rgba(0, 0, 0, .5); --ray: #3A3A3C; --day: #5CB8FF; --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2712%27%20height=%278%27%3E%3Cpath%20d=%27M1%201l5%205%205-5%27%20fill=%27none%27%20stroke=%27%23E3E3E3%27%20stroke-width=%272%27/%3E%3C/svg%3E); color-scheme: dark; --trang: #000000; --ten: #FFFFFF; --doan: #2C2C2E; --vienchon: #58585C; --xanhxam: #5CB8FF; --noi: 0 0 0 .5px rgba(255, 255, 255, .16), 0 6px 28px rgba(0, 0, 0, .6); --bongchon: none; --tam: #1C1C1E; --tamthe: #2C2C2E; --tamke: #48484A;
-  --i4F8F6B: #4AD968; --i857A2E: #FEDF43; --iA35F82: #FF8AC4; --i7665AE: #A7AAFF; --i4B8791: #3BDDEC; --iC07A56: #FFA056; --i034D57: #5CB8FF; --i2B5597: #6DD9FF; --iB0522D: #FF6165; --i7F7F7F: #AEAEB2; }
+/* Bản tối. Màu lấy ở bảng màu hệ thống của Apple, bản tương phản cao. --trang: nền trang, --ten: tiêu đề, --doan: nền thanh chọn, --vienchon: mục đang chọn, --xanhxam: chữ xanh trên nền xám, --noi: bóng menu, --tam, --tamthe, --tamke: nền, nhóm ô và đường kẻ của tấm nổi, --i<mã>: màu của sơ đồ dòng tiền, --o-<tên>: màu ô biểu tượng, --o-hinh: hình trong ô, --odem: nền ô số tổng trên Mac, --vienmenu: viền menu và ô nhập trên Mac, --c<số>: cỡ chữ, --cnhap: ô nhập */
+:root.toi { --dam: #0B6BE6; --vua: #4DA3FF; --nhat: #12365C; --nen: #1C1C1E; --menu: rgba(36, 36, 38, .86); --lop: #1C1C1E; --chu: #FFFFFF; --mo: #A5A5AC; --am: #FF6165; --cam: #6B2A2D; --nhap: #2C2C2E; --chunhap: #FFFFFF; --vang: #3A2E10; --tren: #FFFFFF; --hop: #1C1C1E; --ke: #38383A; --re: #242426; --remenu: rgba(120, 120, 128, .3); --chunhat: #A5A5AC; --bao: #EBEBF0; --baochu: #000000; --baonut: #0066CC; --man: rgba(0, 0, 0, .6); --mandan: rgba(0, 0, 0, .52); --bong: rgba(0, 0, 0, .5); --ray: #3A3A3C; --day: #0A84FF; --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2712%27%20height=%278%27%3E%3Cpath%20d=%27M1%201l5%205%205-5%27%20fill=%27none%27%20stroke=%27%23E3E3E3%27%20stroke-width=%272%27/%3E%3C/svg%3E); color-scheme: dark; --trang: #000000; --ten: #FFFFFF; --doan: #2C2C2E; --vienchon: #58585C; --xanhxam: #4DA3FF; --noi: 0 0 0 .5px rgba(255, 255, 255, .16), 0 6px 28px rgba(0, 0, 0, .6); --bongchon: none; --tam: #1C1C1E; --tamthe: #2C2C2E; --tamke: #48484A;
+  --i4F8F6B: #4AD968; --iC07A56: #FFA056; --i2B5597: #6DD9FF; --i7F7F7F: #AEAEB2;
+  --o-duong: #0A84FF; --o-xanhla: #30C553; --o-cam: #FF9F0A; --o-do: #FF453A; --o-hong: #FF375F; --o-tim: #6563E6; --o-ngoc: #00B5C4; --o-troi: #3AB0E8; --o-nau: #AC8E68; --o-xam: #8E8E93; --o-hinh: #FFFFFF; }
+/* Mac: màu nền, thẻ và cỡ tên trang theo cửa sổ Cài đặt hệ thống của macOS. iPhone giữ nền xám thẻ trắng, bản tối nền đen */
+@media (min-width: 900px) {
+  :root { --vua: #0066CC; --trang: #FFFFFF; --nen: #F5F5F7; --lop: #F5F5F7; --ke: #E2E2E5; --re: #ECECEF; --nhap: #FFFFFF; --doan: #E6E6E9; --tam: #FFFFFF; --tamthe: #F5F5F7; --menu: #F0F0F2; --odem: #FFFFFF; --vienmenu: #DCDCE0; --c34: 22px; }
+  :root.toi { --vua: #4DA3FF; --am: #FF7C80; --trang: #1E1E1F; --nen: #28282A; --lop: #28282A; --ke: #3A3A3C; --re: #303032; --nhap: #39393B; --doan: #39393B; --hop: #28282A; --tam: #1E1E1F; --tamthe: #2A2A2C; --tamke: #3E3E41; --menu: #2A2B2C; --odem: #343436; --vienmenu: #48484B; }
+}
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 body { font: var(--c16)/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--chu); background: var(--nen); font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
 b { font-weight: 600; }
@@ -42,8 +49,8 @@ button { border: 0; background: none; cursor: pointer; }
 svg.i { width: 22px; height: 22px; fill: currentColor; flex: none; display: block; }
 #khung { padding: env(safe-area-inset-top) 0 calc(92px + env(safe-area-inset-bottom)); }
 header { display: flex; align-items: center; gap: 10px; padding: 16px 16px 10px; }
-h1 { font-size: var(--c28); font-weight: 400; letter-spacing: -.2px; line-height: 1.2; color: var(--dam); flex: 1; }
-h2 { font-size: var(--c18); font-weight: 600; color: var(--dam); margin-bottom: 8px; }
+h1 { font-size: var(--c28); font-weight: 400; letter-spacing: -.2px; line-height: 1.2; color: var(--vua); flex: 1; }
+h2 { font-size: var(--c18); font-weight: 600; color: var(--vua); margin-bottom: 8px; }
 h2.cap1 { font-size: var(--c22); font-weight: 400; margin: 10px 0; }
 /* iPhone: hai cột nhập làm một, thứ tự thẻ theo style order */
 .cot2 { display: flex; flex-direction: column; }
@@ -57,12 +64,11 @@ h3 { font-size: var(--c16); font-weight: 400; }
 #mau.loi { color: var(--am); font-weight: 600; }
 main { padding: 0 16px; }
 #daiMau:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 16px 0; padding: 2px 8px 2px 16px; border-radius: 22px; background: var(--vang); color: var(--am); font-size: var(--c14); }
-#daiMau button { min-height: 40px; padding: 0 10px; color: var(--dam); font-weight: 600; }
+#daiMau button { min-height: 40px; padding: 0 10px; color: var(--vua); font-weight: 600; }
 nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: var(--menu); display: flex; padding: 4px 0 env(safe-area-inset-bottom); }
 nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; font-size: var(--c12); color: var(--mo); text-decoration: none; }
 nav a svg.i { width: 56px; height: 32px; padding: 4px 0; border-radius: 16px; }
-nav a.chon { color: var(--dam); font-weight: 600; }
-nav a.chon svg.i { background: var(--nhat); }
+nav a.chon { color: var(--vua); font-weight: 600; }
 nav a.rong { display: none; }
 .sangtoi, .hoitrang { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -10px 0 -6px; border-radius: 50%; color: var(--mo); }
 .sangtoi svg.i, .hoitrang svg.i { width: 24px; height: 24px; }
@@ -76,7 +82,7 @@ nav .sangtoi, nav .ghimoi { display: none; }
 .the > .nut:last-child, .the > p:last-child, .the > .o:last-child, .the > .o:last-child > :last-child { margin-bottom: 0; }
 .the ol { padding-left: 20px; margin-bottom: 12px; }
 .the li { margin-bottom: 6px; }
-.nut { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 20px; border-radius: 24px; font-weight: 600; text-align: center; color: var(--dam); border: 1px solid var(--vien); background: var(--nen); margin-bottom: 10px; }
+.nut { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 20px; border-radius: 24px; font-weight: 600; text-align: center; color: var(--vua); border: 1px solid var(--vien); background: var(--nen); margin-bottom: 10px; }
 .nut.dam { background: var(--dam); border-color: var(--dam); color: var(--tren); }
 .nut.do { color: var(--am); border-color: var(--cam); }
 .nut:disabled { opacity: .45; }
@@ -85,7 +91,7 @@ nav .sangtoi, nav .ghimoi { display: none; }
 .cum, .hangtren { display: contents; }
 #thanh, #nghia:empty { display: none; }
 .hang > * { flex: 1; min-width: 0; }
-label.o { display: block; margin-bottom: 12px; font-size: var(--c14); font-weight: 600; color: var(--dam); }
+label.o { display: block; margin-bottom: 12px; font-size: var(--c14); font-weight: 600; color: var(--vua); }
 label.o input, label.o select, label.o textarea, .tim input, .chonthang select, .loc select { display: block; width: 100%; min-width: 0; min-height: 52px; margin-top: 4px; padding: 9px 20px; border: 1px solid transparent; border-radius: 26px; background: var(--nhap); color: var(--chunhap); font-size: var(--cnhap); font-weight: 400; -webkit-appearance: none; appearance: none; }
 label.o textarea { min-height: 84px; }
 label.o select, .chonthang select, .loc select { padding-right: 36px; background-image: var(--mui); background-repeat: no-repeat; background-position: right 16px center; }
@@ -96,7 +102,7 @@ input::-webkit-date-and-time-value { text-align: left; }
 input::placeholder, textarea::placeholder { color: var(--chunhat); font-weight: 400; }
 /* Thanh chọn: mỗi mục một viên riêng, biểu tượng chỉ hiện trên Mac */
 .doan { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.doan button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px clamp(8px, 10vw - 27px, 16px); border: 1px solid var(--vien); border-radius: 20px; font-size: var(--c14); font-weight: 600; white-space: nowrap; color: var(--dam); background: var(--nen); }
+.doan button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px clamp(8px, 10vw - 27px, 16px); border: 1px solid var(--vien); border-radius: 20px; font-size: var(--c14); font-weight: 600; white-space: nowrap; color: var(--vua); background: var(--nen); }
 .doan button.chon { background: var(--nhat); border-color: transparent; }
 .doan svg.i { display: none; width: 20px; height: 20px; color: inherit !important; }
 .vien { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 0 16px; }
@@ -107,7 +113,7 @@ input::placeholder, textarea::placeholder { color: var(--chunhat); font-weight: 
 .goiy small { color: var(--mo); display: block; font-size: var(--c14); }
 .nhac { background: var(--vang); color: var(--am); border-radius: 16px; padding: 12px 16px; font-size: var(--c14); margin-bottom: 12px; }
 .chonthang { display: flex; gap: 8px; margin-bottom: 14px; }
-.chonthang button { width: 46px; min-height: 46px; background: var(--nen); border: 1px solid var(--vien); border-radius: 50%; color: var(--dam); display: grid; place-items: center; flex: none; }
+.chonthang button { width: 46px; min-height: 46px; background: var(--nen); border: 1px solid var(--vien); border-radius: 50%; color: var(--vua); display: grid; place-items: center; flex: none; }
 .chonthang select, .loc select { min-height: 46px; border-radius: 23px; padding-left: 18px; }
 .chonthang select { margin: 0; text-align: center; font-weight: 600; }
 .chonthang .nay { width: auto; padding: 0 14px; border-radius: 23px; font-size: var(--c14); font-weight: 600; white-space: nowrap; }
@@ -116,7 +122,7 @@ input::placeholder, textarea::placeholder { color: var(--chunhat); font-weight: 
 .tim { position: relative; margin-bottom: 8px; }
 .tim svg.i { position: absolute; left: 18px; top: 17px; color: var(--chunhap); }
 .tim input { min-height: 56px; border-radius: 28px; padding-left: 52px; margin: 0; }
-.lon { font-size: var(--c36); font-weight: 400; color: var(--dam); line-height: 1.2; }
+.lon { font-size: var(--c36); font-weight: 400; color: var(--vua); line-height: 1.2; }
 .am { color: var(--am) !important; }
 .phu { color: var(--mo); font-size: var(--c14); }
 .luoi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
@@ -124,7 +130,7 @@ input::placeholder, textarea::placeholder { color: var(--chunhat); font-weight: 
 /* Thẻ số tổng: nền xanh lá rất nhạt, không viền */
 .luoi .the, .the.tong { background: var(--lop); border-color: transparent; }
 .luoi.ba .the:last-child { grid-column: 1 / -1; }
-.luoi b { display: block; font-size: var(--c18); color: var(--dam); }
+.luoi b { display: block; font-size: var(--c18); color: var(--vua); }
 .muc { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--ke); width: 100%; text-align: left; color: inherit; text-decoration: none; }
 .muc:last-child { border: 0; }
 .muc > svg.i { color: var(--vua); }
@@ -132,12 +138,12 @@ input::placeholder, textarea::placeholder { color: var(--chunhat); font-weight: 
 .muc .ten small { display: block; color: var(--mo); font-size: var(--c14); overflow-wrap: anywhere; }
 .muc .so { text-align: right; font-weight: 600; white-space: nowrap; }
 .muc .so small { display: block; font-weight: 400; color: var(--mo); font-size: var(--c14); }
-.ngay { font-size: var(--c14); font-weight: 600; color: var(--dam); margin: 14px 2px 6px; }
+.ngay { font-size: var(--c14); font-weight: 600; color: var(--vua); margin: 14px 2px 6px; }
 .the.kin { padding: 4px 16px; }
 /* Danh sách nợ. iPhone: các ô thông tin xếp hai cột dưới tên. Mac: mỗi ô là một cột của bảng. */
 .khoan .muc { flex-wrap: wrap; row-gap: 8px; }
 .khoan .dau, .khoan .trong, .khoan .cacO .laiCon, .khoan .cacO .khop { display: none; }
-.khoan .cacO { order: 1; flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding-left: 34px; font-size: var(--c14); }
+.khoan .cacO { order: 1; flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding-left: 42px; font-size: var(--c14); }
 .khoan .cacO .nhan { display: block; color: var(--mo); }
 .khoan .cacO .ca { grid-column: 1 / -1; }
 .khoan .cacO .ca .nhan { display: inline; margin-right: 6px; color: inherit; }
@@ -153,17 +159,17 @@ input::placeholder, textarea::placeholder { color: var(--chunhat); font-weight: 
 table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--c14); }
 th, td { padding: 9px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--ke); }
 th { background: var(--nen); color: var(--mo); font-weight: 400; border-bottom-color: var(--vua); }
-th.nay { color: var(--dam); font-weight: 600; }
+th.nay { color: var(--vua); font-weight: 600; }
 th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--nen); white-space: normal; min-width: 148px; max-width: 168px; overflow-wrap: anywhere; }
 .doichieu th:first-child, .doichieu td:first-child { min-width: 84px; }
-.muc > button { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -11px -10px 0; flex: none; color: var(--dam); }
+.muc > button { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -11px -10px 0; flex: none; color: var(--vua); }
 .nhac a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-weight: 600; }
-.ve { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -6px 0 4px -4px; color: var(--dam); font-weight: 400; text-decoration: none; }
-.chung { margin-bottom: 12px; font-weight: 600; color: var(--dam); }
+.ve { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -6px 0 4px -4px; color: var(--vua); font-weight: 400; text-decoration: none; }
+.chung { margin-bottom: 12px; font-weight: 600; color: var(--vua); }
 .cuoi { scroll-snap-type: x mandatory; }
 .cuoi th:not(:first-child) { scroll-snap-align: start; }
 tr.nhom td { font-weight: 600; }
-tr.tong td, tr.rong td { color: var(--dam); font-weight: 600; }
+tr.tong td, tr.rong td { color: var(--vua); font-weight: 600; }
 tr.loai td { font-weight: 600; }
 th:first-child, td:first-child { padding-left: 0; }
 th:last-child, td:last-child { padding-right: 0; }
@@ -192,7 +198,7 @@ div.muc[data-v] { cursor: pointer; }
 .hd summary > svg.i:last-child { color: var(--mo); transition: transform .15s; }
 .hd details[open] summary > svg.i:last-child { transform: rotate(90deg); }
 /* Chia một lần chi thành nhiều mục */
-.them { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border-radius: 22px; color: var(--dam); font-size: var(--c16); font-weight: 400; text-align: left; }
+.them { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 6px; border-radius: 22px; color: var(--vua); font-size: var(--c16); font-weight: 400; text-align: left; }
 .ono .them { margin: -8px 0 6px; }
 a.them { text-decoration: none; }
 .them.rieng { margin: -6px 0 10px; }
@@ -201,7 +207,7 @@ a.them { text-decoration: none; }
 .the.hep > .them { display: flex; width: max-content; margin: 0 0 0 -4px; }
 .the.hep > .them:last-child { margin-bottom: -8px; }
 .chia { margin-bottom: 8px; }
-.chia .dau { font-size: var(--c14); font-weight: 600; color: var(--dam); }
+.chia .dau { font-size: var(--c14); font-weight: 600; color: var(--vua); }
 .dongchia { display: grid; grid-template-columns: minmax(0, 1fr) 120px 36px; gap: 0 4px; align-items: center; margin-bottom: 8px; }
 .dongchia label.o { margin: 0; }
 .dongchia label.o select, .dongchia label.o input { margin-top: 0; }
@@ -212,7 +218,7 @@ a.them { text-decoration: none; }
 .dongchia .con.am small { color: var(--am); }
 .dongchia button { display: grid; place-items: center; width: 100%; height: 44px; border-radius: 22px; color: var(--mo); }
 .dongchia #nhac { grid-column: 1 / -1; order: 1; }
-.hoadon { margin-bottom: 12px; font-size: var(--c14); font-weight: 600; color: var(--dam); }
+.hoadon { margin-bottom: 12px; font-size: var(--c14); font-weight: 600; color: var(--vua); }
 .hoadon .nut { margin: 4px 0 0; font-size: var(--c16); }
 .dsanh { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .dsanh button { display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; background: var(--nen); color: var(--vua); }
@@ -253,7 +259,6 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   h1 { font-size: var(--c36); }
   nav { right: auto; top: 0; width: 96px; flex-direction: column; padding: 20px 0; gap: 6px; overflow-y: auto; }
   nav a, nav a.rong { display: flex; flex: none; padding: 6px 2px; }
-  nav a:not(.chon):hover svg.i { background: var(--remenu); }
   nav a.gon, header .sangtoi { display: none; }
   nav .ghimoi { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; margin: 0 auto 10px; padding: 0; border-radius: 22px; }
   nav .ghimoi span { display: none; }
@@ -287,7 +292,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .doan button:not(.chon):hover { background: var(--re); }
   .mac { display: inline; }
   .dt { display: none; }
-  .the.khoan { display: grid; grid-template-columns: 24px minmax(140px, 1fr) repeat(6, auto); --g: clamp(12px, 2vw, 30px); column-gap: var(--g); }
+  .the.khoan { display: grid; grid-template-columns: 28px minmax(140px, 1fr) repeat(6, auto); --g: clamp(12px, 2vw, 30px); column-gap: var(--g); }
   .khoan .muc .ten { margin-left: calc(12px - var(--g)); }
   .khoan .muc, .khoan .dau { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: normal; align-items: center; }
   .khoan .dau { padding: 9px 0; border-bottom: 1px solid var(--vua); color: var(--mo); font-size: var(--c14); font-weight: 400; text-align: right; }
@@ -325,7 +330,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .ond:not(:focus-within):not(:hover) .goiy { display: none; }
 }
 @media (min-width: 1100px) {
-  .the.khoan { grid-template-columns: 24px minmax(140px, 1fr) repeat(7, auto); }
+  .the.khoan { grid-template-columns: 28px minmax(140px, 1fr) repeat(7, auto); }
   .khoan .cacO .laiCon, .khoan .dau .laiCon { display: block; }
   .khungnhap .the { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .khungnhap h2 { grid-row: 1; margin: 0; height: 40px; line-height: 40px; }
@@ -366,12 +371,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   :root nav a { gap: 0; padding: 5px 0 6px; border-radius: 28px; }
   :root nav a svg.i { height: 28px; padding: 2px 0; }
   :root nav a.chon { background: var(--remenu); }
-  :root nav a.chon svg.i { background: none; }
   :root .khungnhap .doan, :root .dauphan .doan { width: 100%; }
   :root .khungnhap .doan button, :root .dauphan .doan button { flex: 1 1 auto; padding: 6px 4px; }
-}
-@media (min-width: 900px) {
-  :root nav { left: 10px; top: 10px; bottom: 10px; width: 86px; border-radius: 26px; }
 }
 @media (min-width: 1100px) { :root .khungnhap .doan { justify-self: end; } }
 /* iPhone: chữ chính 17, theo cỡ chữ cài trong máy (chỉ Safari hiểu -apple-system-body), giữ trong khoảng 15 đến 24 để không vỡ bố cục */
@@ -477,7 +478,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   :root .khungnhap .hoadon .nut { font-size: var(--c16); }
   :root .khungnhap .dam { margin-top: calc(var(--c14) * 1.45 + 4px); }
   :root .muc { padding: 10px 0; }
-  :root .muc.cap4 { padding-left: 34px; }
+  :root .muc.cap4 { padding-left: 40px; }
   :root .muc.dangsua:first-child { padding-top: 14px; }
   :root .doan button { min-height: 32px; }
   :root .doan { border-radius: 19px; }
@@ -516,20 +517,77 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
     :root .bang tr:nth-child(even of :not([hidden])) td { background: var(--re); }
   }
 }
+/* Biểu tượng kiểu Apple: hình trắng tô đặc trong ô vuông bo góc có màu */
+:root svg.i.o { width: 30px; height: 30px; padding: 5px; border-radius: 7px; background: var(--o); color: var(--o-hinh); }
+/* Ô số tổng. iPhone: biểu tượng cạnh tên, số ở dưới cho đủ chỗ. Mac: biểu tượng bên trái, tên và số bên phải */
+:root .luoi .the { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-content: start; align-items: center; }
+:root .luoi .the > b, :root .luoi .the > b + .phu { grid-column: 1 / -1; }
+:root .luoi svg.i.o { width: 26px; height: 26px; padding: 4px; border-radius: 6px; }
+@media (max-width: 899px) {
+  :root .muc.cap4 { padding-left: 42px; }
+  /* Thanh dưới của iPhone: hình tô đặc, không có ô màu */
+  :root nav a svg.i.o { width: 28px; height: 28px; padding: 1px; border-radius: 0; background: none; color: inherit; }
+}
+/* Mac: góc bo nhỏ, menu liền cạnh trái, mục đang chọn là thanh xanh chữ trắng */
+@media (min-width: 900px) {
+  :root svg.i.o { width: 28px; height: 28px; }
+  :root #khung { padding-left: 86px; }
+  :root nav { left: 0; top: 0; bottom: 0; width: 86px; padding: 14px 7px; gap: 4px; border-right: 1px solid var(--vienmenu); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root nav a, :root nav a.rong { gap: 3px; padding: 7px 2px 6px; border-radius: 9px; color: var(--ten); }
+  :root nav a.chon { background: var(--dam); color: var(--tren); }
+  :root nav a:not(.chon):hover { background: var(--remenu); }
+  :root nav a.gon { display: none; }
+  :root nav a[href='#danhmuc'] { margin-top: 12px; }
+  :root nav a.cuoimenu { margin-top: auto; }
+  :root nav .ghimoi { border-radius: 10px; }
+  :root .the, :root .hop, :root .tamnd { border-radius: 14px; }
+  :root .the .muc:hover { border-radius: 0; }
+  :root .gon .cum, :root .nhac, :root #daiMau, :root #bao, :root .khung, :root .dsanh button { border-radius: 10px; }
+  :root .nut:where(:not(.ghimoi)), :root .khungnhap .nut, :root .dauhop .nut { border-radius: 9px; }
+  :root .nut:not(.dam):not(.do) { font-weight: 400; }
+  :root label.o input, :root label.o select, :root label.o textarea { border-color: var(--vienmenu); border-radius: 8px; }
+  :root .gon .cum > label.o > input, :root .gon .cum > label.o > select, :root .gon .cum > div > label.o > input, :root .gon .cum > div > label.o > select { border-color: transparent; }
+  :root label.o .sai { border-color: var(--am); }
+  :root .tim input, :root .loc select, :root .chonthang select, :root .chonthang button { border-radius: 9px; }
+  :root td input { border-radius: 7px; box-shadow: inset 0 0 0 1px var(--vienmenu); }
+  :root .goiy { border-radius: 9px; background: var(--hop); }
+  :root .chia { border-radius: 10px; }
+  :root .doan { padding: 0; border-radius: 9px; }
+  :root .doan button { min-height: 38px; border-radius: 9px; }
+  :root .doan button::after { content: none; }
+  :root .doan button.chon { background: var(--dam); color: var(--tren); box-shadow: none; }
+  :root .luoi { gap: 8px; padding: 10px; border-radius: 14px; background: var(--nen); }
+  :root .luoi .the { gap: 0 10px; padding: 10px 12px; border-radius: 9px; background: var(--odem); }
+  :root .luoi svg.i.o { grid-row: span 2; width: 30px; height: 30px; padding: 5px; border-radius: 7px; }
+  :root .luoi .the > b, :root .luoi .the > b + .phu { grid-column: 2; }
+  /* Thẻ kiểu cài đặt: tên bên trái, giá trị bên phải, nút nhỏ nằm bên phải, nút chính ở ngoài cùng */
+  :root .dsgt { display: flex; flex-flow: row-reverse wrap; justify-content: flex-start; align-content: flex-start; align-items: center; gap: 0 8px; }
+  .dsgt > * { flex: 0 0 100%; }
+  :root .dsgt > .nut { flex: none; width: auto; min-height: 36px; margin: 12px 0 0; padding: 4px 16px; }
+  :root .dsgt > .them { flex: none; margin: 8px auto -8px -6px; }
+  :root .dsgt > .nhac { margin: 8px 0; }
+  .dsgt > label.o:not(.gian) { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; margin: 0; border-bottom: 1px solid var(--ke); font-size: var(--c16); color: var(--ten); }
+  .dsgt > label.o:not(.gian):last-of-type { border-bottom: 0; }
+  :root .dsgt > label.o:not(.gian) > input, :root .dsgt > label.o:not(.gian) > select { flex: none; width: min(56%, 260px); min-height: 34px; margin: 0; padding: 3px 10px; text-align: right; }
+  :root .dsgt > label.o:not(.gian) > select { padding-right: 32px; background-position: right 12px center; text-align-last: right; }
+  :root .hang2 > .dsgt > p, :root .hang2 > .dsgt > .gian { flex: 0 0 100%; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  :root .luoi .the { gap: 0 8px; padding: 10px 8px; }
+  :root .luoi svg.i.o { width: 26px; height: 26px; padding: 4px; border-radius: 6px; }
+  :root .luoi .the > b { font-size: var(--c16); }
+}
 /* Mac rộng: menu có chữ nằm cạnh biểu tượng */
 @media (min-width: 1240px) {
-  :root #khung { padding-left: 230px; }
-  :root nav { width: 210px; padding: 16px 10px; gap: 2px; }
-  :root nav a, :root nav a.rong { flex-direction: row; gap: 10px; min-height: 38px; padding: 0 12px; border-radius: 12px; color: var(--ten); font-size: var(--c16); }
-  :root nav a svg.i { width: 22px; height: 22px; padding: 0; color: var(--xanhxam); }
-  :root nav a.chon svg.i, :root nav a:not(.chon):hover svg.i { background: none; }
-  :root nav a.chon, :root nav a:not(.chon):hover { background: var(--remenu); color: var(--ten); }
+  :root #khung { padding-left: 220px; }
+  :root nav { width: 220px; padding: 14px 10px; gap: 2px; }
+  :root nav a, :root nav a.rong { flex-direction: row; gap: 10px; min-height: 38px; padding: 0 10px; font-size: var(--c16); }
+  :root nav a svg.i.o { width: 24px; height: 24px; padding: 4px; border-radius: 6px; }
   :root nav a.chon { font-weight: 600; }
-  :root nav a.gon { display: none; }
   :root nav .sangtoi { margin: 0; }
   :root nav .ghimoi { display: flex; width: 100%; min-height: 42px; margin: 0 0 12px; font-size: var(--c16); white-space: nowrap; }
   :root nav .ghimoi span { display: inline; }
-  :root #bao { left: 262px; }
+  :root #bao { left: 252px; }
 }
 /* Hướng dẫn: hình minh họa dựng bằng chính kiểu ô, nút của app nên tự theo nền sáng tối. .hdt: nhóm ô, .hdo: một dòng, .hdn: nút, .hdb: thanh chia phần, .hdm: các máy */
 .sobuoc { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--dam); color: var(--tren); font-size: var(--c14); font-weight: 700; line-height: 1; }
@@ -553,7 +611,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 .hdn.toast b { color: var(--baonut); }
 .hdm { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: center; color: var(--mo); }
 .hdm > div { flex: 1; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 86px; padding: 10px 4px; border-radius: 14px; background: var(--tamthe); color: var(--ten); font-weight: 600; line-height: 1.25; }
-.hdm > div svg.i { width: 28px; height: 28px; color: var(--dam); }
+.hdm > div svg.i { width: 28px; height: 28px; color: var(--vua); }
 :root:not(.toi) .hdm > div.toi1, :root.toi .hdm > div.sang1 { filter: invert(1) hue-rotate(180deg); }
 .hdm img { width: 34px; height: 34px; }
 .hd ol { list-style: none; margin: 0 0 14px; padding: 0; }
@@ -605,7 +663,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 }
 /* Khóa học: màn tối khoét đúng chỗ cần làm, thẻ dẫn nằm cạnh chỗ đó */
 .dan { position: fixed; inset: 0; z-index: 25; background: var(--mandan); }
-.danvong { position: fixed; z-index: 26; border: 3px solid var(--dam); border-radius: 18px; pointer-events: none; }
+.danvong { position: fixed; z-index: 26; border: 3px solid var(--vua); border-radius: 18px; pointer-events: none; }
 .danthe { position: fixed; z-index: 27; max-height: calc(100dvh - 16px); overflow-y: auto; width: min(340px, calc(100vw - 32px)); padding: 16px; border-radius: 22px; background: var(--tamthe); color: var(--ten); box-shadow: 0 8px 30px var(--bong); }
 .danthe h2 { margin: 2px 0 6px; }
 .danthe p { margin: 0 0 8px; }
@@ -634,6 +692,15 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .moidung p { margin: 0; }
   .moidung h2 { margin-bottom: 2px; }
   .moidung .nut { width: auto; flex: none; }
+}
+/* Mac: phần hướng dẫn và khóa học dùng chung góc bo với các thẻ khác */
+.hdo svg.i.o { width: 26px; height: 26px; padding: 4px; border-radius: 6px; }
+@media (min-width: 900px) {
+  .hinh, .hinhsd { border-radius: 10px; }
+  .hdt, .hdm > div { border-radius: 8px; }
+  .hdn > i, .hdn.toast > i, .nutsd button { border-radius: 9px; }
+  .danthe { border-radius: 14px; }
+  :root .danthe .nut { min-height: 36px; padding: 4px 16px; }
 }
 @media (prefers-reduced-transparency: reduce) { :root nav { background: var(--nen); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 </style>
@@ -960,130 +1027,106 @@ function soVoiExcel(cu, moi) {
 }
 // Material Icons của Google, giấy phép Apache 2.0
 const ICON = {
-  'chiase': `m16 5-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6a2 2 0 0 1-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2z`,
-  'mac': `M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5zm8 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z`,
+  'chiase': `M18 8h-2c-.55 0-1 .45-1 1s.45 1 1 1h2v11H6V10h2c.55 0 1-.45 1-1s-.45-1-1-1H6c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM12 16c.55 0 1-.45 1-1V5h1.79c.45 0 .67-.54.35-.85l-2.79-2.79c-.2-.2-.51-.2-.71 0L8.85 4.15a.5.5 0 0 0 .36.85H11v10c0 .55.45 1 1 1z`,
+  'mac': `M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM5 5h14c.55 0 1 .45 1 1v9c0 .55-.45 1-1 1H5c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1zm7 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z`,
   'dienthoai': `M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z`,
-  'nhomnguoi': `M4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zm-7.76-2.78c-1.17-.52-2.61-.9-4.24-.9-1.63 0-3.07.39-4.24.9A2.988 2.988 0 0 0 6 16.39V18h12v-1.61c0-1.18-.68-2.26-1.76-2.74zM8.07 16c.09-.23.13-.39.91-.69.97-.38 1.99-.56 3.02-.56s2.05.18 3.02.56c.77.3.81.46.91.69H8.07zM12 8c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1m0-2c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z`,
-  'nhan': `M16 13c3.09-2.81 6-5.44 6-7.7C22 3.45 20.55 2 18.7 2c-1.04 0-2.05.49-2.7 1.25C15.34 2.49 14.34 2 13.3 2 11.45 2 10 3.45 10 5.3c0 2.26 2.91 4.89 6 7.7zm-2.7-9c.44 0 .89.21 1.18.55L16 6.34l1.52-1.79c.29-.34.74-.55 1.18-.55.74 0 1.3.56 1.3 1.3 0 1.12-2.04 3.17-4 4.99-1.96-1.82-4-3.88-4-4.99 0-.74.56-1.3 1.3-1.3zM19 16h-2c0-1.2-.75-2.28-1.87-2.7L8.97 11H1v11h6v-1.44l7 1.94 8-2.5v-1c0-1.66-1.34-3-3-3zM3 20v-7h2v7H3zm10.97.41L7 18.48V13h1.61l5.82 2.17c.34.13.57.46.57.83 0 0-1.99-.05-2.3-.15l-2.38-.79-.63 1.9 2.38.79c.51.17 1.04.26 1.58.26H19c.39 0 .74.23.9.56l-5.93 1.84z`,
-  'canbang': `M13 7.83c.85-.3 1.53-.98 1.83-1.83H18l-3 7c0 1.66 1.57 3 3.5 3s3.5-1.34 3.5-3l-3-7h2V4h-6.17c-.41-1.17-1.52-2-2.83-2s-2.42.83-2.83 2H3v2h2l-3 7c0 1.66 1.57 3 3.5 3S9 14.66 9 13L6 6h3.17c.3.85.98 1.53 1.83 1.83V19H2v2h20v-2h-9V7.83zM20.37 13h-3.74l1.87-4.36L20.37 13zm-13 0H3.63L5.5 8.64 7.37 13zM12 6c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z`,
-  'vaora': `M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z`,
-  'manhinh': `M18 1.01 8 1c-1.1 0-2 .9-2 2v3h2V5h10v14H8v-1H6v3c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM10 15h2V8H5v2h3.59L3 15.59 4.41 17 10 11.41V15z`,
-  'huongdan': `M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z`,
-  'khop': `M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM19.41 10.42 17.99 9l-3.17 3.17-1.41-1.42L12 12.16 14.82 15zM5 7h5v2H5zm0 4h5v2H5zm0 4h5v2H5z`,
-  'trang': `M9.37 5.51A7.35 7.35 0 0 0 9.1 7.5c0 4.08 3.32 7.4 7.4 7.4.68 0 1.35-.09 1.99-.27A7.014 7.014 0 0 1 12 19c-3.86 0-7-3.14-7-7 0-2.93 1.81-5.45 4.37-6.49zM12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z`,
-  'troi': `M12 9c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3m0-2c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z`,
-  'nhap': `M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z`,
-  'quan': `M19 5v2h-4V5h4M9 5v6H5V5h4m10 8v6h-4v-6h4M9 17v2H5v-2h4M21 3h-8v6h8V3zM11 3H3v10h8V3zm10 8h-8v10h8V11zm-10 4H3v6h8v-6z`,
-  'dongtien': `M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM15 20H6c-.55 0-1-.45-1-1v-1h10v2zm4-1c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zM16 7
-h2v2h-2zM9 10h6v2H9zM16 10h2v2h-2z`,
-  'baocao': `M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z`,
-  'dulieu': `m9.17 6 2 2H20v10H4V6h5.17M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z`,
-  'no': `M6.5 10h-2v7h2v-7zm6 0h-2v7h2v-7zm8.5 9H2v2h19v-2zm-2.5-9h-2v7h2v-7zm-7-6.74L16.71 6H6.29l5.21-2.74m0-2.26L2 6v2h19V6l-9.5-5z`,
-  'danhmuc': `m12 2-5.5 9h11L12 2zm0 3.84L13.93 9h-3.87L12 5.84zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5zm0 7a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5zM3 21.5h8v-8H3v8zm2-6h4v4H5v-4z`,
-  'dongbo': `M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z`,
-  'them': `M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z`,
-  'cong': `M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z`,
-  'xoa': `M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5-1-1h-5l-1 1H5v2h14V4z`,
-  'tim': `M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z`,
-  'ghim': `M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z`,
-  'chup': `M21 6h-3.17L16 4h-6v2h5.12l1.83 2H21v12H5v-9H3v9c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM8 14c0 2.76 2.24 5 5 5s5-2.24 5-5-2.24-5-5-5-5 2.24-5 5zm5-3c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3zM5 6h3V4H5V1H3v3H0v2h3v3h2z`,
-  'dong': `M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z`,
-  'toi': `M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z`,
-  'lui': `M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z`,
-  'canh': `M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z`,
-  'ok': `M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z`,
-  'may': `M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95
-A5.469 5.469 0 0 1 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11A2.98 2.98 0 0 1 22 15c0 1.65-1.35 3-3 3zm-9-3.82-2.09-2.09L6.5 13.5 10 17l6.01-6.01-1.41-1.41z`,
-  'maytat': `M24 15c0-2.64-2.05-4.78-4.65-4.96A7.49 7.49 0 0 0 12 4c-1.33 0-2.57.36-3.65.97l1.49 1.49C10.51 6.17 11.23 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19a2.996 2.996 0 0 1 1.79 5.4l1.41 1.41c1.09-.92 1.8-2.27 1.8-3.81z
-M4.41 3.86 3 5.27l2.77 2.77h-.42A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h11.73l2 2 1.41-1.41L4.41 3.86zM6 18c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73l8 8H6z`,
-  'dan': `M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z`,
-  'tai': `M18 15v3H6v-3H4v3c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-3h-2zm-1-4-1.41-1.41L13 12.17V4h-2v8.17L8.41 9.59 7 11l5 5 5-5z`,
-  'Lương': `M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.89-8.9c-1.78-.59-2.64-.96-2.64-1.9 0-1.02 1.11-1.39 1.81-1.39 1.31 0 1.79.99 1.9 1.34l1.58-.67c-.15-.44-.82-1.91-2.66-2.23V5h-1.75v1.26c-2.6.56-2.62 2.85-2.62 2.96 0 2.27 2.25 2.91 3.35 3.31 1.58.56 2.28 1.07 2.28 2.03 0 1.13-1.05 1.61-1.98 1.61-1.82 0-2.34-1.87-2.4-2.09l-1.66.67c.63 2.19 2.28 2.78 3.02 2.96V19h1.75v-1.24c.52-.09 3.02-.59 3.02-3.22.01-1.39-.6-2.61-3-3.44z`,
-  'Thưởng': `M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm7 6
-c-1.65 0-3-1.35-3-3V5h6v6c0 1.65-1.35 3-3 3zm7-6c0 1.3-.84 2.4-2 2.82V7h2v1z`,
-  'Làm thêm': `M10 8v6l4.7 2.9.8-1.2-4-2.4V8zM17.92 12A6.957 6.957 0 0 1 11 20c-3.9 0-7-3.1-7-7s3.1-7 7-7c.7 0 1.37.1 2 .29V4.23c-.64-.15-1.31-.23-2-.23-5 0-9 4-9 9s4 9 9 9a8.963 8.963 0 0 0 8.94-10h-2.02zM20 5V2h-2v3h-3v2h3v3h2V7h3V5z`,
-  'Quà tặng': `M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z
-m-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 12 7.4l3.38 4.6L17 10.83 14.92 8H20v6z`,
-  'Thu nhập khác': `M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h10v-2H4v-6h18V6c0-1.11-.89-2-2-2zm0 4H4V6h16v2zm4 9v2h-3v3h-2v-3h-3v-2h3v-3h2v3h3z`,
-  'Tiền gửi tiết kiệm': `M15 10c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zM8 9h5V7H8v2zm14-1.5v6.97l-2.82.94L17.5 21H12v-2h-2v2H4.5S2 12.54 2 9.5 4.46 4 7.5 4h5c.91-1.21 2.36-2 4-2a1.498 1.498 0 0 1 1.38 2.08c-.14.34-.26.73-.32 1.15l2.27 2.27
-H22zm-2 2h-1L15.5 6c0-.65.09-1.29.26-1.91-.97.25-1.76.97-2.09 1.91H7.5C5.57 6 4 7.57 4 9.5c0 1.88 1.22 6.65 2.01 9.5H8v-2h6v2h2.01l1.55-5.15 2.44-.82V9.5z`,
-  'Bảo hiểm': `M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25 6 2.25v4.7z`,
-  'Chứng khoán': `m3.5 18.49 6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z`,
-  'Bất động sản': `M1 11v10h6v-5h2v5h6V11L8 6l-7 5zm12 8h-2v-5H5v5H3v-6.97l5-3.57 5 3.57V19zM17 7h2v2h-2zM17 11h2v2h-2zM17 15h2v2h-2zM10 3v1.97l2 1.43V5h9v14h-4v2h6V3z`,
-  'Kinh doanh': `m21.9 8.89-1.05-4.37c-.22-.9-1-1.52-1.91-1.52H5.05c-.9 0-1.69.63-1.9 1.52L2.1 8.89c-.24 1.02-.02 2.06.62 2.88.08.11.19.19.28.29V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6.94c.09-.09.2-.18.28-.28.64-.82.87-1.87.62-2.89z
-m-2.99-3.9 1.05 4.37c.1.42.01.84-.25 1.17-.14.18-.44.47-.94.47-.61 0-1.14-.49-1.21-1.14L16.98 5l1.93-.01zM13 5h1.96l.54 4.52c.05.39-.07.78-.33 1.07-.22.26-.54.41-.95.41-.67 0-1.22-.59-1.22-1.31V5zM8.49 9.52 9.04 5H11
-v4.69c0 .72-.55 1.31-1.29 1.31-.34 0-.65-.15-.89-.41a1.42 1.42 0 0 1-.33-1.07zm-4.45-.16L5.05 5h1.97l-.58 4.86c-.08.65-.6 1.14-1.21 1.14-.49 0-.8-.29-.93-.47-.27-.32-.36-.75-.26-1.17zM5 19v-6.03
-c.08.01.15.03.23.03.87 0 1.66-.36 2.24-.95.6.6 1.4.95 2.31.95.87 0 1.65-.36 2.23-.93.59.57 1.39.93 2.29.93.84 0 1.64-.35 2.24-.95.58.59 1.37.95 2.24.95.08 0 .15-.02.23-.03V19H5z`,
-  'Vàng và đồ quý': `M19 3H5L2 9l10 12L22 9l-3-6zM9.62 8l1.5-3h1.76l1.5 3H9.62zM11 10v6.68L5.44 10H11zm2 0h5.56L13 16.68V10zm6.26-2h-2.65l-1.5-3h2.65l1.5 3zM6.24 5h2.65l-1.5 3H4.74l1.5-3z`,
-  'Không gian sống': `m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z`,
-  'Ăn uống': `M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z`,
-  'Đi lại': `M4.17 11H4h.17m9.24-6H9v2h3.59l2 2H11l-4 2-2-2H0v2h4c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4l2 2h3l3.49-6.1 1.01 1.01c-.91.73-1.5 1.84-1.5 3.09 0 2.21 1.79 4 4 4s4-1.79 4-4-1.79-4-4-4c-.18 0-.36.03-.53.05L17.41 9H20V6
-l-3.72 1.86L13.41 5zM20 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM4 17c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z`,
-  'Sức khỏe': `M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1
-C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z`,
-  'Sự nghiệp': `M14 6V4h-4v2h4zM4 8v11h16V8H4zm16-2c1.11 0 2 .89 2 2v11c0 1.11-.89 2-2 2H4c-1.11 0-2-.89-2-2l.01-11c0-1.11.88-2 1.99-2h4V4c0-1.11.89-2 2-2h4c1.11 0 2 .89 2 2v2h4z`,
-  'Ngoại hình': `M21.6 18.2 13 11.75v-.91a3.496 3.496 0 0 0-.18-6.75A3.51 3.51 0 0 0 8.5 7.5h2c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5c0 .84-.69 1.52-1.53 1.5-.54-.01-.97.45-.97.99v1.76L2.4 18.2c-.77.58-.36 1.8.6 1.8h18c.96 0 1.37-1.22.6-1.8
-zM6 18l6-4.5 6 4.5H6z`,
-  'Thuế': `M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v4h5v12H6zm5-1h2v-1h1c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1h-3v-1h4v-2h-2V9h-2v1h-1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h3v1H9v2h2v1z`,
-  'Gia đình': `M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 18v-6h2.5l-2.54-7.63A2.01 2.01 0 0 0 18.06 7h-.12a2 2 0 0 0-1.9 1.37l-.86 2.58c1.08.6 1.82 1.73 1.82 3.05v8h3zm-7.5-10.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5
-S11 9.17 11 10s.67 1.5 1.5 1.5zM5.5 6c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2zm2 16v-7H9V9c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v6h1.5v7h4zm6.5 0v-4h1v-4c0-.82-.68-1.5-1.5-1.5h-2c-.82 0-1.5.68-1.5 1.5v4h1v4h3z`,
-  'Lãi vay': `M7.5 11C9.43 11 11 9.43 11 7.5S9.43 4 7.5 4 4 5.57 4 7.5 5.57 11 7.5 11zm0-5C8.33 6 9 6.67 9 7.5S8.33 9 7.5 9 6 8.33 6 7.5 6.67 6 7.5 6zM4.002 18.583 18.59 3.996l1.414 1.414L5.417 19.997zM16.5 13c-1.93 0-3.5 1.57-3.5 3.5
-s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zm0 5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z`,
-  'Dịch vụ tài chính': `M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5zM19 19.09H5V4.91h14v14.18zM6 15h12v2H6zm0-4
-h12v2H6zm0-4h12v2H6z`,
-  'Giải trí': `m21.58 16.09-1.09-7.66A3.996 3.996 0 0 0 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66C2.2 17.63 3.39 19 4.94 19c.68 0 1.32-.27 1.8-.75L9 16h6l2.25 2.25c.48.48 1.13.75 1.8.75 1.56 0 2.75-1.37 2.53-2.91zm-2.1.72
-a.54.54 0 0 1-.42.19c-.15 0-.29-.06-.39-.16L15.83 14H8.17l-2.84 2.84c-.1.1-.24.16-.39.16a.54.54 0 0 1-.42-.19.52.52 0 0 1-.13-.44l1.09-7.66C5.63 7.74 6.48 7 7.47 7h9.06c.99 0 1.84.74 1.98 1.72l1.09 7.66
-c.03.2-.05.34-.12.43zM9 8H8v2H6v1h2v2h1v-2h2v-1H9zM16 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0zM14 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z`,
-  'Du lịch': `M9.5 18H8V9h1.5v9zm3.25 0h-1.5V9h1.5v9zM16 18h-1.5V9H16v9zm1-12h-2V3c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v3H7c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2 0 .55.45 1 1 1s1-.45 1-1h6c0 .55.45 1 1 1s1-.45 1-1c1.1 0 2-.9 2-2V8
-c0-1.1-.9-2-2-2zm-6.5-2.5h3V6h-3V3.5zM17 19H7V8h10v11z`,
-  'Cho tặng': `M16 13c3.09-2.81 6-5.44 6-7.7C22 3.45 20.55 2 18.7 2c-1.04 0-2.05.49-2.7 1.25C15.34 2.49 14.34 2 13.3 2 11.45 2 10 3.45 10 5.3c0 2.26 2.91 4.89 6 7.7zm-2.7-9c.44 0 .89.21 1.18.55L16 6.34l1.52-1.79
-c.29-.34.74-.55 1.18-.55.74 0 1.3.56 1.3 1.3 0 1.12-2.04 3.17-4 4.99-1.96-1.82-4-3.88-4-4.99 0-.74.56-1.3 1.3-1.3zM19 16h-2c0-1.2-.75-2.28-1.87-2.7L8.97 11H1v11h6v-1.44l7 1.94 8-2.5v-1c0-1.66-1.34-3-3-3zM3 20v-7h2v7H3z
-m10.97.41L7 18.48V13h1.61l5.82 2.17c.34.13.57.46.57.83 0 0-1.99-.05-2.3-.15l-2.38-.79-.63 1.9 2.38.79c.51.17 1.04.26 1.58.26H19c.39 0 .74.23.9.56l-5.93 1.84z`,
-  'Phí bảo hiểm': `M10.5 13H8v-3h2.5V7.5h3V10H16v3h-2.5v2.5h-3V13zM12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25 6 2.25v4.7z`,
+  'nhomnguoi': `M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V17c0 .55.45 1 1 1h3.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H23c.55 0 1-.45 1-1v-.57zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z`,
+  'nhan': `M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm10 15H5c-.55 0-1-.45-1-1v-1h16v1c0 .55-.45 1-1 1zm1-5H4V9c0-.55.45-1 1-1h4.08L7.6 10.02a.995.995 0 0 0 .22 1.4c.44.32 1.07.22 1.39-.22L12 7.4l2.79 3.8c.32.44.95.54 1.39.22.45-.32.55-.95.22-1.4L14.92 8H19c.55 0 1 .45 1 1v5z`,
+  'canbang': `M13 19V7.83c.85-.3 1.53-.98 1.83-1.83H18l-2.78 6.49c-.17.39-.23.84-.11 1.25.39 1.3 1.76 2.26 3.39 2.26s3.01-.96 3.39-2.26c.12-.41.06-.86-.11-1.25L19 6h1c.55 0 1-.45 1-1s-.45-1-1-1h-5.17c-.41-1.17-1.52-2-2.83-2s-2.42.83-2.83 2H4c-.55 0-1 .45-1 1s.45 1 1 1h1l-2.78 6.49c-.17.39-.23.84-.11 1.25C2.49 15.04 3.87 16 5.5 16s3.01-.96 3.39-2.26c.12-.41.06-.86-.11-1.25L6 6h3.17c.3.85.98 1.53 1.83 1.83V19m0 0H3c-.55 0-1 .45-1 1s.45 1 1 1h18c.55 0 1-.45 1-1s-.45-1-1-1h-8m7.37-6h-3.74l1.87-4.36L20.37 13zm-13 0H3.63L5.5 8.64 7.37 13zM12 6c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z`,
+  'vaora': `M16 17.01V11c0-.55-.45-1-1-1s-1 .45-1 1v6.01h-1.79c-.45 0-.67.54-.35.85l2.79 2.78c.2.19.51.19.71 0l2.79-2.78c.32-.31.09-.85-.35-.85H16zM8.65 3.35 5.86 6.14c-.32.31-.1.85.35.85H8V13c0 .55.45 1 1 1s1-.45 1-1V6.99h1.79c.45 0 .67-.54.35-.85L9.35 3.35a.501.501 0 0 0-.7 0z`,
+  'manhinh': `M18 1.01 8 1c-1.1 0-2 .9-2 2v3c0 .55.45 1 1 1s1-.45 1-1V5h10v14H8v-1c0-.55-.45-1-1-1s-1 .45-1 1v3c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM11 15c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1H6c-.55 0-1 .45-1 1s.45 1 1 1h2.59L3.7 14.89a.996.996 0 1 0 1.41 1.41L10 11.41V14c0 .55.45 1 1 1z`,
+  'huongdan': `M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-4h2v2h-2zm1.61-9.96c-2.06-.3-3.88.97-4.43 2.79-.18.58.26 1.17.87 1.17h.2c.41 0 .74-.29.88-.67.32-.89 1.27-1.5 2.3-1.28.95.2 1.65 1.13 1.57 2.1-.1 1.34-1.62 1.63-2.45 2.88 0 .01-.01.01-.01.02-.01.02-.02.03-.03.05-.09.15-.18.32-.25.5-.01.03-.03.05-.04.08-.01.02-.01.04-.02.07-.12.34-.2.75-.2 1.25h2c0-.42.11-.77.28-1.07.02-.03.03-.06.05-.09.08-.14.18-.27.28-.39.01-.01.02-.03.03-.04.1-.12.21-.23.33-.34.96-.91 2.26-1.65 1.99-3.56-.24-1.74-1.61-3.21-3.35-3.47z`,
+  'dauhoi': `M7.92 7.54c-.8-.34-1.14-1.33-.66-2.05C8.23 4.05 9.85 3 11.99 3c2.35 0 3.96 1.07 4.78 2.41.7 1.15 1.11 3.3.03 4.9-1.2 1.77-2.35 2.31-2.97 3.45-.15.27-.24.49-.3.94-.09.73-.69 1.3-1.43 1.3-.87 0-1.58-.75-1.48-1.62.06-.51.18-1.04.46-1.54.77-1.39 2.25-2.21 3.11-3.44.91-1.29.4-3.7-2.18-3.7-1.17 0-1.93.61-2.4 1.34-.35.57-1.08.75-1.69.5zM14 20c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z`,
+  'khop': `M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H6c-.55 0-1-.45-1-1s.45-1 1-1h3c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H6c-.55 0-1-.45-1-1s.45-1 1-1h3c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H6c-.55 0-1-.45-1-1s.45-1 1-1h3c.55 0 1 .45 1 1s-.45 1-1 1zm9.7 2.12-3.17 3.17c-.39.39-1.03.39-1.42 0l-1.41-1.42a.996.996 0 1 1 1.41-1.41l.71.71 2.47-2.47a.996.996 0 0 1 1.41 0l.01.01c.38.39.38 1.03-.01 1.41z`,
+  'nhap': `M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z`,
+  'quan': `M5 11h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2zm0 10h4c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2zm8-16v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2zm2 16h4c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2z`,
+  'dongtien': `M21 2.21a.47.47 0 0 0-.35.15l-.79.79c-.2.2-.51.2-.71 0l-.79-.79c-.2-.2-.51-.2-.71 0l-.79.79c-.2.2-.51.2-.71 0l-.79-.79c-.2-.2-.51-.2-.71 0l-.79.79c-.2.2-.51.2-.71 0l-.79-.79c-.2-.2-.51-.2-.71 0l-.79.79c-.2.2-.51.2-.71 0l-.8-.8c-.2-.2-.51-.2-.71 0l-.79.8c-.2.2-.51.2-.71 0l-.79-.8c-.2-.2-.51-.2-.71 0l-.79.8c-.2.2-.51.2-.71 0l-.79-.8A.5.5 0 0 0 3 2.21V21.8c.13 0 .26-.05.35-.15l.79-.79c.2-.2.51-.2.71 0l.79.79c.2.2.51.2.71 0l.79-.79c.2-.2.51-.2.71 0l.79.79c.2.2.51.2.71 0l.79-.79c.2-.2.51-.2.71 0l.79.79c.2.2.51.2.71 0l.79-.79c.2-.2.51-.2.71 0l.79.79c.2.2.51.2.71 0l.79-.79c.2-.2.51-.2.71 0l.79.79c.2.2.51.2.71 0l.79-.79c.2-.2.51-.2.71 0l.79.79c.1.1.23.15.35.15V2.21zM17 17H7c-.55 0-1-.45-1-1s.45-1 1-1h10c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H7c-.55 0-1-.45-1-1s.45-1 1-1h10c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H7c-.55 0-1-.45-1-1s.45-1 1-1h10c.55 0 1 .45 1 1s-.45 1-1 1z`,
+  'baocao': `M6 20c1.1 0 2-.9 2-2v-7c0-1.1-.9-2-2-2s-2 .9-2 2v7c0 1.1.9 2 2 2zm10-5v3c0 1.1.9 2 2 2s2-.9 2-2v-3c0-1.1-.9-2-2-2s-2 .9-2 2zm-4 5c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2s-2 .9-2 2v12c0 1.1.9 2 2 2z`,
+  'dulieu': `M10.59 4.59C10.21 4.21 9.7 4 9.17 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-1.41-1.41z`,
+  'no': `M4 11.5v4c0 .83.67 1.5 1.5 1.5S7 16.33 7 15.5v-4c0-.83-.67-1.5-1.5-1.5S4 10.67 4 11.5zm6 0v4c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5zM3.5 22h16c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-16c-.83 0-1.5.67-1.5 1.5S2.67 22 3.5 22zM16 11.5v4c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5zM10.57 1.49l-7.9 4.16c-.41.21-.67.64-.67 1.1C2 7.44 2.56 8 3.25 8h16.51C20.44 8 21 7.44 21 6.75c0-.46-.26-.89-.67-1.1l-7.9-4.16c-.58-.31-1.28-.31-1.86 0z`,
+  'danhmuc': `M11.15 3.4 7.43 9.48c-.41.66.07 1.52.85 1.52h7.43c.78 0 1.26-.86.85-1.52L12.85 3.4a.993.993 0 0 0-1.7 0zM13 17.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0zM4 21.5h6c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1z`,
+  'dongbo': `M12 4V2.21c0-.45-.54-.67-.85-.35l-2.8 2.79c-.2.2-.2.51 0 .71l2.79 2.79c.32.31.86.09.86-.36V6c3.31 0 6 2.69 6 6 0 .79-.15 1.56-.44 2.25-.15.36-.04.77.23 1.04.51.51 1.37.33 1.64-.34.37-.91.57-1.91.57-2.95 0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-.79.15-1.56.44-2.25.15-.36.04-.77-.23-1.04-.51-.51-1.37-.33-1.64.34C4.2 9.96 4 10.96 4 12c0 4.42 3.58 8 8 8v1.79c0 .45.54.67.85.35l2.79-2.79c.2-.2.2-.51 0-.71l-2.79-2.79a.5.5 0 0 0-.85.36V18z`,
+  'them': `M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z`,
+  'cong': `M18 13h-5v5c0 .55-.45 1-1 1s-1-.45-1-1v-5H6c-.55 0-1-.45-1-1s.45-1 1-1h5V6c0-.55.45-1 1-1s1 .45 1 1v5h5c.55 0 1 .45 1 1s-.45 1-1 1z`,
+  'xoa': `M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v10zM18 4h-2.5l-.71-.71c-.18-.18-.44-.29-.7-.29H9.91c-.26 0-.52.11-.7.29L8.5 4H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z`,
+  'tim': `M15.5 14h-.79l-.28-.27a6.5 6.5 0 0 0 1.48-5.34c-.47-2.78-2.79-5-5.59-5.34a6.505 6.505 0 0 0-7.27 7.27c.34 2.8 2.56 5.12 5.34 5.59a6.5 6.5 0 0 0 5.34-1.48l.27.28v.79l4.25 4.25c.41.41 1.08.41 1.49 0 .41-.41.41-1.08 0-1.49L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z`,
+  'ghim': `M16.5 6.75v10.58c0 2.09-1.53 3.95-3.61 4.15A3.993 3.993 0 0 1 8.5 17.5V5.14c0-1.31.94-2.5 2.24-2.63A2.5 2.5 0 0 1 13.5 5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6.75c0-.41-.34-.75-.75-.75s-.75.34-.75.75v8.61c0 1.31.94 2.5 2.24 2.63A2.5 2.5 0 0 0 15 15.5V5.17c0-2.09-1.53-3.95-3.61-4.15A3.998 3.998 0 0 0 7 5v12.27c0 2.87 2.1 5.44 4.96 5.71 3.29.3 6.04-2.26 6.04-5.48V6.75c0-.41-.34-.75-.75-.75s-.75.34-.75.75z`,
+  'chup': `M3 8c0 .55.45 1 1 1s1-.45 1-1V6h2c.55 0 1-.45 1-1s-.45-1-1-1H5V2c0-.55-.45-1-1-1s-1 .45-1 1v2H1c-.55 0-1 .45-1 1s.45 1 1 1h2v2zM10 14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM21 6h-3.17l-1.24-1.35A1.99 1.99 0 0 0 15.12 4h-6.4c.17.3.28.63.28 1 0 1.1-.9 2-2 2H6v1c0 1.1-.9 2-2 2-.37 0-.7-.11-1-.28V20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z`,
+  'dong': `M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59 7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12 5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z`,
+  'toi': `M9.29 6.71a.996.996 0 0 0 0 1.41L13.17 12l-3.88 3.88a.996.996 0 1 0 1.41 1.41l4.59-4.59a.996.996 0 0 0 0-1.41L10.7 6.7c-.38-.38-1.02-.38-1.41.01z`,
+  'lui': `M14.71 6.71a.996.996 0 0 0-1.41 0L8.71 11.3a.996.996 0 0 0 0 1.41l4.59 4.59a.996.996 0 1 0 1.41-1.41L10.83 12l3.88-3.88c.39-.39.38-1.03 0-1.41z`,
+  'canh': `M12 7c.55 0 1 .45 1 1v4c0 .55-.45 1-1 1s-1-.45-1-1V8c0-.55.45-1 1-1zm-.01-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm1-3h-2v-2h2v2z`,
+  'ok': `M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM9.29 16.29 5.7 12.7a.996.996 0 1 1 1.41-1.41L10 14.17l6.88-6.88a.996.996 0 1 1 1.41 1.41l-7.59 7.59a.996.996 0 0 1-1.41 0z`,
+  'may': `M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zm-8.64 6.25a.996.996 0 0 1-1.41 0L7.2 14.2a.996.996 0 1 1 1.41-1.41L10 14.18l4.48-4.48a.996.996 0 1 1 1.41 1.41l-5.18 5.18z`,
+  'maytat': `M24 15c0-2.64-2.05-4.78-4.65-4.96A7.49 7.49 0 0 0 12 4c-1.33 0-2.57.36-3.65.97l1.49 1.49C10.51 6.17 11.23 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19a2.996 2.996 0 0 1 1.79 5.4l1.41 1.41c1.09-.92 1.8-2.27 1.8-3.81zM3.71 4.56a.996.996 0 0 0 0 1.41l2.06 2.06h-.42a5.99 5.99 0 0 0-5.29 6.79C.46 17.84 3.19 20 6.22 20h11.51l1.29 1.29a.996.996 0 1 0 1.41-1.41L5.12 4.56a.996.996 0 0 0-1.41 0zM6 18c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73l8 8H6z`,
+  'dan': `M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm6 18H6c-.55 0-1-.45-1-1V5c0-.55.45-1 1-1h1v1c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V4h1c.55 0 1 .45 1 1v14c0 .55-.45 1-1 1z`,
+  'tai': `M16.59 9H15V4c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v5H7.41c-.89 0-1.34 1.08-.71 1.71l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59c.63-.63.19-1.71-.7-1.71zM5 19c0 .55.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1H6c-.55 0-1 .45-1 1z`,
+  'tongTS': `M10 16V8a2 2 0 0 1 2-2h9V5c0-1.1-.9-2-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-1h-9a2 2 0 0 1-2-2zm3-8c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h9V8h-9zm3 5.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z`,
+  'tongNo': `M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm-1 14H5c-.55 0-1-.45-1-1v-5h16v5c0 .55-.45 1-1 1zm1-10H4V6h16v2z`,
+  'thu': `M18.3 14.29a.996.996 0 0 0-1.41 0L13 18.17V3c0-.55-.45-1-1-1s-1 .45-1 1v15.18L7.12 14.3a.996.996 0 1 0-1.41 1.41l5.59 5.59c.39.39 1.02.39 1.41 0l5.59-5.59c.38-.39.38-1.03 0-1.42z`,
+  'chi': `M5.71 9.7c.39.39 1.02.39 1.41 0L11 5.83V21c0 .55.45 1 1 1s1-.45 1-1V5.83l3.88 3.88a.996.996 0 1 0 1.41-1.41L12.7 2.7a.996.996 0 0 0-1.41 0L5.71 8.29a.996.996 0 0 0 0 1.41z`,
+  'lich': `M17 2c-.55 0-1 .45-1 1v1H8V3c0-.55-.45-1-1-1s-1 .45-1 1v1H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-1V3c0-.55-.45-1-1-1zm2 18H5V10h14v10zm-8-7c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zm-4 0c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zm8 0c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zm-4 4c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zm-4 0c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1zm8 0c0-.55.45-1 1-1s1 .45 1 1-.45 1-1 1-1-.45-1-1z`,
+  'hetNo': `M16 10.53a.754.754 0 0 0-1.06 0l-4.35 4.35L9 13.29a.754.754 0 0 0-1.06 0c-.29.29-.29.77 0 1.06l1.94 1.94c.39.39 1.02.39 1.41 0l4.7-4.7c.3-.29.3-.77.01-1.06zM19 3h-1V2c0-.55-.45-1-1-1s-1 .45-1 1v1H8V2c0-.55-.45-1-1-1s-1 .45-1 1v1H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V8h14v10c0 .55-.45 1-1 1z`,
+  'Lương': `M23 8v10c0 1.1-.9 2-2 2H5c-.55 0-1-.45-1-1s.45-1 1-1h16V8c0-.55.45-1 1-1s1 .45 1 1zM4 16c-1.66 0-3-1.34-3-3V7c0-1.66 1.34-3 3-3h12c1.66 0 3 1.34 3 3v7c0 1.1-.9 2-2 2H4zm3-6c0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3-3 1.34-3 3z`,
+  'Thưởng': `M19 5h-2V4c0-.55-.45-1-1-1H8c-.55 0-1 .45-1 1v1H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H8c-.55 0-1 .45-1 1s.45 1 1 1h8c.55 0 1-.45 1-1s-.45-1-1-1h-3v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z`,
+  'Làm thêm': `M10.75 8c-.41 0-.75.34-.75.75v4.69c0 .35.18.67.47.85l3.64 2.24a.713.713 0 1 0 .74-1.22L11.5 13.3V8.75c0-.41-.34-.75-.75-.75zM17.92 12A6.957 6.957 0 0 1 11 20c-3.9 0-7-3.1-7-7s3.1-7 7-7c.7 0 1.37.1 2 .29V4.23c-.64-.15-1.31-.23-2-.23-5 0-9 4-9 9s4 9 9 9a8.963 8.963 0 0 0 8.94-10h-2.02zM22 5h-2V3c0-.55-.45-1-1-1s-1 .45-1 1v2h-2c-.55 0-1 .45-1 1s.45 1 1 1h2v2c0 .55.45 1 1 1s1-.45 1-1V7h2c.55 0 1-.45 1-1s-.45-1-1-1z`,
+  'Quà tặng': `M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V9c0-.55.45-1 1-1h4.08L7.6 10.02a.995.995 0 0 0 .22 1.4c.44.32 1.07.22 1.39-.22L12 7.4l2.79 3.8c.32.44.95.54 1.39.22.45-.32.55-.95.22-1.4L14.92 8H19c.55 0 1 .45 1 1v5z`,
+  'Thu nhập khác': `M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4 11h-3v3c0 .55-.45 1-1 1s-1-.45-1-1v-3H8c-.55 0-1-.45-1-1s.45-1 1-1h3V8c0-.55.45-1 1-1s1 .45 1 1v3h3c.55 0 1 .45 1 1s-.45 1-1 1z`,
+  'Tiền gửi tiết kiệm': `m19.83 7.5-2.27-2.27c.07-.42.18-.81.32-1.15.11-.26.15-.56.09-.87-.13-.72-.83-1.22-1.57-1.21-1.59.03-3 .81-3.9 2h-5C4.46 4 2 6.46 2 9.5c0 2.25 1.37 7.48 2.08 10.04.24.86 1.03 1.46 1.93 1.46H8c1.1 0 2-.9 2-2h2c0 1.1.9 2 2 2h2.01c.88 0 1.66-.58 1.92-1.43l1.25-4.16 2.14-.72a1 1 0 0 0 .68-.95V8.5c0-.55-.45-1-1-1h-1.17zM12 9H9c-.55 0-1-.45-1-1s.45-1 1-1h3c.55 0 1 .45 1 1s-.45 1-1 1zm4 2c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z`,
+  'Bảo hiểm': `m11.19 1.36-7 3.11C3.47 4.79 3 5.51 3 6.3V11c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6.3c0-.79-.47-1.51-1.19-1.83l-7-3.11c-.51-.23-1.11-.23-1.62 0zm-1.9 14.93L6.7 13.7a.996.996 0 1 1 1.41-1.41L10 14.17l5.88-5.88a.996.996 0 1 1 1.41 1.41l-6.59 6.59a.996.996 0 0 1-1.41 0z`,
+  'Chứng khoán': `m4.2 17.78 5.3-5.3 3.25 3.25c.41.41 1.07.39 1.45-.04l7.17-8.07c.35-.39.33-.99-.04-1.37a1 1 0 0 0-1.45.04l-6.39 7.18-3.29-3.29a.996.996 0 0 0-1.41 0l-6.09 6.1a.996.996 0 0 0 0 1.41l.09.09c.39.39 1.03.39 1.41 0z`,
+  'Bất động sản': `M17 11V5c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h5c.55 0 1-.45 1-1v-3h2v3c0 .55.45 1 1 1h5c1.1 0 2-.9 2-2v-6c0-1.1-.9-2-2-2h-2zM7 19H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm4 4H9v-2h2v2zm0-4H9V9h2v2zm0-4H9V5h2v2zm4 8h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm4 12h-2v-2h2v2zm0-4h-2v-2h2v2z`,
+  'Kinh doanh': `m21.9 7.89-1.05-3.37c-.22-.9-1-1.52-1.91-1.52H5.05c-.9 0-1.69.63-1.9 1.52L2.1 7.89c-.46 1.97.85 3.11.9 3.17V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7.94c1.12-1.12 1.09-2.41.9-3.17zM13 5h1.96l.54 3.52c.09.71-.39 1.48-1.28 1.48-.67 0-1.22-.59-1.22-1.31V5zM6.44 8.86c-.08.65-.6 1.14-1.21 1.14-.93 0-1.35-.97-1.19-1.64L5.05 5h1.97l-.58 3.86zM11 8.69c0 .72-.55 1.31-1.29 1.31-.75 0-1.3-.7-1.22-1.48L9.04 5H11v3.69zM18.77 10c-.61 0-1.14-.49-1.21-1.14L16.98 5l1.93-.01 1.05 3.37c.16.67-.25 1.64-1.19 1.64z`,
+  'Vàng và đồ quý': `M12.16 3h-.32L9.21 8.25h5.58zm4.3 5.25h5.16l-2.07-4.14A2 2 0 0 0 17.76 3h-3.93l2.63 5.25zm4.92 1.5h-8.63V20.1zM11.25 20.1V9.75H2.62zM7.54 8.25 10.16 3H6.24a2 2 0 0 0-1.79 1.11L2.38 8.25h5.16z`,
+  'Không gian sống': `M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z`,
+  'Ăn uống': `M16 6v6c0 1.1.9 2 2 2h1v7c0 .55.45 1 1 1s1-.45 1-1V3.13c0-.65-.61-1.13-1.24-.98C17.6 2.68 16 4.51 16 6zm-5 3H9V3c0-.55-.45-1-1-1s-1 .45-1 1v6H5V3c0-.55-.45-1-1-1s-1 .45-1 1v6c0 2.21 1.79 4 4 4v8c0 .55.45 1 1 1s1-.45 1-1v-8c2.21 0 4-1.79 4-4V3c0-.55-.45-1-1-1s-1 .45-1 1v6z`,
+  'Đi lại': `M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01l-1.97 5.67c-.07.21-.11.43-.11.66v7.16c0 .83.67 1.5 1.5 1.5S6 20.33 6 19.5V19h12v.5c0 .82.67 1.5 1.5 1.5.82 0 1.5-.67 1.5-1.5v-7.16c0-.22-.04-.45-.11-.66l-1.97-5.67zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.27-3.82c.14-.4.52-.68.95-.68h9.56c.43 0 .81.28.95.68L19 11H5z`,
+  'Sức khỏe': `M13.35 20.13c-.76.69-1.93.69-2.69-.01l-.11-.1C5.3 15.27 1.87 12.16 2 8.28c.06-1.7.93-3.33 2.34-4.29 2.64-1.8 5.9-.96 7.66 1.1 1.76-2.06 5.02-2.91 7.66-1.1 1.41.96 2.28 2.59 2.34 4.29.14 3.88-3.3 6.99-8.55 11.76l-.1.09z`,
+  'Sự nghiệp': `M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z`,
+  'Ngoại hình': `M21.6 18.2 13 11.75v-.91a3.496 3.496 0 0 0-.18-6.75c-1.76-.4-3.37.53-4.02 1.98-.3.67.18 1.43.91 1.43.39 0 .75-.22.9-.57A1.5 1.5 0 0 1 12 6c.83 0 1.5.67 1.5 1.5 0 .84-.69 1.52-1.53 1.5-.54-.01-.97.45-.97.99v1.76L2.4 18.2c-.77.58-.36 1.8.6 1.8h18c.96 0 1.37-1.22.6-1.8zM6 18l6-4.5 6 4.5H6z`,
+  'Thuế': `M14.59 2.59c-.38-.38-.89-.59-1.42-.59H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8.83c0-.53-.21-1.04-.59-1.41l-4.82-4.83zM15 18H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm0-4H9c-.55 0-1-.45-1-1s.45-1 1-1h6c.55 0 1 .45 1 1s-.45 1-1 1zm-2-6V3.5L18.5 9H14c-.55 0-1-.45-1-1z`,
+  'Gia đình': `M16 4c0-1.11.89-2 2-2s2 .89 2 2-.89 2-2 2-2-.89-2-2zm4 17v-5h1.11c.68 0 1.16-.67.95-1.32l-2.1-6.31A2.01 2.01 0 0 0 18.06 7h-.12a2 2 0 0 0-1.9 1.37l-.86 2.58c1.08.6 1.82 1.73 1.82 3.05v8h2c.55 0 1-.45 1-1zm-7.5-9.5c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5S11 9.17 11 10s.67 1.5 1.5 1.5zM5.5 6c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2zm2 15v-6H8c.55 0 1-.45 1-1V9c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v5c0 .55.45 1 1 1h.5v6c0 .55.45 1 1 1h2c.55 0 1-.45 1-1zm2.5-7v3c0 .55.45 1 1 1v3c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-3c.55 0 1-.45 1-1v-3c0-.82-.68-1.5-1.5-1.5h-2c-.82 0-1.5.68-1.5 1.5`,
+  'Lãi vay': `M7.5 4C5.57 4 4 5.57 4 7.5S5.57 11 7.5 11 11 9.43 11 7.5 9.43 4 7.5 4zm0 5C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm9 4c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zm0 5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm2.79-13.29c.39.39.39 1.02 0 1.41L6.12 19.29a.996.996 0 1 1-1.41-1.41L17.88 4.71a.996.996 0 0 1 1.41 0z`,
+  'Dịch vụ tài chính': `M14 9h-4c-.55 0-1-.45-1-1s.45-1 1-1h4c.55 0 1 .45 1 1s-.45 1-1 1zm0 3h-4c-.55 0-1-.45-1-1s.45-1 1-1h4c.55 0 1 .45 1 1s-.45 1-1 1zM19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H4c-.55 0-1 .45-1 1v2c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM15 20H6c-.55 0-1-.45-1-1v-1h10v2zm4-1c0 .55-.45 1-1 1s-1-.45-1-1v-2c0-.55-.45-1-1-1H8V5h11v14zM16 8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0zM16 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z`,
+  'Giải trí': `m21.58 16.09-1.09-7.66A3.996 3.996 0 0 0 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66a2.545 2.545 0 0 0 4.32 2.16L9 16h6l2.25 2.25c.48.48 1.13.75 1.8.75 1.56 0 2.75-1.37 2.53-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm2 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z`,
+  'Du lịch': `M17 6h-2V3c0-.55-.45-1-1-1h-4c-.55 0-1 .45-1 1v3H7c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2 0 .55.45 1 1 1s1-.45 1-1h6c0 .55.45 1 1 1s1-.45 1-1c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM8.75 18c-.41 0-.75-.34-.75-.75v-7.5c0-.41.34-.75.75-.75s.75.34.75.75v7.5c0 .41-.34.75-.75.75zM12 18c-.41 0-.75-.34-.75-.75v-7.5c0-.41.34-.75.75-.75s.75.34.75.75v7.5c0 .41-.34.75-.75.75zm1.5-12h-3V3.5h3V6zm1.75 12c-.41 0-.75-.34-.75-.75v-7.5c0-.41.34-.75.75-.75s.75.34.75.75v7.5c0 .41-.34.75-.75.75z`,
+  'Cho tặng': `M3 11c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2s2-.9 2-2v-7c0-1.1-.9-2-2-2zm7-5.7C10 3.45 11.45 2 13.3 2c1.04 0 2.05.49 2.7 1.25.65-.76 1.66-1.25 2.7-1.25C20.55 2 22 3.45 22 5.3c0 2.1-2.5 4.51-5.33 7.09a1 1 0 0 1-1.35 0C12.5 9.81 10 7.4 10 5.3M19.99 17h-6.83a.96.96 0 0 1-.33-.06l-1.47-.51a.49.49 0 0 1-.3-.63c.09-.26.38-.4.64-.3l1.12.43c.11.04.24.07.36.07h2.63c.65 0 1.18-.53 1.18-1.18 0-.49-.31-.93-.77-1.11L9.3 11.13c-.22-.09-.46-.13-.7-.13H7v9.02l6.37 1.81c.41.12.85.1 1.25-.05L22 19c0-1.11-.9-2-2.01-2z`,
+  'Phí bảo hiểm': `M10.5 13h-1c-.83 0-1.5-.67-1.5-1.5S8.67 10 9.5 10h1V9c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v1h1c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-1v1c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5v-1zm.8-10.74-6 2.25C4.52 4.81 4 5.55 4 6.39v4.7c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91v-4.7a2 2 0 0 0-1.3-1.87l-6-2.25c-.45-.18-.95-.18-1.4-.01z`,
   'Chi tiêu khác': `M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z`,
-  'Không rõ': `M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2
-c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z`,
-  'Tiền mặt': `M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-2 0H3V6h14v8zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm13 0v11c0 1.1-.9 2-2 2H4v-2h17V7h2z`,
-  'Thẻ ngân hàng': `M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z`,
+  'Không rõ': `M7.92 7.54c-.8-.34-1.14-1.33-.66-2.05C8.23 4.05 9.85 3 11.99 3c2.35 0 3.96 1.07 4.78 2.41.7 1.15 1.11 3.3.03 4.9-1.2 1.77-2.35 2.31-2.97 3.45-.15.27-.24.49-.3.94-.09.73-.69 1.3-1.43 1.3-.87 0-1.58-.75-1.48-1.62.06-.51.18-1.04.46-1.54.77-1.39 2.25-2.21 3.11-3.44.91-1.29.4-3.7-2.18-3.7-1.17 0-1.93.61-2.4 1.34-.35.57-1.08.75-1.69.5zM14 20c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z`,
+  'Tiền mặt': `M10 16V8a2 2 0 0 1 2-2h9V5c0-1.1-.9-2-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-1h-9a2 2 0 0 1-2-2zm3-8c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h9V8h-9zm3 5.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z`,
+  'Thẻ ngân hàng': `M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm-1 14H5c-.55 0-1-.45-1-1v-5h16v5c0 .55-.45 1-1 1zm1-10H4V6h16v2z`,
   'Ví điện tử': `M15.5 1h-8A2.5 2.5 0 0 0 5 3.5v17A2.5 2.5 0 0 0 7.5 23h8a2.5 2.5 0 0 0 2.5-2.5v-17A2.5 2.5 0 0 0 15.5 1zm-4 21c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5-4H7V4h9v14z`,
-  'Tiền cho mượn': `M12.22 19.85c-.18.18-.5.21-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.19.2-.51.19-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71
-l3.39-3.39-1.42-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71L9.52 8.4l1.87 1.86c.95.95 2.59.94 3.54 0 .98-.98.98-2.56 0-3.54l-1.86-1.86.28-.28c.78-.78 2.05-.78 2.83 0l4.24 4.24c.78.78.78 2.05 0 2.83l-8.2 8.2z
-m9.61-6.78a4.008 4.008 0 0 0 0-5.66l-4.24-4.24a4.008 4.008 0 0 0-5.66 0l-.28.28-.28-.28a4.008 4.008 0 0 0-5.66 0L2.17 6.71a3.992 3.992 0 0 0-.4 5.19l1.45-1.45a2 2 0 0 1 .37-2.33l3.54-3.54c.78-.78 2.05-.78 2.83 0
-l3.56 3.56c.18.18.21.5 0 .71-.21.21-.53.18-.71 0L9.52 5.57l-5.8 5.79c-.98.97-.98 2.56 0 3.54.39.39.89.63 1.42.7a2.458 2.458 0 0 0 2.12 2.12 2.458 2.458 0 0 0 2.12 2.12
-c.07.54.31 1.03.7 1.42.47.47 1.1.73 1.77.73.67 0 1.3-.26 1.77-.73l8.21-8.19z`,
-  'Thẻ tín dụng': `M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h5v-2H4v-6h18V6c0-1.11-.89-2-2-2zm0 4H4V6h16v2zm-5.07 11.17-2.83-2.83-1.41 1.41L14.93 22 22 14.93l-1.41-1.41-5.66 5.65z`,
-  'Vay thế chấp': `M21 6.5V14h-2V7.5L14 4 9 7.5V9H7V6.5l7-5 7 5zm-5.5.5h-1v1h1V7zm-2 0h-1v1h1V7zm2 2h-1v1h1V9zm-2 0h-1v1h1V9zm5.5 7h-2c0-1.2-.75-2.28-1.87-2.7L8.97 11H1v11h6v-1.44l7 1.94 8-2.5v-1c0-1.66-1.34-3-3-3zM3 20v-7h2v7H3zm10.97.41
-L7 18.48V13h1.61l5.82 2.17c.34.13.57.46.57.83 0 0-1.99-.05-2.3-.15l-2.38-.79-.63 1.9 2.38.79c.51.17 1.04.26 1.58.26H19c.39 0 .74.23.9.56l-5.93 1.84z`,
-  'Vay tín chấp': `M6.5 10h-2v7h2v-7zm6 0h-2v7h2v-7zm8.5 9H2v2h19v-2zm-2.5-9h-2v7h2v-7zm-7-6.74L16.71 6H6.29l5.21-2.74m0-2.26L2 6v2h19V6l-9.5-5z`,
-  'Mượn người quen': `M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7-.25c.22 0 .41.1.55.25.12.13.2.31.2.5 0 .41-.34.75-.75.75s-.75-.34-.75-.75c0-.19.08-.37.2-.5.14-.15.33-.25.55-.25zM19 19H5V5h14v14zM12 6c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3-1.35-3-3-3zm0 4c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-6 6.47V18h12v-1.53c0-2.5-3.97-3.58-6-3.58s-6 1.07-6 3.58zM8.31 16c.69-.56 2.38-1.12 3.69-1.12s3.01.56 3.69 1.12H8.31z`
+  'Tiền cho mượn': `M16.48 10.41c-.39.39-1.04.39-1.43 0l-4.47-4.46-7.05 7.04-.66-.63a3 3 0 0 1 0-4.24l4.24-4.24a3 3 0 0 1 4.24 0L16.48 9c.39.39.39 1.02 0 1.41zm.7-2.12c.78.78.78 2.05 0 2.83-1.27 1.27-2.61.22-2.83 0l-3.76-3.76-5.57 5.57a.996.996 0 0 0 0 1.41c.39.39 1.02.39 1.42 0l4.62-4.62.71.71-4.62 4.62a.996.996 0 0 0 0 1.41c.39.39 1.02.39 1.42 0l4.62-4.62.71.71-4.62 4.62a.996.996 0 1 0 1.41 1.41l4.62-4.62.71.71-4.62 4.62a.996.996 0 1 0 1.41 1.41l8.32-8.34a3 3 0 0 0 0-4.24l-4.24-4.24a3.001 3.001 0 0 0-4.18-.06l4.47 4.47z`,
+  'Thẻ tín dụng': `M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h4c.55 0 1-.45 1-1s-.45-1-1-1H4v-6h18V6c0-1.1-.9-2-2-2zm0 4H4V6h16v2zm-5.07 11.17-2.12-2.12a.996.996 0 1 0-1.41 1.41l2.83 2.83c.39.39 1.02.39 1.41 0l5.66-5.66a.996.996 0 1 0-1.41-1.41l-4.96 4.95z`,
+  'Vay thế chấp': `M3 22c1.1 0 2-.9 2-2v-7c0-1.1-.9-2-2-2s-2 .9-2 2v7c0 1.1.9 2 2 2zm8.37-5.57 1.47.51c.11.04.22.06.33.06H20c1.11 0 2 .89 2.01 2l-7.39 2.77c-.4.15-.84.17-1.25.05L7 20.02V11h1.6c.24 0 .48.04.7.13l6.93 2.59a1.182 1.182 0 0 1-.41 2.29h-2.63c-.12 0-.24-.02-.36-.07l-1.12-.43c-.26-.1-.55.04-.64.3-.09.25.04.53.3.62zM20.16 5.9l-5-3.57c-.7-.5-1.63-.5-2.32 0l-5 3.57c-.53.38-.84.98-.84 1.63V9h1.61c.25 0 .51.05.74.14l7.79 3.11C18.26 12.71 19 13.79 19 15h2V7.53c0-.65-.31-1.25-.84-1.63zM13 10c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zm0-2c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zm2 2c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zm0-2c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5z`,
+  'Vay tín chấp': `M4 11.5v4c0 .83.67 1.5 1.5 1.5S7 16.33 7 15.5v-4c0-.83-.67-1.5-1.5-1.5S4 10.67 4 11.5zm6 0v4c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5zM3.5 22h16c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-16c-.83 0-1.5.67-1.5 1.5S2.67 22 3.5 22zM16 11.5v4c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5zM10.57 1.49l-7.9 4.16c-.41.21-.67.64-.67 1.1C2 7.44 2.56 8 3.25 8h16.51C20.44 8 21 7.44 21 6.75c0-.46-.26-.89-.67-1.1l-7.9-4.16c-.58-.31-1.28-.31-1.86 0z`,
+  'Mượn người quen': `M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v1c0 .55.45 1 1 1h14c.55 0 1-.45 1-1v-1c0-2.66-5.33-4-8-4z`,
+  'trang': `M9.37 5.51A7.35 7.35 0 0 0 9.1 7.5c0 4.08 3.32 7.4 7.4 7.4.68 0 1.35-.09 1.99-.27A7.014 7.014 0 0 1 12 19c-3.86 0-7-3.14-7-7 0-2.93 1.81-5.45 4.37-6.49zM12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z`,
+  'troi': `M12 9c1.65 0 3 1.35 3 3s-1.35 3-3 3-3-1.35-3-3 1.35-3 3-3m0-2c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z`
 };
-// Màu biểu tượng theo loại (cấp 3). Dựa trên bảng màu của người dùng, chỉ dùng màu đủ đậm trên nền trắng. Trong cùng một nhóm không có hai loại trùng màu.
-// Bản tô đặc, chỉ dùng cho mục đang chọn trong menu
-const ICON_DAC = {
-  'huongdan': `M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z`,
-  'dongtien': `M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14z M9 7h6v2H9zm7 0h2v2h-2zm-7 3h6v2H9zm7 0h2v2h-2z`,
-  'quan': `M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z`,
-  'baocao': `M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z`,
-  'no': `M4 10h3v7H4zm6.5 0h3v7h-3zM2 19h20v3H2zm15-9h3v7h-3zm-5-9L2 6v2h20V6z`,
-  'danhmuc': `m12 2-5.5 9h11z M17.5 13a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z M3 13.5h8v8H3z`,
-  'dulieu': `M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z`,
-};
+// Màu ô vuông của biểu tượng, lấy ở biến --o-<tên>. Trong cùng một nhóm cấp 2 không có hai loại trùng màu.
 const MAU_ICON = Object.fromEntries([
-  ['#4F8F6B', 'Lương|Chứng khoán|Gia đình|Tiền mặt'],
-  ['#857A2E', 'Thưởng|Vàng và đồ quý|Ngoại hình|Chi tiêu khác|Mượn người quen'],
-  ['#A35F82', 'Quà tặng|Tiền gửi tiết kiệm|Sức khỏe|Cho tặng|Ví điện tử'],
-  ['#7665AE', 'Làm thêm|Kinh doanh|Sự nghiệp|Giải trí'],
-  ['#4B8791', 'Bảo hiểm|Phí bảo hiểm|Dịch vụ tài chính'],
-  ['#C07A56', 'Bất động sản|Ăn uống|Du lịch|Tiền cho mượn|Vay thế chấp'],
-  ['#034D57', 'Không gian sống'],
-  ['#2B5597', 'Đi lại|Thẻ ngân hàng|Vay tín chấp'],
-  ['#B0522D', 'Lãi vay|Thẻ tín dụng'],
-  ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
+  ['xanhla', 'Lương|Chứng khoán|Gia đình|Tiền mặt'],
+  ['nau', 'Thưởng|Vàng và đồ quý|Ngoại hình|Chi tiêu khác|Mượn người quen'],
+  ['hong', 'Quà tặng|Tiền gửi tiết kiệm|Sức khỏe|Cho tặng|Ví điện tử'],
+  ['tim', 'Làm thêm|Kinh doanh|Sự nghiệp|Giải trí'],
+  ['ngoc', 'Bảo hiểm|Phí bảo hiểm|Dịch vụ tài chính'],
+  ['cam', 'Bất động sản|Ăn uống|Du lịch|Tiền cho mượn|Vay thế chấp'],
+  ['duong', 'Không gian sống'],
+  ['troi', 'Đi lại|Thẻ ngân hàng|Vay tín chấp'],
+  ['do', 'Lãi vay|Thẻ tín dụng'],
+  ['xam', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
+// Màu ô của trang, việc và số tổng
+const MAU_VIEC = { dongtien: 'duong', quan: 'tim', baocao: 'cam', no: 'do', danhmuc: 'ngoc', nhap: 'duong', khop: 'xanhla', troi: 'cam', manhinh: 'duong', tai: 'xanhla', dongbo: 'troi', canh: 'do', tongTS: 'duong', tongNo: 'do', thu: 'xanhla', chi: 'cam', lich: 'duong', hetNo: 'xanhla', canbang: 'cam' };
+// icon: nét trần, lấy màu của chữ; riêng loại cấp 3 thì luôn nằm trong ô màu. vuong: hình trắng trong ô vuông màu, dùng cho trang, việc và số tổng
+const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24' aria-hidden='true'${mau ? ` style='--o:var(--o-${mau})'` : ''}><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
+const icon = (t) => veIcon(t, MAU_ICON[t]);
+const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '7.1', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '8.0', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
-const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
 const isoNgay = (d) => d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate());
 const homNay = () => isoNgay(new Date()), thangNay = () => homNay().slice(0, 7);
@@ -1451,7 +1494,7 @@ let xem = xem0();
 const iconTrang = (m) => (m === 'dongbo' ? 'dulieu' : m);
 function ve() {
   const [t, con] = dangO();
-  $('nav').innerHTML = (S.gd.length || S.dm.length ? `<button class='nut dam ghimoi' data-v='ghiMoi' aria-label='Ghi giao dịch' title='Ghi giao dịch'>${icon('cong')}<span>Ghi giao dịch</span></button>` : '') + TRANG.map(([m, ten, lop]) => { const chon = m === t || (m === 'them' && ['danhmuc', 'dongbo', 'huongdan'].includes(t)); return `<a href='#${m}' class='${lop || ''} ${chon ? 'chon' : ''}'>${icon(iconTrang(m), chon)}${ten}</a>`; }).join('') + "<button class='sangtoi' data-v='doiMau'></button>";
+  $('nav').innerHTML = (S.gd.length || S.dm.length ? `<button class='nut dam ghimoi' data-v='ghiMoi' aria-label='Ghi giao dịch' title='Ghi giao dịch'>${icon('cong')}<span>Ghi giao dịch</span></button>` : '') + TRANG.map(([m, ten, lop]) => { const chon = m === t || (m === 'them' && ['danhmuc', 'dongbo', 'huongdan'].includes(t)); return `<a href='#${m}' class='${lop || ''} ${chon ? 'chon' : ''}'>${vuong(iconTrang(m))}${ten}</a>`; }).join('') + "<button class='sangtoi' data-v='doiMau'></button>";
   veNutMau();
   $('h1').innerHTML = t === 'baocao' ? `Báo cáo<span class='dai'> tài chính</span>` : TRANG.find((x) => x[0] === t)[1];
   const trong = !S.gd.length && !S.dm.length && !['dongbo', 'huongdan'].includes(t);
@@ -1511,11 +1554,11 @@ const veBatDau = () => `<div class='the hep'><h2>Bắt đầu</h2><p>Sổ đang 
     : `<a class='nut dam' style='text-decoration:none' href='#dongbo'>${icon('dongbo')}Kết nối kho hoặc nhập dữ liệu</a><button class='nut' data-v='soMoi'>Tạo sổ mới từ đầu</button>`}
   <button class='them' data-v='hoc' data-x='tiep'>${icon('nhap')}Học cách dùng, ${BAI.length} bài ngắn</button><button class='them' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button><a class='them' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a></div>`;
 const veThem = () => `<div class='the kin'>` + [['danhmuc', 'Tài khoản, khoản đầu tư, khoản nợ'], ['dongbo', 'Đồng bộ, nhập từ Excel, xuất file'], ['huongdan', 'Cách dùng từng phần của app']].map(([m, p]) =>
-  `<a class='muc' href='#${m}'>${icon(iconTrang(m))}<span class='ten'>${TRANG.find((x) => x[0] === m)[1]}<small>${p}</small></span>${icon('toi')}</a>`).join('') + `</div><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
+  `<a class='muc' href='#${m}'>${vuong(iconTrang(m))}<span class='ten'>${TRANG.find((x) => x[0] === m)[1]}<small>${p}</small></span>${icon('toi')}</a>`).join('') + `</div><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
 // ---------- Trang Hướng dẫn ----------
 // Các mảnh ghép hình minh họa. Số liệu hư cấu, số trong vòng tròn khớp với bước bên dưới.
 const soBuoc = (n) => (n ? `<span class='sobuoc'>${n}</span>` : '');
-const hDong = (n, nhan, gia, { phu, bt, btGia, lop } = {}) => `<div class='hdo'>${soBuoc(n)}${bt ? icon(bt) : ''}<span>${nhan}${phu ? `<small>${phu}</small>` : ''}</span>${gia || btGia ? `<b class='${lop || ''}'>${btGia ? icon(btGia) : ''}${gia || ''}</b>` : ''}</div>`;
+const hDong = (n, nhan, gia, { phu, bt, btGia, lop } = {}) => `<div class='hdo'>${soBuoc(n)}${bt ? vuong(bt) : ''}<span>${nhan}${phu ? `<small>${phu}</small>` : ''}</span>${gia || btGia ? `<b class='${lop || ''}'>${btGia ? icon(btGia) : ''}${gia || ''}</b>` : ''}</div>`;
 const hNhom = (...ds) => `<div class='hdt'>${ds.join('')}</div>`;
 const hTen = (n, chu, gia) => `<div class='hdc'>${soBuoc(n)}${chu}${gia ? `<b>${gia}</b>` : ''}</div>`;
 const hNut = (n, bt, chu, lop) => `<div class='hdn ${lop || ''}'>${soBuoc(n)}<i>${bt ? icon(bt) : ''}${chu}</i></div>`;
@@ -1618,7 +1661,7 @@ function veThangVD() {
     hNhom(hDong(0, 'Dòng tiền trong tháng', dau(ts), { phu: 'Phần tổng tài sản tăng thêm', lop: 'to' }));
 }
 const theSoDo = () => `<div class='the hd thesd'><h2>Tiền đi như thế nào</h2><p>Bấm một việc hoặc một mũi tên để xem tiền đi đâu.</p><div id='sodo'>${veSoDo()}</div>
-  <details data-hd='thang' ${moHD === 'thang' ? 'open' : ''}><summary class='muc'>${icon('baocao')}<span class='ten'>Cộng lại cả tháng</span>${icon('toi')}</summary><div class='hinh thangsd'>${veThangVD()}</div><p class='phu'>Ví dụ hư cấu. Dòng tiền trong tháng bằng thu nhập ròng cộng thay đổi của nợ. Cho mượn, chuyển nội bộ, đầu tư thêm, rút vốn, đảo nợ chỉ chuyển chỗ nên không có ở đây. Số khởi đầu cũng không tính vào tháng.</p></details></div>`;
+  <details data-hd='thang' ${moHD === 'thang' ? 'open' : ''}><summary class='muc'>${vuong('baocao')}<span class='ten'>Cộng lại cả tháng</span>${icon('toi')}</summary><div class='hinh thangsd'>${veThangVD()}</div><p class='phu'>Ví dụ hư cấu. Dòng tiền trong tháng bằng thu nhập ròng cộng thay đổi của nợ. Cho mượn, chuyển nội bộ, đầu tư thêm, rút vốn, đảo nợ chỉ chuyển chỗ nên không có ở đây. Số khởi đầu cũng không tính vào tháng.</p></details></div>`;
 function chonSD(k) {
   viecSD = viecSD === k ? '' : k;
   const cuon = $('.nutsd').scrollLeft;
@@ -1634,8 +1677,8 @@ const veHuongDan = () => {
   const cacBuoc = (ds) => { let n = 0; return ds.map((b) => (b[0] === '*' ? `<li class='luuy'>${b.slice(1)}</li>` : `<li>${soBuoc(++n)}<span>${b}</span></li>`)).join(''); };
   const nut = (t) => (!t ? '' : t[0][0] === '#' ? `<a class='nut' href='${t[0]}'>${icon(iconTrang(t[0].slice(1)))}${t[1]}</a>` : `<button class='nut' data-v='${t[2]}' data-x='${t[0]}'>${icon(t[3] || 'nhap')}${t[1]}</button>`);
   // Câu làm được trên app: buoc là 'tra' (làm thử một đoạn trên sổ tập) hoặc 'gt' (chỉ ngay trên sổ đang mở), hinh là tên đoạn. Câu còn lại đọc chữ và hình.
-  const the = ([ten, ds], i) => `<div class='the hd' style='order:${i}'><h2>${ten}</h2>` + ds.map(([bt, hoi, buoc, hinh, thu], j) => typeof buoc === 'string' ? `<button class='muc' data-v='${buoc}' data-x='${hinh}'>${icon(bt)}<span class='ten'>${hoi}<small>${buoc === 'tra' ? 'Làm thử' : 'Chỉ'} trên app, ${(buoc === 'tra' ? cacTra(hinh) : GIOI[hinh][2]).length} bước</small></span>${icon('toi')}</button>` :
-    `<details data-hd='${i}.${j}' ${moHD === i + '.' + j ? 'open' : ''}><summary class='muc'>${icon(bt)}<span class='ten'>${hoi}</span>${icon('toi')}</summary><div class='hinh' aria-hidden='true'>${hinh()}</div><ol>${cacBuoc(buoc)}</ol>${nut(thu)}</details>`).join('') + `</div>`;
+  const the = ([ten, ds], i) => `<div class='the hd' style='order:${i}'><h2>${ten}</h2>` + ds.map(([bt, hoi, buoc, hinh, thu], j) => typeof buoc === 'string' ? `<button class='muc' data-v='${buoc}' data-x='${hinh}'>${vuong(bt)}<span class='ten'>${hoi}<small>${buoc === 'tra' ? 'Làm thử' : 'Chỉ'} trên app, ${(buoc === 'tra' ? cacTra(hinh) : GIOI[hinh][2]).length} bước</small></span>${icon('toi')}</button>` :
+    `<details data-hd='${i}.${j}' ${moHD === i + '.' + j ? 'open' : ''}><summary class='muc'>${vuong(bt)}<span class='ten'>${hoi}</span>${icon('toi')}</summary><div class='hinh' aria-hidden='true'>${hinh()}</div><ol>${cacBuoc(buoc)}</ol>${nut(thu)}</details>`).join('') + `</div>`;
   const t = HUONG_DAN.map(the);
   return `${theKhoa()}${theSoDo()}
   <div class='doi cot2 theothutu'><div>${t[0]}${t[3]}</div><div>${t[1]}${t[2]}</div></div><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
@@ -2142,7 +2185,7 @@ window.addEventListener('keydown', (e) => {
 function theKhoa() {
   const p = tienDo(), dang = BAI[p.bai - 1] && (p.buoc > 0 || p.xong.length), het = BAI.every((_, i) => p.xong.includes(i + 1));
   return `<div class='the khoahoc'><div class='moidung'><div><h2>Học trực tiếp trên app</h2><p>App chỉ từng chỗ, bạn làm theo. Mọi thứ nằm trong sổ tập với số liệu giả, không đụng tới sổ của bạn.</p></div><button class='nut dam' data-v='${het && !dang ? 'lapSo' : 'hoc'}' data-x='tiep'>${het && !dang ? 'Về sổ thật' : icon('nhap') + (dang ? 'Học tiếp bài ' + p.bai : 'Bắt đầu học')}</button></div>` +
-    BAI.map((b, i) => { const xong = p.xong.includes(i + 1), giua = p.bai === i + 1 && p.buoc > 0; return `<button class='muc' data-v='hoc' data-x='${i + 1}'>${icon(b.bt)}<span class='ten'>Bài ${i + 1}. ${b.ten}<small>${b.phu}</small></span><span class='phu'>${giua ? 'Đang học' : xong ? 'Đã học' : ''}</span>${icon('toi')}</button>`; }).join('') + `</div>`;
+    BAI.map((b, i) => { const xong = p.xong.includes(i + 1), giua = p.bai === i + 1 && p.buoc > 0; return `<button class='muc' data-v='hoc' data-x='${i + 1}'>${vuong(b.bt)}<span class='ten'>Bài ${i + 1}. ${b.ten}<small>${b.phu}</small></span><span class='phu'>${giua ? 'Đang học' : xong ? 'Đã học' : ''}</span>${icon('toi')}</button>`; }).join('') + `</div>`;
 }
 function dsThang() {
   const m = S.gd.filter((g) => ngayDung(g.ngay)).map((g) => g.ngay.slice(0, 7)).concat(thangNay(), S.kyDau).sort(), ra = [];
@@ -2498,14 +2541,14 @@ async function khopSoDu() {
 }
 function veQuan() {
   const R = baoCao(S, xem.thang, 2), c = R.chinh, nay = (x) => x[1], ct = chiTiet(S.dm);
-  const o = (t, x, mau) => `<div class='the'><span class='phu'>${t}</span><b class='${mau || mauSo(x)}'>${so0(x)}</b></div>`;
+  const o = (bt, t, x, mau) => `<div class='the'>${vuong(bt)}<span class='phu'>${t}</span><b class='${mau || mauSo(x)}'>${so0(x)}</b></div>`;
   const tien = R.A.filter((x) => x.k === 'ct' && ct.some((d) => d.nhom === 'Tiền' && d.ten === x.ten) && !laNA(x.ten));
   const no = S.no.map((n) => { const l = lichNo(n, S.kyDau); return l && Object.assign({ n }, tomTatNo(l, xem.thang)); }).filter((x) => x && x.toi).sort((a, b) => (a.toi < b.toi ? -1 : 1)).slice(0, 5);
   const phuTien = (x) => { const d = S.dm.find((y) => tenNhap(y) === x.ten); return lamTron(x.so[1]) < 0 ? `<small class='am'>Đang âm, có thể ghi thiếu</small>` : d && d.khopNgay ? `<small>Khớp ngày ${vnNgay(d.khopNgay)}</small>` : ''; };
   const gan = S.gd.filter((g) => g.ngay.slice(0, 7) === xem.thang).sort(moiTruoc)
     .slice(0, window.innerWidth < 900 ? 5 : Math.max(5, Math.ceil((tien.reduce((s, x) => s + (phuTien(x) ? 70 : 50), 0) + no.length * 70 + 135) / 70) + 3));
   return chonThang() + theLech() + theRong(...c.rong) + `
-    <div class='luoi'>${o('Tổng tài sản', nay(c.tongTS))}${o('Tổng nợ', nay(c.tongNo))}${o('Thu nhập', nay(c.tongThu))}${o('Chi tiêu', nay(c.tongChi), 'am chi')}</div>
+    <div class='luoi'>${o('tongTS', 'Tổng tài sản', nay(c.tongTS))}${o('tongNo', 'Tổng nợ', nay(c.tongNo))}${o('thu', 'Thu nhập', nay(c.tongThu))}${o('chi', 'Chi tiêu', nay(c.tongChi), 'am chi')}</div>
     <div class='doi cot2' id='haicot'><div><div class='the'><h2>Tiền đang có</h2>${tien.map((x) => `<a class='muc' href='#nhatky' data-v='locTK' data-x='${esc(x.ten)}'>${icon(cap3(x.ten))}<span class='ten'>${esc(x.ten)}${phuTien(x)}</span><span class='so ${mauSo(x.so[1])}'>${so0(x.so[1])}</span></a>`).join('') || `<p>Chưa có tài khoản nào. Thêm ở Danh mục.</p>`}${tien.length ? `<button class='them' data-v='khopSoDu'>${icon('khop')}Đối chiếu số dư</button>` : ''}</div>
     <div class='the'><h2>Kỳ trả nợ sắp tới</h2>${no.map((x) => `<button class='muc' data-v='traKy' data-x='${x.n.id}|${x.toi}'>${icon(cap3(x.n.ten))}<span class='ten'>${esc(x.n.ten)}<small>Tháng ${vnThang(x.toi)}${chuKy(x.n, x.toi)}</small></span><span class='so'>${nghin(x.tienToi)}</span></button>`).join('') || `<p>Chưa có lịch trả.</p>`}</div></div>
     <div><div class='the'><h2>Giao dịch mới nhất</h2>${gan.map((g) => mucGD(g, ct, true)).join('') || `<p>Tháng này chưa có giao dịch.</p>`}</div></div></div>`;
@@ -2616,7 +2659,7 @@ function veNo() {
     .map((x) => { const l = x.n && lichNo(x.n, S.kyDau); const c = l && doiChieu(x.n, l, S.gd, nay).pop(), k = c && c.tong;
       return Object.assign(x, { l, t: l && tomTatNo(l, nay), lech: k && k.coKH ? k.tong : 0 }); }), tot = ds.filter((x) => x.t);
   const thangToi = tot.map((x) => x.t.toi).filter((x) => x).sort()[0];
-  const o = (t, x, mau, them) => `<div class='the'><span class='phu'>${t}</span><b class='${mau || ''}'>${x}</b>${them ? `<span class='phu'>${them}</span>` : ''}</div>`;
+  const o = (bt, t, x, mau, them) => `<div class='the'>${vuong(bt)}<span class='phu'>${t}</span><b class='${mau || ''}'>${x}</b>${them ? `<span class='phu'>${them}</span>` : ''}</div>`;
   // Khoản thiếu không được bù bằng khoản trả dư, nên có khoản thiếu thì chỉ cộng phần thiếu
   const cong1 = (ds1) => ds1.reduce((a, b) => a + b, 0), thieu = cong1(tot.map((x) => Math.min(0, x.lech))), du = cong1(tot.map((x) => Math.max(0, x.lech)));
   const conNo = tot.filter((x) => x.t.het || x.t.du > 0), coHet = conNo.map((x) => x.t.het).filter((x) => x).sort(), khongHet = conNo.length - coHet.length, chua = ds.length - tot.length;
@@ -2634,7 +2677,7 @@ function veNo() {
   const dau = `<div class='dau'><span>Khoản nợ</span><span>Kỳ tới</span><span>Lãi suất</span><span>Hết nợ</span><span>Đã trả gốc</span><span class='laiCon'>Lãi còn lại</span><span>Dư nợ nhật ký</span><span>Dư nợ theo lịch</span></div>`;
   return (tot.length ? `<div class='the tong'><span class='phu'>Tổng dư nợ theo lịch</span><div class='lon'>${nghin(tot.reduce((s, x) => s + x.t.du, 0))}</div>
     <span class='phu'>Nhật ký đang ghi ${nghin(tot.reduce((s, x) => s + duNhatKy(x.ten, nay), 0))}${chua ? `, chưa gồm ${chua} khoản chưa có lịch` : ''}</span></div>
-    <div class='luoi ba'>${o('Trả tháng ' + (vnThang(thangToi) || 'tới'), nghin(tot.reduce((s, x) => s + (x.t.toi === thangToi ? x.t.tienToi : 0), 0)))}${o('Dự kiến hết nợ', coHet.length ? vnThang(coHet.pop()) : conNo.length ? 'Chưa xác định' : '-', '', coHet.length && khongHet ? `Chưa gồm ${khongHet} khoản chưa xác định` : '')}${thieu ? o('Đang thiếu so với kế hoạch', nghin(-thieu), 'am') : du ? o('Trả dư so với kế hoạch', nghin(du)) : o('So với kế hoạch', 'Đủ')}</div>` : '') + `
+    <div class='luoi ba'>${o('lich', 'Trả tháng ' + (vnThang(thangToi) || 'tới'), nghin(tot.reduce((s, x) => s + (x.t.toi === thangToi ? x.t.tienToi : 0), 0)))}${o('hetNo', 'Dự kiến hết nợ', coHet.length ? vnThang(coHet.pop()) : conNo.length ? 'Chưa xác định' : '-', '', coHet.length && khongHet ? `Chưa gồm ${khongHet} khoản chưa xác định` : '')}${thieu ? o('canbang', 'Đang thiếu so với kế hoạch', nghin(-thieu), 'am') : du ? o('canbang', 'Trả dư so với kế hoạch', nghin(du)) : o('canbang', 'So với kế hoạch', 'Đủ')}</div>` : '') + `
     ${ds.length ? `<div class='the kin khoan'>${dau}${ds.map(dong).join('')}</div>` : `<div class='the kin'><p style='padding:12px 0'>Chưa có khoản nợ nào. Thêm tên ở Danh mục, nhóm Khoản vay.</p></div>`}
     <a class='them rieng' href='#danhmuc'>${icon('cong')}Thêm khoản nợ ở Danh mục</a>
     <p class='phu'>Số hiển thị làm tròn đến nghìn, tính toán vẫn theo số đầy đủ. Lịch này là kế hoạch, không tự ghi vào nhật ký.</p>`;
@@ -2685,7 +2728,7 @@ function veMotNo(id) {
     <div id='nhac'></div><button class='nut dam' data-v='luuNo'>Lưu thông tin vay</button>${luuRoi ? `<button class='nut do' data-v='xoaNo'>${icon('xoa')}Xóa thông tin vay</button>` : ''}`;
   const tomTat = luuRoi && l ? [['Kế hoạch', esc(luuRoi.kh)], ['Số vay ban đầu', nghin(luuRoi.vay)], ['Lãi suất mỗi năm', Number(((luuRoi.lai || 0) * 100).toFixed(4)) + '%'], ['Ngày giải ngân', vnNgay(luuRoi.gn)]]
     .concat(luuRoi.dh ? [['Ngày đáo hạn', vnNgay(luuRoi.dh)]] : []).map(([a, b]) => `<div class='muc'><span class='ten'>${a}</span><span class='so dai'>${b}</span></div>`).join('') + `<button class='them' data-v='moNo'>${icon('nhap')}Sửa thông tin vay</button>` : '';
-  return `<a class='ve' href='#no'>${icon('lui')}Danh sách nợ</a><div class='doi deu'>${ket}<div class='the'><h2>${l ? 'Thông tin vay' : esc(x.ten)}</h2>${mo ? form : tomTat}</div></div>${l ? veDoiChieu(luuRoi, l) : ''}${bang}`;
+  return `<a class='ve' href='#no'>${icon('lui')}Danh sách nợ</a><div class='doi deu'>${ket}<div class='the dsgt'><h2>${l ? 'Thông tin vay' : esc(x.ten)}</h2>${mo ? form : tomTat}</div></div>${l ? veDoiChieu(luuRoi, l) : ''}${bang}`;
 }
 // id lấy theo danh mục, để hai máy cùng nhập một khoản thì không thành hai khoản
 const idNo = (ten) => { const d = S.dm.find((y) => tenNhap(y) === ten); return d ? 'no-' + d.id : maMoi(); };
@@ -2788,19 +2831,19 @@ function veDuLieu() {
       <label class='o'>Mã truy cập<input id='kMa' type='password' autocomplete='off' placeholder='github_pat_...'></label><div id='nhac'></div><button class='nut dam' data-v='ketNoi'>${icon('dongbo')}Kết nối</button>`;
   const xuat = `<button class='nut dam' data-v='xuatExcel'>${icon('tai')}Xuất file Excel</button>`, cuoi = `<p class='phu'>Money in Flow ${PHIEN_BAN}, ${S.gd.length} giao dịch</p>`;
   const linkMau = `<button class='nut' data-v='chepMau'>${icon('dan')}Chép link dữ liệu mẫu</button>`;
-  if (MAU && !HOC) return `<div class='the hep'><h2>Dữ liệu mẫu</h2><p>Mọi con số ở đây là hư cấu. Sửa, xóa thoải mái, thoát ra là hết, sổ thật không bị ảnh hưởng.</p>${xuat}<button class='nut' data-v='thoatMau'>Thoát dữ liệu mẫu</button>${linkMau}</div>` + cuoi;
+  if (MAU && !HOC) return `<div class='the hep dsgt'><h2>Dữ liệu mẫu</h2><p>Mọi con số ở đây là hư cấu. Sửa, xóa thoải mái, thoát ra là hết, sổ thật không bị ảnh hưởng.</p>${xuat}<button class='nut' data-v='thoatMau'>Thoát dữ liệu mẫu</button>${linkMau}</div>` + cuoi;
   const coSo = S.gd.length || S.dm.length || S.no.length;
   // Mã viết theo thứ tự trên iPhone. o() là thứ tự trên Mac, chọn sao cho hai thẻ cùng hàng dài gần bằng nhau
   const o = (noi, chua) => `style='--o:${KHO ? noi : chua}'`;
-  return theLech() + `<div class='doi hang2'><div class='the' ${o(1, 1)}><h2>Đồng bộ</h2>${ketNoi}</div>
-    <div class='the' ${o(5, 4)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 18 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
-    ${thu ? `<div class='the ngang' ${o(0, 0)}><h2>Dữ liệu thử</h2><p>Sổ đang có ${thu} dòng bắt đầu bằng “thử:”. Xóa trước khi dùng thật.</p><button class='nut do' data-v='xoaThu'>${icon('xoa')}Xóa ${thu} dòng thử</button></div>` : ''}
-    <div class='the ${coSo ? '' : 'ngang'}' ${o(6, 6)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
-    <div class='the' ${o(4, 2)}><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
+  return theLech() + `<div class='doi hang2'><div class='the dsgt' ${o(1, 1)}><h2>Đồng bộ</h2>${ketNoi}</div>
+    <div class='the dsgt' ${o(5, 4)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 18 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
+    ${thu ? `<div class='the dsgt ngang' ${o(0, 0)}><h2>Dữ liệu thử</h2><p>Sổ đang có ${thu} dòng bắt đầu bằng “thử:”. Xóa trước khi dùng thật.</p><button class='nut do' data-v='xoaThu'>${icon('xoa')}Xóa ${thu} dòng thử</button></div>` : ''}
+    <div class='the dsgt ${coSo ? '' : 'ngang'}' ${o(6, 6)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
+    <div class='the dsgt' ${o(4, 2)}><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
       <label class='o gian'>Dán vào đây<textarea id='dan' placeholder='Dán dữ liệu'></textarea></label><button class='nut' data-v='docDan'>${icon('dan')}Đọc phần vừa dán</button></div>
-    <div class='the' ${o(2, 5)}><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
+    <div class='the dsgt' ${o(2, 5)}><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
       <label class='nut'>${icon('dongbo')}Khôi phục từ bản sao lưu<input type='file' id='tep' accept='.json,application/json' style='display:none'></label></div>
-    ${coSo ? `<div class='the' ${o(7, 7)}><h2>Bắt đầu lại từ đầu</h2><p>Xóa hết giao dịch, danh mục và thông tin vay, ở máy này và trên kho.</p><button class='nut do' data-v='xoaHet'>${icon('xoa')}Xóa hết dữ liệu</button></div>` : ''}</div>` + cuoi;
+    ${coSo ? `<div class='the dsgt' ${o(7, 7)}><h2>Bắt đầu lại từ đầu</h2><p>Xóa hết giao dịch, danh mục và thông tin vay, ở máy này và trên kho.</p><button class='nut do' data-v='xoaHet'>${icon('xoa')}Xóa hết dữ liệu</button></div>` : ''}</div>` + cuoi;
 }
 // Xóa hết: phải có mạng nếu đã kết nối kho, phải tải bản sao lưu, phải gõ XÓA
 async function xoaHet() {
