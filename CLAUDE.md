@@ -46,6 +46,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
   - Mac: menu 210px có chữ cạnh biểu tượng từ 1240px, dưới mức đó là 86px; tìm và lọc cùng hàng với chữ Nhật ký; bảng xen màu dòng thay cho đường kẻ.
   - iPhone: cuộn thì tên trang hiện nhỏ ở đầu màn hình (#thanh), nút và ô bấm được cao rộng từ 44px.
 - Ô nhập: nền --nhap, bo góc 12 đến 14, không viền. Nhắc lỗi: nền --vang, ô sai chữ hoặc viền đỏ.
+- Một bộ số đo: thẻ bo 24, lề 16, cách nhau 14. Trên Mac ô nhập và nút cao 42 (trong thanh Hủy, Lưu là 36, ô lọc và chọn tháng 38). Chữ chỉ có ba độ đậm 400, 600, 700, không dùng 500. Nút chữ (.them, .ve) cỡ chữ chính, nét thường.
 - Nút dạng viên thuốc, tiêu đề trang nét đậm cỡ 34 (Mac 28), menu nổi kính mờ. Bảng nằm trong thẻ có lề (.the.bang), dòng cuối không kẻ.
 - Báo cáo: mỗi phần một thẻ có tiêu đề trong thẻ, chỉ dòng nhóm và dòng tổng chữ đậm, các bảng tháng cột bằng nhau và vuốt cùng nhau. Báo cáo Tài sản và Quản lý nợ mở đầu bằng thẻ số tổng như Tổng quan. Thanh chọn phần dùng .doan: một thanh liền, mục đang chọn là viên trắng nổi, không biểu tượng. Nút phụ là nút chữ (.them), không viền.
 - Trang hai cột trên Mac: đáy hai cột phải bằng nhau, lề dưới trong thẻ bằng lề trên. Trang Dữ liệu (.hang2) xếp theo hàng, thứ tự trên Mac ở --o, mã viết theo thứ tự iPhone; các trang khác dùng .cot2, thẻ cuối tự giãn.
