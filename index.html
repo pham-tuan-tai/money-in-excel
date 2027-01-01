@@ -564,9 +564,9 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 .moidung p { margin: 0 0 12px; }
 .moidung .nut { margin-bottom: 0; }
 /* Sơ đồ dòng tiền. Màu theo tài sản ròng: .giau xanh lá, .ngheo cam, .cho xanh dương, .dau xám */
-.thesd .giau { --m: var(--i4F8F6B); }
-.thesd .ngheo { --m: var(--iC07A56); }
-.thesd .cho { --m: var(--i2B5597); }
+.thesd .giau, .danthe .giau { --m: var(--i4F8F6B); }
+.thesd .ngheo, .danthe .ngheo { --m: var(--iC07A56); }
+.thesd .cho, .danthe .cho { --m: var(--i2B5597); }
 .thesd .dau { --m: var(--i7F7F7F); }
 .hinhsd { padding: 10px; border-radius: 18px; background: var(--trang); }
 .hinhsd svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
@@ -602,15 +602,27 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .nutsd button { min-height: 36px; }
   .thangsd { grid-template-columns: repeat(3, 1fr); align-items: start; }
 }
-/* Dẫn từng bước: màn tối khoét đúng ô cần bấm, thẻ giải thích nằm cạnh ô đó */
+/* Khóa học: màn tối khoét đúng chỗ cần làm, thẻ dẫn nằm cạnh chỗ đó */
 .dan { position: fixed; inset: 0; z-index: 25; background: var(--man); }
 .danvong { position: fixed; z-index: 26; border: 3px solid var(--dam); border-radius: 18px; pointer-events: none; }
 .danthe { position: fixed; z-index: 27; width: min(340px, calc(100vw - 32px)); padding: 16px; border-radius: 22px; background: var(--tamthe); color: var(--ten); box-shadow: 0 8px 30px var(--bong); }
 .danthe h2 { margin: 2px 0 6px; }
-.danthe p { margin: 0; }
-.danthe div { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.danthe p { margin: 0 0 8px; }
+.danthe .nhac { margin: 10px 0 0; }
+.danthe .hinh { margin: 0 0 10px; }
+:root .danthe p.chusd { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.dandau, .dannut { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dandau .them { margin: -12px -8px -12px 0; padding: 0 8px; }
+.dannut { margin-top: 14px; }
+.dannut .them { margin-left: -6px; }
+.dantien { display: block; height: 4px; margin: 6px 0 12px; border-radius: 2px; background: var(--ray); overflow: hidden; }
+.dantien b { display: block; height: 100%; background: var(--day); }
+.danvong.chan { pointer-events: auto; }
+.danvong[hidden] { display: none; }
 :root .danthe .nut { width: auto; min-height: 44px; margin: 0; padding: 6px 20px; }
-.dangdan #bao, .dangdan #goiy { display: none; }
+.khoahoc .moidung { margin-bottom: 6px; }
+.dangdan:not(.danbao) #bao, .dangdan #goiy { display: none; }
+.danbao #bao { z-index: 24; }
 @media (min-width: 900px) {
   .moidung { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .moidung p { margin: 0; }
@@ -1063,7 +1075,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '6.9', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '7.0', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1096,6 +1108,8 @@ const soTrang = () => ({ v: 2, ten: '', kyDau: thangNay(), t: 0, dm: [], no: [],
 // ---------- Dữ liệu mẫu ----------
 // Địa chỉ có ?mau thì app chạy với sổ hư cấu nằm trong bộ nhớ: không đọc, không ghi vào sổ thật, không đồng bộ. Tải lại trang là về như đầu.
 const MAU = new URLSearchParams(location.search).has('mau');
+// Thêm &hoc=số bài thì là sổ tập của khóa học: bắt đầu trống, cũng chỉ nằm trong bộ nhớ. Tiến độ học giữ riêng ở mie2_hoc.
+const HOC = MAU && new URLSearchParams(location.search).has('hoc');
 // 18 tháng tính lùi từ hôm nay. Số ngẫu nhiên có hạt giống cố định nên lần nào mở cũng giống nhau.
 function soMau() {
   const nay = homNay(), M = Array.from({ length: 18 }, (_, i) => congThang(nay.slice(0, 7), i - 17)), so = Object.assign(soTrang(), { ten: 'Dữ liệu mẫu', kyDau: M[0] });
@@ -1178,7 +1192,7 @@ function soMau() {
   return so;
 }
 const ANH_MAU = new Map([['mau-hoadon', `data:image/svg+xml,` + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='760' font-family='-apple-system, Helvetica, Arial, sans-serif' font-size='26'><rect width='600' height='760' fill='#fff'/><g fill='#333'><text x='300' y='90' text-anchor='middle' font-size='34'>QUÁN CƠM MẪU</text><text x='300' y='135' text-anchor='middle'>Hóa đơn hư cấu</text><text x='50' y='240'>Cơm phần x 4</text><text x='550' y='240' text-anchor='end'>480,000</text><text x='50' y='300'>Trà đá x 4</text><text x='550' y='300' text-anchor='end'>40,000</text><text x='50' y='360'>Trái cây</text><text x='550' y='360' text-anchor='end'>80,000</text><text x='50' y='470' font-size='32'>Tổng cộng</text><text x='550' y='470' text-anchor='end' font-size='32'>600,000</text><text x='300' y='640' text-anchor='middle'>Cảm ơn quý khách</text></g><path d='M50 410h500' stroke='#333' stroke-dasharray='8 8'/></svg>`)]]);
-let S = MAU ? soMau() : Object.assign(soTrang(), doc(KHOA.so, {}));
+let S = HOC ? soTrang() : MAU ? soMau() : Object.assign(soTrang(), doc(KHOA.so, {}));
 let GOC = MAU ? { t: {}, sha: null } : doc(KHOA.goc, { t: {}, sha: null });
 let KHO = MAU ? null : doc(KHOA.kho, null);
 let LECH = MAU ? [] : doc('mie2_lech', []);
@@ -1399,7 +1413,7 @@ function bao(chu, nut, viec) {
   $('#bao').innerHTML = `<span>${esc(chu)}</span>` + (nut ? `<button data-v='nutBao'>${esc(nut)}</button>` : '');
   $('#bao').hidden = false; viecBao = viec;
   if (nut === 'Hoàn tác') viecLui = viec;
-  clearTimeout(henBao); henBao = setTimeout(() => ($('#bao').hidden = true), nut ? 7000 : 3500);
+  clearTimeout(henBao); henBao = setTimeout(() => { if (!dan) $('#bao').hidden = true; }, nut ? 7000 : 3500);
 }
 // Hộp có ô nhập hoặc ảnh thì Hủy ở góc trái, nút chính ngắn ở góc phải, nút xóa ở cuối. Hộp chỉ hỏi thì các nút xếp dưới câu hỏi.
 function hoi(tieuDe, noiDung, nut) {
@@ -1443,7 +1457,7 @@ function ve() {
   chiaCac([...document.querySelectorAll('.cuon.cuoi')]);
   veGap(); vuaCot(); veHD(); veConLai(); giuNhap();
   const chip = $('.vien .chon'); if (chip) chip.parentNode.scrollLeft = chip.offsetLeft - 60;
-  veMau(); xetCuon(); datDan();
+  veMau(); xetCuon(); xetBuoc();
 }
 // Các bảng tháng trên một trang có cột rộng bằng nhau, vuốt ngang một bảng thì các bảng kia đi theo
 function chiaCac(ds) {
@@ -1488,7 +1502,7 @@ function veNeuRanh() {
 const veBatDau = () => `<div class='the hep'><h2>Bắt đầu</h2><p>Sổ đang trống.${KHO ? ' Máy này đã kết nối kho, ghi gì cũng tự đồng bộ.' : ''}</p>
   ${KHO ? `<button class='nut dam' data-v='soMoi'>Tạo sổ mới từ đầu</button><a class='nut' style='text-decoration:none' href='#dongbo'>Nhập từ Excel hoặc khôi phục bản sao lưu</a>`
     : `<a class='nut dam' style='text-decoration:none' href='#dongbo'>${icon('dongbo')}Kết nối kho hoặc nhập dữ liệu</a><button class='nut' data-v='soMoi'>Tạo sổ mới từ đầu</button>`}
-  <button class='them' data-v='thuMau' data-x='dan'>${icon('nhap')}Tập ghi khoản đầu tiên</button><button class='them' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button><a class='them' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a></div>`;
+  <button class='them' data-v='hoc' data-x='tiep'>${icon('nhap')}Học cách dùng, 3 bài ngắn</button><button class='them' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button><a class='them' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a></div>`;
 const veThem = () => `<div class='the kin'>` + [['danhmuc', 'Tài khoản, khoản đầu tư, khoản nợ'], ['dongbo', 'Đồng bộ, nhập từ Excel, xuất file'], ['huongdan', 'Cách dùng từng phần của app']].map(([m, p]) =>
   `<a class='muc' href='#${m}'>${icon(iconTrang(m))}<span class='ten'>${TRANG.find((x) => x[0] === m)[1]}<small>${p}</small></span>${icon('toi')}</a>`).join('') + `</div><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
 // ---------- Trang Hướng dẫn ----------
@@ -1517,7 +1531,7 @@ const HUONG_DAN = [
   ]],
   ['Ghi hằng ngày', [
     ['nhap', 'Ghi một khoản chi', ['Gõ tắt được: <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', 'Ghi ngắn gọn để sau này dễ tìm.', '<b>Chi vào</b>: tiền tiêu vào việc gì.', '<b>Trả từ</b>: lấy tiền ở đâu.', '*Trên Mac, đang ở trang nào cũng bấm được nút <b>Ghi giao dịch</b> ở đầu menu. Được hoàn tiền thì ghi số âm vào đúng mục đã chi, ví dụ <b>-200k</b>.'],
-      () => hNhom(hDong(1, 'Số tiền', '50k', { lop: 'to' }), hDong(2, 'Nội dung', 'Đi chợ')) + hNhom(hDong(3, 'Chi vào', 'Ăn uống', { btGia: 'Ăn uống' }), hDong(4, 'Trả từ', 'Tiền mặt', { btGia: 'Tiền mặt' })), ['dan', 'Dẫn tôi từng bước']],
+      () => hNhom(hDong(1, 'Số tiền', '50k', { lop: 'to' }), hDong(2, 'Nội dung', 'Đi chợ')) + hNhom(hDong(3, 'Chi vào', 'Ăn uống', { btGia: 'Ăn uống' }), hDong(4, 'Trả từ', 'Tiền mặt', { btGia: 'Tiền mặt' })), ['2', 'Học bài 2 trên sổ tập', 'hoc']],
     ['Lương', 'Nhận lương, thưởng', ['Chọn loại <b>Nhận thu nhập chủ động</b>.', '<b>Nhận vào</b>: tài khoản nhận tiền.', '<b>Từ nguồn</b>: Lương, Thưởng hoặc nguồn khác.'],
       () => hNhom(hDong(0, 'Số tiền', '15tr', { lop: 'to' }), hDong(1, 'Loại', 'Nhận thu nhập chủ động')) + hNhom(hDong(2, 'Nhận vào', 'Thẻ ngân hàng', { btGia: 'Thẻ ngân hàng' }), hDong(3, 'Từ nguồn', 'Lương', { btGia: 'Lương' })), ['luong', 'Ghi thử trên sổ mẫu']],
     ['Thẻ tín dụng', 'Quẹt thẻ và trả nợ thẻ', ['Ghi như khoản chi bình thường, <b>Trả từ</b> chọn thẻ tín dụng. Chi tiêu tính ngay lúc quẹt.', 'Chọn loại <b>Chuyển tiền nội bộ</b>. <b>Chuyển đến</b> là thẻ tín dụng, <b>Chuyển từ</b> là thẻ ngân hàng. Không tính là chi tiêu lần nữa.'],
@@ -1632,7 +1646,7 @@ const veHuongDan = () => {
   const the = ([ten, ds], i) => `<div class='the hd' style='order:${i}'><h2>${ten}</h2>` + ds.map(([bt, hoi, buoc, hinh, thu], j) =>
     `<details data-hd='${i}.${j}' ${moHD === i + '.' + j ? 'open' : ''}><summary class='muc'>${icon(bt)}<span class='ten'>${hoi}</span>${icon('toi')}</summary><div class='hinh' aria-hidden='true'>${hinh()}</div><ol>${cacBuoc(buoc)}</ol>${nut(thu)}</details>`).join('') + `</div>`;
   const t = HUONG_DAN.map(the);
-  return `<div class='the moidung'><div><h2>Mới dùng lần đầu?</h2><p>App dẫn bạn ghi khoản chi đầu tiên, 5 bước, trên sổ mẫu.</p></div><button class='nut dam' data-v='thuMau' data-x='dan'>${icon('nhap')}Dẫn tôi từng bước</button></div>${theSoDo()}
+  return `${theKhoa()}${theSoDo()}
   <div class='doi cot2 theothutu'><div>${t[0]}${t[3]}</div><div>${t[1]}${t[2]}</div></div><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
 };
 // Mở mục này thì khép mục kia, và nhớ mục đang mở khi trang vẽ lại lúc đồng bộ
@@ -1641,7 +1655,7 @@ document.addEventListener('toggle', (e) => {
   if (!x) return;
   if (e.target.open) { moHD = x; document.querySelectorAll('.hd details[open]').forEach((d) => { if (d !== e.target) d.open = false; }); } else if (moHD === x) moHD = '';
 }, true);
-// ---------- Làm thử và dẫn từng bước: luôn chạy trên sổ mẫu, chỉ điền sẵn, không tự ghi ----------
+// ---------- Làm thử: luôn chạy trên sổ mẫu, chỉ điền sẵn, không tự ghi ----------
 // Mỗi ví dụ: các ô của F, rồi tên ở hai ô chọn. Tên lấy theo sổ do soMau() tạo.
 const THU = {
   luong: [{ loai: 'Nhận thu nhập chủ động', tien: '15tr', nd: 'lương tháng này' }, 'Nhận lương', 'Lương'],
@@ -1652,79 +1666,249 @@ const THU = {
 };
 const giaTri = (ds, ten) => { const x = ds.find((d) => d.ten === ten) || ds.find((d) => d.ten.endsWith(' ' + ten)) || ds.find((d) => d.ten.includes(ten)); return x ? cap(x.nhom, x.ten) : ''; };
 function lamThu(k) {
+  if (k === 'dan') return hoc(2); // link cũ
   if (!MAU) { giuNhap(); location.href = location.pathname + '?mau&thu=' + k + '#dongtien'; return; }
-  if (k !== 'dan' && !THU[k]) return;
-  F = F0(); nhapDo = null; dan = null;
-  if (k !== 'dan') {
-    const [f, no, co] = THU[k];
-    Object.assign(F, f, { chia: [], nguoi: '' });
-    const [dNo, dCo] = haiDs();
-    F.no = giaTri(dNo, no); F.co = giaTri(dCo, co);
-    F.chia = (f.chia || []).map(([ten, tien]) => ({ no: giaTri(dNo, ten), tien }));
-    if (f.nguoi) F.nguoi = giaTri(dsNguoi(), f.nguoi);
-  }
+  if (!THU[k]) return;
+  F = F0(); nhapDo = null;
+  const [f, no, co] = THU[k];
+  Object.assign(F, f, { chia: [], nguoi: '' });
+  const [dNo, dCo] = haiDs();
+  F.no = giaTri(dNo, no); F.co = giaTri(dCo, co);
+  F.chia = (f.chia || []).map(([ten, tien]) => ({ no: giaTri(dNo, ten), tien }));
+  if (f.nguoi) F.nguoi = giaTri(dsNguoi(), f.nguoi);
   if (dangO()[0] !== 'dongtien') history.pushState(null, '', '#dongtien');
   doiTrang(); window.scrollTo(0, 0);
-  if (k === 'dan') { dan = { buoc: 0, cu: new Set(S.gd.map((g) => g.id)) }; veDan(); } else bao('Đã điền sẵn ví dụ. Xem lại rồi bấm Ghi vào nhật ký.');
+  bao('Đã điền sẵn ví dụ. Xem lại rồi bấm Ghi vào nhật ký.');
 }
-// Mỗi bước: ô cần bấm, câu hỏi, lời giải thích, giá trị điền giúp nếu để trống
-const DAN_BUOC = [
-  ['tien', 'Hết bao nhiêu tiền?', 'Gõ số tiền vào ô này. Gõ tắt được: <b>50k</b> là 50 nghìn.', '50k'],
-  ['nd', 'Mua gì?', 'Ghi vài chữ để sau này dễ tìm, ví dụ <b>đi chợ</b>.', 'đi chợ'],
-  ['no', 'Tiền tiêu vào việc gì?', 'Chọn mục chi ở ô này, ví dụ <b>Ăn uống</b>.', 'Ăn uống'],
-  ['co', 'Lấy tiền ở đâu?', 'Chọn nơi trả tiền, ví dụ tiền mặt <b>Trong ví</b>.', 'Trong ví'],
-  ['ghi', 'Xem lại rồi ghi', 'Đủ thông tin rồi. Bấm <b>Ghi</b> để lưu vào nhật ký.']
+// ---------- Khóa học: làm trực tiếp trên sổ tập, làm đúng mới qua bước ----------
+// Mỗi bước: k là kiểu (xem: đọc rồi bấm Tiếp, go: gõ vào ô rồi bấm Tiếp, chon: chọn trong ô, bam: bấm vào chỗ sáng),
+// t tên bước, c lời dẫn, o chỗ cần sáng, duoc: đã làm đúng chưa, mau: giá trị cho nút Làm giúp tôi, sai: lời nhắc khi chưa đúng.
+// moc: trang của bước có thể mở lại từ đó (không dở ô nào), app lưu sổ tập ở các bước này.
+let dan = null; // { bai, buoc, moc: ba số tổng lúc vào bài, nhac }
+const VI = 'Tiền mặt [Trong ví]', NH = 'Thẻ ngân hàng [Tài khoản chính]', hep = () => window.innerWidth < 900;
+const hoCua = (e) => e && (e.closest('label') || e), oF = (k) => () => hoCua($((laTam() ? '.tamnd' : '.khungnhap') + ` [data-f=${k}]`)), oId = (id) => () => hoCua($('#' + id));
+const dongMoi = (loai) => S.gd.filter((g) => g.loai === loai).sort((a, b) => b.t - a.t)[0], oDong = (loai) => () => { const g = dongMoi(loai); return g && $(`#dsnk [data-v=suaGD][data-x='${g.id}']`); };
+const coTien = (v) => docTien(v) > 0, tienF = () => coTien(F.tien), NHAC_TIEN = 'Ô này cần một số tiền, ví dụ 50k hoặc 1,5tr.';
+const bTrang = (m, t, c) => ({ k: 'bam', t, c: () => (hep() && ['danhmuc', 'dongbo'].includes(m) ? 'Bấm <b>Thêm</b>, rồi bấm ' : 'Trong menu, bấm ') + `<b>${TRANG.find((x) => x[0] === m)[1]}</b>.${c || ''}`, duoc: () => dangO()[0] === m,
+  o: () => $(`main a.muc[href='#${m}']`) || [...document.querySelectorAll(`nav a[href='#${m}'], nav a[href='#them']`)].find((e) => e.offsetWidth), giup: () => { location.hash = m; } });
+const bGo = (k, t, c, mau, them) => Object.assign({ k: 'go', t, c, o: oF(k), mau, duoc: k === 'tien' ? tienF : () => !!F[k].trim(), sai: k === 'tien' ? NHAC_TIEN : 'Ô này còn trống, hãy gõ vài chữ.' }, them);
+const bChon = (k, t, c, ten) => ({ k: 'chon', t, c, o: oF(k), mau: ten, duoc: () => (k === 'loai' ? F.loai : tach(F[k])[1]) === ten, sai: `Chưa đúng. Ở bài này hãy chọn <b>${esc(ten)}</b>.` });
+const bGhi = (loai, c) => ({ k: 'bam', t: 'Ghi vào nhật ký', c, o: () => $('.khungnhap [data-v=ghi]'), vao: () => { dan.cu = S.gd.length; }, duoc: () => S.gd.length > dan.cu && !F.tien });
+const bTen = (ten, t, c) => ({ k: 'bam', t, c, moc: 'danhmuc', o: () => { const d = S.dm.find((x) => tenNhap(x) === ten); return d && $(`[data-v=suaDM][data-x='${d.id}']`); }, duoc: () => !!$('#kdTien') });
+const bLuu = (t, c, duoc) => ({ k: 'bam', t, c, o: () => $(".nen [data-i='0']"), duoc: () => !$('.nen') && duoc() });
+const coKD = (ten) => () => dongKD(ten).length > 0, tienKD = () => !!$('#kdTien') && coTien($('#kdTien').value);
+// Ba số tổng bây giờ, và đổi bao nhiêu so với lúc vào bài
+function bangKet(dau) {
+  const nay = baTong(S.gd), doi = nay.map((x, i) => x - dan.moc[i]), h = doi[2] > 0 ? 'giau' : doi[2] < 0 ? 'ngheo' : 'cho';
+  return `<div class='hinh'>${hNhom(...['Tổng tài sản', 'Tổng nợ', 'Tài sản ròng'].map((t, i) => hDong(0, t, so0(nay[i]), dau ? {} : { phu: doi[i] ? (doi[i] > 0 ? 'tăng ' : 'giảm ') + so0(Math.abs(doi[i])) : 'không đổi' })))}</div>` + (dau ? '' : `<p class='chusd'><i class='${h}'></i>${HUONG[h]}</p>`);
+}
+const BAI = [
+  { ten: 'Lập sổ', phu: 'Tạo tài khoản, nhập số tiền đang có và đang nợ', bt: 'danhmuc', buoc: [
+    { k: 'xem', t: 'Bài 1: Lập sổ', moc: 'dongtien', c: 'Hãy tưởng tượng bạn có ít tiền mặt, một tài khoản ngân hàng và đang nợ một thẻ tín dụng. Ta sẽ đưa cả ba vào sổ.<br><br>Đây là <b>sổ tập</b>, số liệu là giả. Sổ thật của bạn không bị đụng tới.' },
+    { k: 'bam', t: 'Tạo sổ', moc: 'dongtien', c: 'Sổ đang trống. Bấm <b>Tạo sổ mới từ đầu</b>.', o: () => $('main [data-v=soMoi]'), duoc: () => S.dm.length > 0 && dangO()[0] === 'danhmuc' },
+    bTen(VI, 'Tiền mặt của bạn', 'App đã tạo sẵn hai tên. Bấm vào <b>Trong ví</b> để nhập số tiền mặt đang có.'),
+    { k: 'go', t: 'Trong ví có bao nhiêu?', c: 'Gõ thử <b>2tr</b>. App hiểu <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', o: oId('kdTien'), mau: '2tr', duoc: tienKD, sai: NHAC_TIEN },
+    bLuu('Lưu lại', 'Số này gọi là <b>số khởi đầu</b>: số bạn có vào ngày bắt đầu ghi sổ. Bấm <b>Lưu</b>.', coKD(VI)),
+    bTen(NH, 'Tài khoản ngân hàng', 'Làm tương tự với <b>Tài khoản chính</b>. Bấm vào tên đó.'),
+    { k: 'go', t: 'Ngân hàng có bao nhiêu?', c: 'Gõ thử <b>20tr</b>.', o: oId('kdTien'), mau: '20tr', duoc: tienKD, sai: NHAC_TIEN },
+    bLuu('Lưu lại', 'Bấm <b>Lưu</b>.', coKD(NH)),
+    { k: 'bam', t: 'Thêm thẻ tín dụng', moc: 'danhmuc', c: 'Chưa có tên sẵn thì bấm <b>dấu cộng</b> để thêm. Thẻ tín dụng nằm ở phần <b>Nợ phải trả</b>, vì tiền quẹt thẻ là tiền mình nợ.', o: () => $("[data-v=themDM][data-x='NO|Thẻ tín dụng']"), duoc: () => !!$('#kdTien') },
+    { k: 'go', t: 'Đặt tên cho thẻ', c: 'Tên gì cũng được, miễn bạn dễ nhận ra. Gõ thử <b>Thẻ A</b>.', o: oId('tenMoi'), mau: 'Thẻ A', duoc: () => !!$('#tenMoi') && !loiTen('NO', 'Thẻ tín dụng', $('#tenMoi').value.trim()), sai: 'Gõ một cái tên, không dùng dấu ngoặc vuông.' },
+    { k: 'go', t: 'Đang nợ thẻ bao nhiêu?', c: 'Gõ thử <b>1,5tr</b>.', o: oId('kdTien'), mau: '1,5tr', duoc: tienKD, sai: NHAC_TIEN },
+    bLuu('Lưu lại', 'Bấm <b>Lưu</b>.', () => S.gd.some((g) => g.loai === 'Nợ khởi đầu')),
+    Object.assign(bTrang('quan', 'Xem kết quả', ' Trang này cho biết bạn đang có gì.'), { moc: 'danhmuc' }),
+    { k: 'xem', t: 'Tài sản ròng', moc: 'quan', c: '<b>Mọi thứ bạn có, trừ mọi thứ bạn nợ.</b> Số này tăng là bạn đang giàu lên.', o: () => $('main .the.tong') },
+    { k: 'xem', t: 'Xong bài 1', het: 1, c: () => bangKet(1) + 'Tiền mặt cộng ngân hàng là tổng tài sản. Trừ nợ thẻ thì ra tài sản ròng.' }
+  ] },
+  { ten: 'Ghi khoản chi', phu: 'Ghi, sửa, xóa, hoàn tác, tìm lại', bt: 'nhap', buoc: [
+    { k: 'xem', t: 'Bài 2: Ghi khoản chi', moc: 'dongtien', c: 'Bạn vừa đi chợ và trả bằng tiền mặt. Ta sẽ ghi khoản này, rồi tập sửa và xóa để sau này lỡ tay cũng không lo.' },
+    bTrang('dongtien', 'Mở trang Giao dịch', ' Mọi khoản thu chi đều ghi ở đây.'),
+    bGo('tien', 'Hết bao nhiêu tiền?', 'Gõ thử <b>50k</b>.', '50k', { moc: 'dongtien' }),
+    bGo('nd', 'Mua gì?', 'Ghi vài chữ để sau này dễ tìm. Gõ thử <b>đi chợ</b>.', 'đi chợ'),
+    bChon('no', 'Tiền tiêu vào việc gì?', 'Ở ô <b>Chi vào</b>, chọn <b>Ăn uống</b>.', 'Ăn uống'),
+    bChon('co', 'Lấy tiền ở đâu?', 'Ở ô <b>Trả từ</b>, chọn <b>Tiền mặt [Trong ví]</b>.', VI),
+    bGhi('Thanh toán chi tiêu', 'Đủ thông tin rồi. Bấm nút này để lưu.'),
+    { k: 'bam', t: 'Sửa khi ghi nhầm', moc: 'dongtien', c: 'Khoản vừa ghi nằm ở đây. Giả sử bạn nhớ nhầm số tiền, hãy <b>bấm vào dòng này</b> để mở ra sửa.', o: oDong('Thanh toán chi tiêu'), duoc: () => laTam() },
+    bGo('tien', 'Đổi số tiền', 'Xóa số cũ, gõ thử <b>65k</b>.', '65k', { duoc: () => tienF() && laTam() && docTien(F.tien) !== S.gd.find((g) => g.id === F.id).tien, sai: 'Gõ một số khác số cũ, ví dụ 65k.' }),
+    { k: 'bam', t: 'Lưu thay đổi', c: 'Bấm <b>Lưu</b>. Nếu đổi ý thì có nút Hủy ở bên trái.', o: () => $('.tamnd .dauhop [data-v=ghi]'), duoc: () => !laTam() },
+    { k: 'bam', t: 'Thử xóa', moc: 'dongtien', c: 'Số tiền đã đổi. Giờ thử xóa: <b>bấm vào dòng này</b> lần nữa.', o: oDong('Thanh toán chi tiêu'), duoc: () => laTam() },
+    { k: 'bam', t: 'Xóa giao dịch', c: 'Nút xóa nằm ở cuối. Cứ bấm, ta sẽ lấy lại ngay sau đó.', o: () => $('.tamnd [data-v=xoaGD]'), duoc: () => !laTam() && !dongMoi('Thanh toán chi tiêu') },
+    { k: 'bam', t: 'Lấy lại khoản vừa xóa', bao: 1, c: 'Sau mỗi lần ghi, sửa hoặc xóa, nút <b>Hoàn tác</b> hiện ra vài giây. Bấm vào đó.', o: () => $('#bao [data-v=nutBao]'), duoc: () => !!dongMoi('Thanh toán chi tiêu') },
+    { k: 'go', t: 'Tìm lại khoản cũ', moc: 'dongtien', c: 'Khoản đi chợ đã trở lại. Khi sổ dài ra, gõ vào ô này để tìm. Gõ thử <b>chợ</b>.', o: () => $('.tim'), mau: 'chợ', duoc: () => !!xem.tim.trim() && locGD().length > 0, sai: 'Chưa tìm thấy khoản nào. Gõ thử <b>chợ</b>.' },
+    { k: 'xem', t: 'Chỉ còn khoản cần tìm', c: 'Các khoản khác tạm ẩn đi. Xóa chữ trong ô tìm là hiện lại đủ.', o: oDong('Thanh toán chi tiêu') },
+    { k: 'xem', t: 'Xong bài 2', het: 1, moc: 'dongtien', vao: () => { xem.tim = ''; ve(); }, c: () => bangKet() + 'Chi tiêu là tiền rời khỏi túi và không quay lại, nên tài sản ròng giảm đúng bằng khoản chi.' }
+  ] },
+  { ten: 'Tiền vào', phu: 'Nhận lương, chuyển tiền giữa các tài khoản', bt: 'Lương', buoc: [
+    { k: 'xem', t: 'Bài 3: Tiền vào', moc: 'dongtien', c: 'Hôm nay có lương, rồi bạn rút một ít tiền mặt. Hai việc này nhìn giống nhau vì đều có tiền vào, nhưng khác hẳn nhau. Cùng xem nhé.' },
+    bTrang('dongtien', 'Mở trang Giao dịch'),
+    bGo('tien', 'Lương bao nhiêu?', 'Gõ thử <b>15tr</b>.', '15tr', { moc: 'dongtien' }),
+    bGo('nd', 'Ghi chú', 'Gõ thử <b>lương tháng này</b>.', 'lương tháng này'),
+    bChon('loai', 'Đổi loại giao dịch', 'App để sẵn là chi tiêu. Lần này tiền đi vào, nên chọn <b>Nhận thu nhập chủ động</b>.', 'Nhận thu nhập chủ động'),
+    bChon('no', 'Tiền về đâu?', 'Hai ô bên dưới đã đổi tên theo loại. Ở ô <b>Nhận vào</b>, chọn <b>Thẻ ngân hàng [Tài khoản chính]</b>.', NH),
+    bChon('co', 'Tiền từ đâu?', 'Ở ô <b>Từ nguồn</b>, chọn <b>Lương</b>.', 'Lương'),
+    bGhi('Nhận thu nhập chủ động', 'Bấm để ghi khoản lương.'),
+    { k: 'xem', t: 'Lương đã vào sổ', moc: 'dongtien', c: 'Khoản thu có dấu <b>+</b> phía trước. Tiếp theo, rút tiền mặt ở cây ATM.', o: oDong('Nhận thu nhập chủ động') },
+    bGo('tien', 'Rút bao nhiêu?', 'Gõ thử <b>1tr</b>.', '1tr', { moc: 'dongtien' }),
+    bGo('nd', 'Ghi chú', 'Gõ thử <b>rút tiền mặt</b>.', 'rút tiền mặt'),
+    bChon('loai', 'Đây không phải thu nhập', 'Tiền chỉ đi từ ngân hàng sang ví, đều là của bạn. Chọn <b>Chuyển tiền nội bộ</b>.', 'Chuyển tiền nội bộ'),
+    bChon('no', 'Chuyển đến đâu?', 'Ở ô <b>Chuyển đến</b>, chọn <b>Tiền mặt [Trong ví]</b>.', VI),
+    bChon('co', 'Chuyển từ đâu?', 'Ô <b>Chuyển từ</b> đã có sẵn <b>Tài khoản chính</b>, vì chỉ còn tài khoản này. Ô nào chỉ có một lựa chọn thì app chọn giúp.', NH),
+    bGhi('Chuyển tiền nội bộ', 'Bấm để ghi.'),
+    Object.assign(bTrang('quan', 'Xem kết quả'), { moc: 'dongtien' }),
+    { k: 'xem', t: 'Từng tài khoản còn bao nhiêu', moc: 'quan', c: 'Ví thêm phần vừa rút, ngân hàng bớt đúng chừng đó. App tự tính, bạn không phải sửa số dư.', o: () => $('#haicot .the') },
+    { k: 'xem', t: 'Xong bài 3', het: 1, c: () => bangKet() + 'Tài sản ròng chỉ tăng đúng bằng tiền lương. Rút tiền là chuyển chỗ nên không làm bạn giàu thêm hay nghèo đi.<br><br><b>Bạn đã đủ để ghi sổ hằng ngày.</b>' }
+  ] }
 ];
-let dan = null;
-const danO = () => {
-  if (dan.buoc === DAN_BUOC.length) { const g = S.gd.find((x) => !dan.cu.has(x.id)); return g && document.querySelector(`#dsnk [data-x='${g.id}']`); }
-  const k = DAN_BUOC[dan.buoc][0], e = $(k === 'ghi' ? '.khungnhap [data-v=ghi]' : `.khungnhap [data-f=${k}]`);
-  return e && (e.closest('label') || e);
-};
-function danThoi() { dan = null; document.body.classList.remove('dangdan'); document.querySelectorAll('.dan, .danvong, .danthe').forEach((e) => e.remove()); }
-// Ô nào để trống hoặc số tiền chưa đọc được thì điền giúp ví dụ, rồi sang bước sau
+// Sau khóa học: dẫn lập sổ thật khi sổ còn trống. Không có nút Làm giúp tôi, để số ví dụ không lọt vào sổ thật.
+const duocThat = () => { const e = $('#kdTien'); return !!e && (!e.value.trim() || docTien(e.value) >= 0); }, SAI_THAT = 'Số tiền chưa đúng, ví dụ 500k hoặc 1,5tr. Không có thì để trống.';
+const THAT = { ten: 'Lập sổ thật', buoc: [
+  { k: 'xem', t: 'Giờ là sổ thật của bạn', c: 'Từ đây, những gì bạn nhập được lưu lại. Chuẩn bị sẵn số tiền mặt và số dư ngân hàng hiện có nhé.' },
+  { k: 'bam', t: 'Tạo sổ', c: 'Bấm <b>Tạo sổ mới từ đầu</b>.', o: () => $('main [data-v=soMoi]'), duoc: () => S.dm.length > 0 && dangO()[0] === 'danhmuc' },
+  bTen(VI, 'Tiền mặt', 'Bấm vào <b>Trong ví</b>.'),
+  { k: 'go', t: 'Bạn đang có bao nhiêu tiền mặt?', c: 'Nhập số thật. Không có thì để trống.', o: oId('kdTien'), duoc: duocThat, sai: SAI_THAT },
+  bLuu('Lưu lại', 'Bấm <b>Lưu</b>.', () => true),
+  bTen(NH, 'Tài khoản ngân hàng', 'Bấm vào <b>Tài khoản chính</b>.'),
+  { k: 'go', t: 'Số dư ngân hàng hiện tại?', c: 'Mở app ngân hàng để xem số dư rồi nhập vào đây.', o: oId('kdTien'), duoc: duocThat, sai: SAI_THAT },
+  bLuu('Lưu lại', 'Bấm <b>Lưu</b>.', () => true),
+  { k: 'xem', t: 'Sổ đã sẵn sàng', c: 'Còn ngân hàng khác, thẻ tín dụng hay khoản vay thì bấm <b>dấu cộng</b> ở đúng dòng trong trang này. Từ giờ có khoản thu chi nào thì ghi ở trang <b>Giao dịch</b>.' }
+] };
+const baiNay = () => (dan.bai === 'that' ? THAT : BAI[dan.bai - 1]), buocNay = () => baiNay().buoc[dan.buoc];
+// Sổ tập lúc vào thẳng bài k mà chưa học bài trước: như thể đã làm theo đúng ví dụ
+function soTap(k) {
+  const so = soTrang(), t = Date.now() - 1000, KC = 'Không có', ngay = homNay();
+  if (k < 2) return so;
+  so.dm = [['TS', 'Tiền mặt', 'Trong ví'], ['TS', 'Thẻ ngân hàng', 'Tài khoản chính'], ['NO', 'Thẻ tín dụng', 'Thẻ A']].map(([ma, c3, c4], i) => ({ id: 'tap-dm' + i, ma, c3, c4, t }));
+  so.gd = [['số dư đầu kỳ', 'Tài sản khởi đầu', 2e6, 'Tiền', VI, KC, KC], ['số dư đầu kỳ', 'Tài sản khởi đầu', 2e7, 'Tiền', NH, KC, KC], ['số dư đầu kỳ', 'Nợ khởi đầu', 15e5, KC, KC, 'Thẻ tín dụng', 'Thẻ tín dụng [Thẻ A]']]
+    .concat(k > 2 ? [['đi chợ', 'Thanh toán chi tiêu', 65e3, 'Chi tiêu thiết yếu', 'Ăn uống', 'Tiền', VI]] : []).map(([nd, loai, tien, nhomNo, ctNo, nhomCo, ctCo], i) => ({ id: 'tap-gd' + i, ngay, nd, loai, tien, nhomNo, ctNo, nhomCo, ctCo, t: t + i }));
+  return so;
+}
+// mie2_hoc: { xong: các bài đã xong, bai, buoc: chỗ đang học, moc, so: sổ tập lúc đó }
+const tienDo = () => { const p = doc('mie2_hoc', {}); return Object.assign({ bai: 1, buoc: 0 }, p, { xong: Array.isArray(p.xong) ? p.xong : [] }); };
+const nhoHoc = (x) => { try { localStorage.setItem('mie2_hoc', JSON.stringify(Object.assign(tienDo(), x))); } catch (e) { /* máy hết chỗ thì thôi, chỉ mất chỗ đang học */ } };
+function hoc(k) {
+  const p = tienDo(), n = k === 'tiep' ? (BAI[p.bai - 1] ? p.bai : 1) : Number(k);
+  giuNhap(); location.href = location.pathname + '?mau&hoc=' + n + '#dongtien';
+}
+// Vào bài k trên sổ tập. Đang học dở bài này thì vào đúng bước đã lưu.
+function vaoBai(k) {
+  const p = tienDo(); k = BAI[k - 1] ? k : 1;
+  const tiep = p.bai === k && laSo(p.so), b = tiep && BAI[k - 1].buoc[p.buoc];
+  S = tiep ? p.so : soTap(k);
+  history.replaceState(null, '', location.pathname + '?mau&hoc=' + k + location.hash);
+  dan = { bai: k, buoc: 0, moc: p.buoc && tiep && p.moc || baTong(S.gd) };
+  denBuoc(b && b.moc ? p.buoc : 0, true);
+}
+// Sang bước n. lamMoi: dựng lại trang từ đầu, dùng khi vào bài hoặc khi lạc khỏi chỗ cần làm.
+function denBuoc(n, lamMoi) {
+  dan.buoc = n; dan.nhac = '';
+  const b = buocNay();
+  if (HOC && b.moc) nhoHoc({ bai: dan.bai, buoc: n, moc: dan.moc, so: S });
+  if (HOC && b.het) { const p = tienDo(); nhoHoc({ xong: [...new Set(p.xong.concat(dan.bai))], bai: dan.bai + 1, buoc: 0, moc: null, so: S }); }
+  if (lamMoi) {
+    document.querySelectorAll('.nen').forEach((e) => e.remove());
+    F = F0(); nhapDo = null; xem = xem0(); $('#bao').hidden = true;
+    history.replaceState(null, '', location.search + '#' + (b.moc || 'dongtien')); doiTrang();
+    if (!dan || dan.buoc !== n) return;
+  }
+  if (b.vao) b.vao();
+  if (b.k === 'bam' && b.duoc()) return denBuoc(n + 1);
+  veDan();
+}
+// Gọi sau mỗi lần trang vẽ lại, bấm hoặc chọn: làm đúng rồi thì sang bước sau
+function xetBuoc() {
+  if (!dan || !$('.danthe')) return;
+  const b = buocNay();
+  if (/bam|chon/.test(b.k) && dan.san !== dan.buoc && b.duoc()) return denBuoc(dan.buoc + 1);
+  datDan();
+}
 function danToi() {
   if (!dan) return;
-  const b = DAN_BUOC[dan.buoc];
-  if (!b) return danThoi();
-  if (b[0] === 'ghi') return ghi();
-  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const thieu = b[0] === 'tien' ? !(docTien(F.tien) > 0) : !F[b[0]].trim();
-  if (thieu) F[b[0]] = b[0] === 'no' ? giaTri(haiDs()[0], b[3]) : b[0] === 'co' ? giaTri(haiDs()[1], b[3]) : b[3];
-  dan.buoc++; ve(); veDan();
+  const b = buocNay(), e = document.activeElement;
+  if (b.k === 'go' && e && e.blur) e.blur();
+  if (b.duoc && !b.duoc()) { dan.nhac = b.sai || ''; return veDan(); }
+  if (dan.buoc < baiNay().buoc.length - 1) denBuoc(dan.buoc + 1); else danThoi();
 }
+// Làm giúp tôi: điền giá trị ví dụ như người dùng gõ, hoặc bấm đúng nút đang sáng
+function danGiup() {
+  const b = buocNay(), e = b.o && b.o();
+  if (b.giup) return b.giup();
+  if (!e) return;
+  if (b.k === 'bam') return e.click();
+  const o = e.matches('input, select') ? e : e.querySelector('input, select');
+  o.value = b.k === 'chon' ? ([...o.options].find((x) => x.value === b.mau || tach(x.value)[1] === b.mau) || {}).value : b.mau;
+  o.dispatchEvent(new Event('input', { bubbles: true })); o.dispatchEvent(new Event('change', { bubbles: true }));
+  if (b.k === 'go') danToi();
+}
+function goDan() { document.body.classList.remove('dangdan', 'danbao'); document.querySelectorAll('.dan, .danvong, .danthe').forEach((e) => e.remove()); }
+// Rời khóa học. Sổ tập thì về trang Hướng dẫn của sổ thật, chỗ đang học đã lưu sẵn.
+function danThoi() { dan = null; goDan(); $('#bao').hidden = true; if (HOC) location.href = location.pathname + '#huongdan'; }
 function veDan() {
-  const xong = dan.buoc === DAN_BUOC.length, b = DAN_BUOC[dan.buoc], giu = dan;
-  danThoi(); dan = giu; document.body.classList.add('dangdan');
-  document.body.insertAdjacentHTML('beforeend', `<div class='dan'></div><div class='danvong'></div><div class='danthe' role='dialog' aria-label='Dẫn từng bước'>` + (xong
-    ? `<h2>Xong, bạn đã biết ghi sổ</h2><p>Khoản vừa ghi nằm ở đây. Bấm vào dòng đó để sửa hoặc xóa. Đây là sổ mẫu nên không ảnh hưởng sổ của bạn.</p><div><button class='nut' data-v='thoatMau'>Về sổ của mình</button><button class='nut dam' data-v='danThoi'>Xong</button></div>`
-    : `<p class='phu'>Bước ${dan.buoc + 1} trên ${DAN_BUOC.length}</p><h2>${b[1]}</h2><p>${b[2]}${b[3] ? ' Để trống thì app điền giúp.' : ''}</p><div><button class='nut' data-v='danThoi'>Thôi</button><button class='nut dam' data-v='danToi'>${b[3] ? 'Tiếp' : 'Ghi'}</button></div>`) + `</div>`);
-  const o = danO();
-  if (o) o.scrollIntoView({ block: 'center' });
+  const b = buocNay(), n = baiNay().buoc.length, o = b.o && b.o(), nut = (v, chu, lop, x) => `<button class='${lop}' data-v='${v}' ${x ? `data-x='${x}'` : ''}>${chu}</button>`;
+  dan.san = b.k === 'chon' && b.duoc() ? dan.buoc : -1;
+  const sau = dan.bai === 'that' ? nut('danThoi', 'Xong', 'nut dam') : BAI[dan.bai] ? nut('danThoi', 'Nghỉ', 'nut') + nut('danBai', 'Học bài ' + (dan.bai + 1), 'nut dam', dan.bai + 1) : nut('danThoi', 'Về Hướng dẫn', 'nut') + nut('lapSo', 'Về sổ thật', 'nut dam');
+  const cuoi = dan.buoc === n - 1;
+  goDan(); document.body.classList.add('dangdan'); document.body.classList.toggle('danbao', !!b.bao);
+  document.body.insertAdjacentHTML('beforeend', `<div class='dan'></div><div class='danvong ${b.k === 'xem' ? 'chan' : ''}'></div><div class='danthe' role='dialog' aria-label='${baiNay().ten}'><div class='dandau'><span class='phu'>${dan.bai === 'that' ? 'Bước' : `Bài ${dan.bai}, bước`} ${dan.buoc + 1} trên ${n}</span>${cuoi ? '' : nut('danThoi', 'Thoát', 'them')}</div>
+    <i class='dantien'><b style='width:${Math.round(((dan.buoc + 1) / n) * 100)}%'></b></i><h2>${b.t}</h2><div class='danchu'>${typeof b.c === 'function' ? b.c() : b.c}</div>${dan.nhac ? `<div class='nhac' role='alert'>${dan.nhac}</div>` : ''}
+    <div class='dannut'>${cuoi ? sau : (b.k !== 'xem' && (b.mau || b.k === 'bam') && dan.bai !== 'that' && dan.san !== dan.buoc ? nut('danGiup', 'Làm giúp tôi', 'them') : '<span></span>') + (b.k === 'xem' || b.k === 'go' || dan.san === dan.buoc ? nut('danToi', dan.buoc ? 'Tiếp' : 'Bắt đầu', 'nut dam') : '')}</div></div>`);
+  if (o) cuonToi(o);
   datDan();
-  $('.danthe .dam').focus({ preventScroll: true });
+  // Hộp và tấm còn đang trượt lên thì vài nhịp sau mới đứng yên
+  [60, 180, 340].forEach((ms) => setTimeout(datDan, ms));
+  const cham = b.k === 'xem' || !o ? $('.dannut .dam') : o.matches('a, button') ? o : o.querySelector('input, select');
+  if (cham) { cham.focus({ preventScroll: true }); if (b.k === 'go' && cham.select && cham.value) cham.select(); }
 }
-// Đặt màn tối, khung sáng và thẻ giải thích theo chỗ của ô. Gọi lại khi cuộn, xoay máy hoặc trang vẽ lại.
+// Phần màn hình còn thấy được khi bàn phím iPhone đang mở
+const khungNhin = () => { const v = window.visualViewport; return v && v.scale === 1 ? [v.offsetTop, v.offsetTop + v.height] : [0, window.innerHeight]; };
+// Cuộn sao cho chỗ cần làm và thẻ dẫn cùng nằm gọn trên màn hình
+function cuonToi(o) {
+  if (o.closest('nav, #bao')) return;
+  if (o.closest('.nen, .tam')) return o.scrollIntoView({ block: 'nearest' });
+  const [tren, duoi] = khungNhin(), r = o.getBoundingClientRect(), can = Math.max(tren + 12, tren + (duoi - tren - r.height - 16 - $('.danthe').offsetHeight) / 2);
+  window.scrollBy(0, r.top - can);
+}
+// Đặt màn tối, khung sáng và thẻ dẫn theo chỗ của ô. Gọi lại khi cuộn, xoay máy hoặc trang vẽ lại.
+let henLac = null;
 function datDan() {
   if (!dan || !$('.danthe')) return;
-  if (dangO()[0] !== 'dongtien' || laTam()) return danThoi();
-  if (dan.buoc < DAN_BUOC.length && S.gd.some((g) => !dan.cu.has(g.id))) { dan.buoc = DAN_BUOC.length; return veDan(); }
-  const o = danO();
-  if (!o) return danThoi();
-  const r = o.getBoundingClientRect(), x = r.left - 6, y = r.top - 4, w = r.width + 12, h = r.height + 8, W = window.innerWidth, H = window.innerHeight, g = Math.min(18, h / 2), t = $('.danthe'), cao = t.offsetHeight, rong = t.offsetWidth;
+  const b = buocNay(), o = b.o && b.o(), W = window.innerWidth, H = window.innerHeight, [tren0, duoi0] = khungNhin(), t = $('.danthe'), cao = t.offsetHeight, rong = t.offsetWidth;
+  clearTimeout(henLac);
+  // Lạc khỏi chỗ cần làm (bấm Lùi của trình duyệt chẳng hạn): sổ tập thì quay lại mốc gần nhất, sổ thật thì thôi dẫn
+  if (b.o && !o) henLac = setTimeout(() => { if (!dan || b !== buocNay() || b.o()) return; if (!HOC) return danThoi(); const p = tienDo(); S = p.so; dan.moc = p.moc || dan.moc; denBuoc(p.buoc, true); }, 500);
+  $('.danvong').hidden = !o;
+  if (!o) { $('.dan').style.clipPath = ''; t.style.top = Math.max(tren0 + 8, (tren0 + duoi0 - cao) / 2) + 'px'; t.style.left = (W - rong) / 2 + 'px'; return; }
+  const r = o.getBoundingClientRect(), x = r.left - 6, y = r.top - 4, w = r.width + 12, h = r.height + 8, g = Math.min(18, h / 2);
   $('.dan').style.clipPath = `path(evenodd, 'M0 0H${W}V${H}H0ZM${x + g} ${y}h${w - 2 * g}a${g} ${g} 0 0 1 ${g} ${g}v${h - 2 * g}a${g} ${g} 0 0 1 ${-g} ${g}h${2 * g - w}a${g} ${g} 0 0 1 ${-g} ${-g}v${2 * g - h}a${g} ${g} 0 0 1 ${g} ${-g}Z')`;
   Object.assign($('.danvong').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   const duoi = y + h + 12, tren = y - 12 - cao;
-  t.style.top = Math.max(8, Math.min(duoi + cao <= H - 8 || tren < 8 ? duoi : tren, H - cao - 8)) + 'px';
+  t.style.top = Math.max(tren0 + 8, Math.min(duoi + cao <= duoi0 - 8 || tren < tren0 + 8 ? duoi : tren, duoi0 - cao - 8)) + 'px';
   t.style.left = Math.max(16, Math.min(x, W - rong - 16)) + 'px';
 }
-window.addEventListener('scroll', datDan, { passive: true });
+window.addEventListener('scroll', datDan, { passive: true, capture: true });
 window.addEventListener('resize', () => datDan());
+if (window.visualViewport) ['resize', 'scroll'].forEach((k) => window.visualViewport.addEventListener(k, () => datDan()));
+['click', 'change'].forEach((k) => document.addEventListener(k, (e) => {
+  if (!dan || e.target.closest('.danthe')) return;
+  const b = buocNay(), n = dan.buoc;
+  if (k === 'change' && b.k === 'chon') setTimeout(() => { if (dan && dan.buoc === n && !b.duoc()) { dan.nhac = b.sai; veDan(); } }, 0);
+  setTimeout(xetBuoc, 0);
+}));
+// Đang dẫn thì phím Tab chỉ đi trong chỗ sáng và thẻ dẫn, các phím tắt của app tạm nghỉ
 window.addEventListener('keydown', (e) => {
-  if (!dan) return;
-  if (e.key === 'Escape') { e.stopPropagation(); danThoi(); }
-  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.f && !e.isComposing) { e.preventDefault(); e.stopPropagation(); danToi(); }
+  if (!dan || !$('.danthe')) return;
+  const b = buocNay(), o = b.o && b.k !== 'xem' && b.o();
+  if (e.key === 'Tab') {
+    const ds = [...(o ? (o.matches('a, button') ? [o] : o.querySelectorAll('input, select')) : []), ...document.querySelectorAll('.danthe button')], i = ds.indexOf(document.activeElement);
+    e.preventDefault(); e.stopPropagation(); ds[(i + (e.shiftKey ? -1 : 1) + ds.length) % ds.length].focus({ preventScroll: true });
+  } else if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); danToi(); }
+  else if (e.key === 'Escape' || ((e.metaKey || e.ctrlKey) && /^[fz]$/i.test(e.key))) e.stopPropagation();
 }, true);
+// Thẻ khóa học ở đầu trang Hướng dẫn
+function theKhoa() {
+  const p = tienDo(), dang = BAI[p.bai - 1] && (p.buoc > 0 || p.xong.length), het = BAI.every((_, i) => p.xong.includes(i + 1));
+  return `<div class='the khoahoc'><div class='moidung'><div><h2>Học trực tiếp trên app</h2><p>App chỉ từng chỗ, bạn làm theo. Mọi thứ nằm trong sổ tập với số liệu giả, không đụng tới sổ của bạn.</p></div><button class='nut dam' data-v='${het && !dang ? 'lapSo' : 'hoc'}' data-x='tiep'>${het && !dang ? 'Về sổ thật' : icon('nhap') + (dang ? 'Học tiếp bài ' + p.bai : 'Bắt đầu học')}</button></div>` +
+    BAI.map((b, i) => { const xong = p.xong.includes(i + 1), giua = p.bai === i + 1 && p.buoc > 0; return `<button class='muc' data-v='hoc' data-x='${i + 1}'>${icon(b.bt)}<span class='ten'>Bài ${i + 1}. ${b.ten}<small>${b.phu}</small></span><span class='phu'>${giua ? 'Đang học' : xong ? 'Đã học' : ''}</span>${icon('toi')}</button>`; }).join('') + `</div>`;
+}
 function dsThang() {
   const m = S.gd.filter((g) => ngayDung(g.ngay)).map((g) => g.ngay.slice(0, 7)).concat(thangNay(), S.kyDau).sort(), ra = [];
   for (let i = soThang(m[m.length - 1]); i >= soThang(m[0]); i--) ra.push(tuSo(i));
@@ -2575,7 +2759,8 @@ const VIEC = {
   boChia: (i) => { F.chia.splice(Number(i), 1); ve(); },
   ghi: () => ghi(), luuNo, ketNoi, traKy, khopSoDu, xoaHet,
   soDo: (k) => chonSD(k),
-  thuMau: (x) => lamThu(x), danToi, danThoi,
+  thuMau: (x) => lamThu(x), danToi, danThoi, danGiup, hoc, danBai: (k) => vaoBai(Number(k)),
+  lapSo: () => { location.href = location.pathname + '?lapso#dongtien'; },
   xemMau: () => { location.href = location.pathname + '?mau#quan'; },
   thoatMau: () => { location.href = location.pathname; },
   chepMau: () => navigator.clipboard.writeText(location.origin + location.pathname + '?mau#quan').then(() => bao('Đã chép link. Người mở chỉ thấy dữ liệu mẫu.'), () => bao('Không chép được. Thêm ?mau vào cuối địa chỉ app.')),
@@ -2714,6 +2899,7 @@ function doiTrang() {
   if (dangO()[0] !== 'no') N = null;
   ve(); window.scrollTo(0, 0);
   if (location.hash === '#nhatky' && $('#dsnk')) $('#dsnk').scrollIntoView();
+  if (dan && $('.danthe')) { const b = buocNay(), o = b.o && b.o(); if (o) cuonToi(o); datDan(); }
 }
 // Chạm lại mục đang mở thì về đầu trang
 $('nav').addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && a.hash === location.hash) window.scrollTo(0, 0); });
@@ -2731,9 +2917,15 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 const conDo = !MAU && layNhapDo();
 $('#daiMau').hidden = !MAU;
+if (HOC) $('#daiMau span').textContent = 'Sổ tập, số liệu giả';
 ve();
 if (conDo && dangO()[0] === 'dongtien') bao('Còn phần đang nhập dở lần trước.', 'Bỏ', () => { F = F0(); ve(); });
 if (MAU) { const x = new URLSearchParams(location.search).get('thu'); if (x) { history.replaceState(null, '', location.pathname + '?mau#dongtien'); lamThu(x); } }
+if (HOC) vaoBai(Number(new URLSearchParams(location.search).get('hoc')));
+else if (new URLSearchParams(location.search).has('lapso')) {
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (!KHO && !S.gd.length && !S.dm.length) { dan = { bai: 'that', buoc: 0 }; denBuoc(0); } else bao('Đây là sổ thật của bạn.');
+}
 dongBo();
 moKhoAnh().then(() => { veMau(); if (anhCho().length) henDongBo(); });
 </script>
