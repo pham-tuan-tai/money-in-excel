@@ -64,7 +64,11 @@ h3 { font-size: var(--c16); font-weight: 400; }
 #mau.loi { color: var(--am); font-weight: 600; }
 main { padding: 0 16px; }
 #daiMau:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 16px 0; padding: 2px 8px 2px 16px; border-radius: 22px; background: var(--vang); color: var(--am); font-size: var(--c14); }
-#daiMau button { min-height: 40px; padding: 0 10px; color: var(--vua); font-weight: 600; }
+#daiMau button, #daiTin button { min-height: 40px; padding: 0 10px; color: var(--vua); font-weight: 600; }
+#daiTin:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 16px 0; padding: 2px 8px 2px 16px; border-radius: 22px; background: var(--nen); color: var(--ten); font-size: var(--c14); }
+#daiTin div { display: flex; flex: none; }
+:root main #daiTin { margin: 14px 0; }
+#daiTin button.sau { color: var(--mo); font-weight: 400; }
 nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: var(--menu); display: flex; padding: 4px 0 env(safe-area-inset-bottom); }
 nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; font-size: var(--c12); color: var(--mo); text-decoration: none; }
 nav a svg.i { width: 56px; height: 32px; padding: 4px 0; border-radius: 16px; }
@@ -255,7 +259,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   #khung { padding: 0 0 40px 96px; }
   header, main { max-width: 1344px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; }
   header { padding-top: 26px; }
-  #daiMau:not([hidden]) { max-width: 1280px; margin: 16px max(32px, calc((100% - 1280px) / 2)) 0; }
+  #daiMau:not([hidden]), #daiTin:not([hidden]) { max-width: 1280px; margin: 16px max(32px, calc((100% - 1280px) / 2)) 0; }
   h1 { font-size: var(--c36); }
   nav { right: auto; top: 0; width: 96px; flex-direction: column; padding: 20px 0; gap: 6px; overflow-y: auto; }
   nav a, nav a.rong { display: flex; flex: none; padding: 6px 2px; }
@@ -355,7 +359,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root .nut:not(.dam) { background: var(--remenu); border-color: transparent; color: var(--ten); }
 :root .nut.do { color: var(--am); }
 :root .nut:active, :root .them:active, :root .doan button:active, :root .chonthang button:active { opacity: .6; }
-:root .ve, :root .them, :root #daiMau button { color: var(--xanhxam); }
+:root .ve, :root .them, :root #daiMau button, :root #daiTin button:not(.sau) { color: var(--xanhxam); }
 :root th, :root .khoan .dau { border-bottom-color: var(--ke); }
 :root tr.nam td { border-top-color: var(--mo); }
 :root .chia, :root .khung, :root .dsanh button, :root .goiy { border-color: var(--ke); }
@@ -384,7 +388,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root .chi { color: var(--ten) !important; }
 :root .lon { font-size: min(var(--c36), 10.5vw); }
 :root .muc > svg.i:last-child { color: var(--mo); }
-:root #daiMau button { min-height: 44px; }
+:root #daiMau button, :root #daiTin button { min-height: 44px; }
 :root .doan button { position: relative; }
 :root .doan button::after { content: ''; position: absolute; inset: -3px 0; }
 :root .vien::after { content: none; }
@@ -542,7 +546,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   :root nav .ghimoi { border-radius: 10px; }
   :root .the, :root .hop, :root .tamnd { border-radius: 14px; }
   :root .the .muc:hover { border-radius: 0; }
-  :root .gon .cum, :root .nhac, :root #daiMau, :root #bao, :root .khung, :root .dsanh button { border-radius: 10px; }
+  :root .gon .cum, :root .nhac, :root #daiMau, :root #daiTin, :root #bao, :root .khung, :root .dsanh button { border-radius: 10px; }
   :root .nut:where(:not(.ghimoi)), :root .khungnhap .nut, :root .dauhop .nut { border-radius: 9px; }
   :root .nut:not(.dam):not(.do) { font-weight: 400; }
   :root label.o input, :root label.o select, :root label.o textarea { border-color: var(--vienmenu); border-radius: 8px; }
@@ -719,6 +723,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 <body>
 <div id='khung'>
 <div id='daiMau' hidden><span>Đang xem dữ liệu mẫu</span><button data-v='thoatMau'>Thoát</button></div>
+<div id='daiTin' role='status' hidden></div>
 <header><h1></h1><div id='mau' role='status'></div><button class='hoitrang' data-v='gioiNay' aria-label='Giới thiệu trang này' title='Giới thiệu trang này'></button><button class='sangtoi' data-v='doiMau'></button></header>
 <div id='thanh' aria-hidden='true'></div>
 <main></main>
@@ -1130,13 +1135,13 @@ const MAU_ICON = Object.fromEntries([
   ['xam', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // Màu ô của trang, việc và số tổng
-const MAU_VIEC = { dongtien: 'duong', quan: 'tim', baocao: 'cam', no: 'do', danhmuc: 'ngoc', nhap: 'duong', khop: 'xanhla', troi: 'cam', manhinh: 'duong', tai: 'xanhla', dongbo: 'troi', canh: 'do', tongTS: 'duong', tongNo: 'do', thu: 'xanhla', chi: 'cam', lich: 'duong', hetNo: 'xanhla', canbang: 'cam' };
+const MAU_VIEC = { dongtien: 'duong', quan: 'tim', baocao: 'cam', no: 'do', danhmuc: 'ngoc', nhap: 'duong', khop: 'xanhla', troi: 'cam', manhinh: 'duong', chiase: 'tim', tai: 'xanhla', dongbo: 'troi', canh: 'do', tongTS: 'duong', tongNo: 'do', thu: 'xanhla', chi: 'cam', lich: 'duong', hetNo: 'xanhla', canbang: 'cam' };
 // icon: nét trần, lấy màu của chữ; riêng loại cấp 3 thì luôn nằm trong ô màu. vuong: hình trắng trong ô vuông màu, dùng cho trang, việc và số tổng
 const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24' aria-hidden='true'${mau ? ` style='--o:var(--o-${mau})'` : ''}><path d='${ICON[t] || ICON['Không rõ']}'/></svg>`;
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '8.5', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '8.6', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const hai = (n) => String(n).padStart(2, '0');
 const isoNgay = (d) => d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate());
@@ -1609,7 +1614,7 @@ function ve() {
   chiaCac([...document.querySelectorAll('.cuon.cuoi')]);
   veGap(); vuaCot(); veHD(); veConLai(); giuNhap();
   const chip = $('.vien .chon'); if (chip) chip.parentNode.scrollLeft = chip.offsetLeft - 60;
-  veMau(); xetCuon(); xetBuoc();
+  veMau(); veTin(); xetCuon(); xetBuoc();
 }
 // Các bảng tháng trên một trang có cột rộng bằng nhau, vuốt ngang một bảng thì các bảng kia đi theo
 function chiaCac(ds) {
@@ -1651,12 +1656,12 @@ function veNeuRanh() {
   if ((e && $('main').contains(e) && /INPUT|SELECT|TEXTAREA/.test(e.tagName)) || $('.nen') || $('.tam')) return veMau();
   ve();
 }
-const veBatDau = () => `<div class='the hep'><h2>Bắt đầu</h2><p>Sổ đang trống.${KHO ? ' Máy này đã kết nối kho, ghi gì cũng tự đồng bộ.' : ''}</p>
+const veBatDau = () => veThemApp() + `<div class='the hep'><h2>Bắt đầu</h2><p>Sổ đang trống.${KHO ? ' Máy này đã kết nối kho, ghi gì cũng tự đồng bộ.' : ''}</p>
   ${KHO ? `<button class='nut dam' data-v='soMoi'>Tạo sổ mới từ đầu</button><a class='nut' style='text-decoration:none' href='#dongbo'>Nhập từ Excel hoặc khôi phục bản sao lưu</a>`
     : `<a class='nut dam' style='text-decoration:none' href='#dongbo'>${icon('dongbo')}Kết nối kho hoặc nhập dữ liệu</a><button class='nut' data-v='soMoi'>Tạo sổ mới từ đầu</button>`}
   <button class='them' data-v='hoc' data-x='tiep'>${icon('nhap')}Học cách dùng, ${BAI.length} bài ngắn</button><button class='them' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button><a class='them' href='#huongdan'>${icon('huongdan')}Hướng dẫn sử dụng</a></div>`;
 const veThem = () => `<div class='the kin'>` + [['danhmuc', 'Tài khoản, khoản đầu tư, khoản nợ'], ['dongbo', 'Đồng bộ, nhập từ Excel, xuất file'], ['huongdan', 'Cách dùng từng phần của app']].map(([m, p]) =>
-  `<a class='muc' href='#${m}'>${vuong(iconTrang(m))}<span class='ten'>${TRANG.find((x) => x[0] === m)[1]}<small>${p}</small></span>${icon('toi')}</a>`).join('') + `</div><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
+  `<a class='muc' href='#${m}'>${vuong(iconTrang(m))}<span class='ten'>${TRANG.find((x) => x[0] === m)[1]}<small>${p}</small></span>${icon('toi')}</a>`).join('') + `<button class='muc' data-v='chiaApp'>${vuong('chiase')}<span class='ten'>Chia sẻ app<small>Gửi link cho bạn bè, không kèm sổ của bạn</small></span>${icon('toi')}</button></div><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
 // ---------- Trang Hướng dẫn ----------
 // Các mảnh ghép hình minh họa. Số liệu hư cấu, số trong vòng tròn khớp với bước bên dưới.
 const soBuoc = (n) => (n ? `<span class='sobuoc'>${n}</span>` : '');
@@ -1672,6 +1677,8 @@ const HUONG_DAN = [
       () => hNut(1, 'quan', 'Xem dữ liệu mẫu') + hNut(2, '', '<span>Đang xem dữ liệu mẫu</span><b>Thoát</b>', 'vang'), ['', 'Xem dữ liệu mẫu', 'xemMau', 'quan']],
     ['manhinh', 'Đưa app ra màn hình chính', ['iPhone: mở link bằng Safari, bấm nút <b>Chia sẻ</b>.', 'Chọn <b>Thêm vào MH chính</b>.', 'Mac: mở bằng Safari, vào menu <b>Tệp</b>, chọn <b>Thêm vào Dock</b>.', '*Nên làm trước khi nhập liệu, rồi luôn mở app từ biểu tượng đó. App ở màn hình chính và app trong Safari giữ hai sổ riêng.'],
       () => hTen(0, 'Trên iPhone') + hNhom(hDong(1, 'Chia sẻ', '', { btGia: 'chiase', lop: 'nutcon' }), hDong(2, 'Thêm vào MH chính', '', { btGia: 'cong', lop: 'nutcon' })) + hTen(0, 'Trên Mac') + hNhom(hDong(3, 'Tệp', 'Thêm vào Dock')) + hMay(['app', 'Money in Flow', 'Mở app từ hình này'])],
+    ['chiase', 'Chia sẻ app cho bạn bè', ['Vào <b>Hướng dẫn</b>, bấm <b>Chia sẻ app</b> ở cuối trang. Trên iPhone còn có ở trang <b>Thêm</b>.', 'Gửi link qua Zalo hoặc Tin nhắn.', 'Bạn của bạn mở bằng Safari, thêm app vào màn hình chính rồi mới nhập.', '*Link không kèm sổ. Mỗi người một sổ riêng, không ai thấy của ai.', '*Khi app có bản mới, máy nào cũng hiện dòng <b>Có bản mới</b>, bấm <b>Cập nhật</b> là xong. Sổ giữ nguyên.'],
+      () => hNut(1, 'chiase', 'Chia sẻ app') + hMay(['app', 'Money in Flow', 'Mỗi người một sổ']), ['', 'Chia sẻ app', 'chiaApp', 'chiase']],
     ['troi', 'Đổi sáng và tối', 'gt', 'sang'],
     ['danhmuc', 'Tạo tài khoản và khoản nợ', 'tra', 'them'],
     ['Tiền mặt', 'Nhập số dư ban đầu', 'tra', 'sodu']
@@ -1783,7 +1790,7 @@ const veHuongDan = () => {
     `<details data-hd='${i}.${j}' ${moHD === i + '.' + j ? 'open' : ''}><summary class='muc'>${vuong(bt)}<span class='ten'>${hoi}</span>${icon('toi')}</summary><div class='hinh' aria-hidden='true'>${hinh()}</div><ol>${cacBuoc(buoc)}</ol>${nut(thu)}</details>`).join('') + `</div>`;
   const t = HUONG_DAN.map(the);
   return `${theKhoa()}${theSoDo()}
-  <div class='doi cot2 theothutu'><div>${t[0]}${t[3]}</div><div>${t[1]}${t[2]}</div></div><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
+  <div class='doi cot2 theothutu'><div>${t[0]}${t[3]}</div><div>${t[1]}${t[2]}</div></div><button class='them' data-v='chiaApp'>${icon('chiase')}Chia sẻ app</button><button class='them' data-v='chepHD'>${icon('dan')}Chép link hướng dẫn</button><p class='phu'>Money in Flow ${PHIEN_BAN}</p>`;
 };
 // Mở mục này thì khép mục kia, và nhớ mục đang mở khi trang vẽ lại lúc đồng bộ
 document.addEventListener('toggle', (e) => {
@@ -2208,8 +2215,9 @@ function danGiup() {
 }
 function goDan() { document.body.classList.remove('dangdan', 'danbao'); document.querySelectorAll('.dan, .danvong, .danmui, .danthe').forEach((e) => e.remove()); }
 // Rời khóa học. Sổ tập thì về trang Hướng dẫn của sổ thật, chỗ đang học đã lưu sẵn.
-function danThoi() { const ve1 = dan && trenTap(); dan = null; goDan(); $('#bao').hidden = true; if (ve1) location.href = location.pathname + '#huongdan'; }
+function danThoi() { const ve1 = dan && trenTap(); dan = null; goDan(); veTin(); $('#bao').hidden = true; if (ve1) location.href = location.pathname + '#huongdan'; }
 function veDan() {
+  veTin();
   const b = buocNay(), n = baiNay().buoc.length, o = b.o && b.o(), nut = (v, chu, lop, x) => `<button class='${lop}' data-v='${v}' ${x ? `data-x='${x}'` : ''}>${chu}</button>`;
   dan.san = b.k === 'chon' && b.duoc() ? dan.buoc : -1;
   const sau = dan.kieu === 'that' || dan.kieu === 'gt' ? '<span></span>' + nut('danThoi', 'Xong', 'nut dam') : dan.kieu === 'tra' ? nut('hoc', 'Học cả bài ' + dan.bai, 'nut', dan.bai) + nut('danThoi', 'Xong', 'nut dam')
@@ -2977,7 +2985,7 @@ function veDuLieu() {
     <div class='the dsgt ${coSo ? '' : 'ngang'}' ${o(6, 6)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
     <div class='the dsgt' ${o(4, 2)}><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
       <label class='o gian'>Dán vào đây<textarea id='dan' placeholder='Dán dữ liệu'></textarea></label><button class='nut' data-v='docDan'>${icon('dan')}Đọc phần vừa dán</button></div>
-    <div class='the dsgt' ${o(2, 5)}><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
+    <div class='the dsgt' ${o(2, 5)}><h2>Xuất và sao lưu</h2><p>Mỗi tháng nên xuất một lần, để luôn có bản riêng ngoài app.${saoLuuCu().luc ? ` Lần sao lưu gần nhất từ máy này: ${vnNgay(isoNgay(new Date(saoLuuCu().luc)))}.` : ''}</p>${xuat}<button class='nut' data-v='saoLuu'>${icon('tai')}Sao lưu toàn bộ sổ</button>
       <label class='nut'>${icon('dongbo')}Khôi phục từ bản sao lưu<input type='file' id='tep' accept='.json,application/json' style='display:none'></label></div>
     ${coSo ? `<div class='the dsgt' ${o(7, 7)}><h2>Bắt đầu lại từ đầu</h2><p>Xóa hết giao dịch, danh mục và thông tin vay, ở máy này và trên kho.</p><button class='nut do' data-v='xoaHet'>${icon('xoa')}Xóa hết dữ liệu</button></div>` : ''}</div>` + cuoi;
 }
@@ -3106,6 +3114,67 @@ async function nhanDan(chu) {
   const ten = themTenThieu(s.them);
   s.them.forEach((g) => sua('gd', Object.assign({ id: maMoi() }, g)));
   luu(); ve(); bao(`Đã thêm ${s.them.length} dòng` + (i === 1 ? `, xóa ${s.thua.length} dòng` : '') + (ten ? `, thêm ${ten} tên vào danh mục` : '') + '.');
+}
+// ---------- Báo bản mới, nhắc sao lưu, chia sẻ app ----------
+// Lấy lại chính trang app rồi so số bản. sw.js cất luôn trang vừa lấy, nên bấm Cập nhật là có bản mới ngay.
+let banMoi = '', hoanMoi = '', lucXemBan = 0;
+const daiTin = $('#daiTin');
+const moiHon = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] !== y[0] ? x[0] > y[0] : (x[1] || 0) > (y[1] || 0); };
+async function xemBanMoi() {
+  if (MAU || !/^http/.test(location.protocol) || navigator.onLine === false || Date.now() - lucXemBan < 600000) return;
+  lucXemBan = Date.now();
+  try {
+    const p = await fetch('./', { cache: 'no-cache', signal: hanGio(30000) }), b = p.ok && (await p.text()).match(/PHIEN_BAN = '(\d+(?:\.\d+)?)'/);
+    if (b && moiHon(b[1], PHIEN_BAN)) { banMoi = b[1]; veTin(); }
+  } catch (e) { lucXemBan = 0; }
+}
+// Chỉ nhắc sao lưu khi chưa kết nối kho. Lần sao lưu cuối và hạn nhắc lại nhớ ở mie2_saoluu của máy, không ghi vào sổ.
+const NGAY_MS = 864e5, saoLuuCu = () => (MAU ? {} : doc('mie2_saoluu', {}));
+const ghiSaoLuu = (x) => { if (!MAU) try { localStorage.setItem('mie2_saoluu', JSON.stringify(Object.assign(saoLuuCu(), x))); } catch (e) { /* máy hết chỗ, đã báo ở luuMay */ } };
+function canSaoLuu() {
+  if (MAU || KHO || !S.gd.length) return '';
+  const { luc = 0, hoan = 0 } = saoLuuCu(), nay = Date.now(), dau = S.gd.reduce((m, g) => Math.min(m, g.t || nay), nay), ngay = Math.floor((nay - Math.max(luc, dau)) / NGAY_MS);
+  return ngay < 30 || nay < hoan ? '' : luc > dau ? `Đã ${ngay} ngày chưa sao lưu sổ` : 'Bạn chưa sao lưu sổ lần nào';
+}
+function veTin() {
+  const sl = banMoi && banMoi !== hoanMoi ? '' : canSaoLuu(), co = !dan && (sl || (banMoi && banMoi !== hoanMoi));
+  const moi = !co ? '' : `<span>${sl || 'Có bản mới ' + banMoi}</span><div><button class='sau' data-v='deSau' data-x='${sl ? 'sl' : 'moi'}'>Để sau</button><button data-v='${sl ? 'saoLuu' : 'capNhat'}'>${sl ? 'Sao lưu' : 'Cập nhật'}</button></div>`;
+  if (daiTin.innerHTML !== moi) daiTin.innerHTML = moi;
+  daiTin.hidden = !co;
+  // iPhone nhỏ: dải ở đầu trang mà đẩy nút ghi xuống dưới menu thì chuyển xuống dưới khung nhập
+  const dau = $('header'), khung = $('main .khungnhap');
+  if (dau.previousElementSibling !== daiTin) dau.before(daiTin);
+  if (!co || !khung || window.innerWidth >= 900) return;
+  const nut = khung.querySelector('[data-v=ghi]');
+  if (nut && nut.getBoundingClientRect().bottom + window.scrollY > $('nav').getBoundingClientRect().top) khung.after(daiTin);
+}
+// Khung nhập đang dở đã nhớ trong máy và hiện lại sau khi tải trang. Thông tin vay thì không, nên hỏi trước.
+async function capNhat() {
+  if (N && !(await chac('Cập nhật ngay?', 'Nếu đang sửa thông tin vay thì hãy bấm lưu trước, phần chưa lưu sẽ mất.', 'Cập nhật'))) return;
+  try { sessionStorage.setItem('mie2_vuamoi', PHIEN_BAN); } catch (e) { /* chỉ mất câu báo đã cập nhật */ }
+  location.reload();
+}
+const diaChiApp = () => location.origin + location.pathname;
+async function chiaApp() {
+  const chep = () => navigator.clipboard.writeText(diaChiApp()).then(() => bao('Đã chép link app.'), () => bao('Không chép được. Hãy chép địa chỉ trên trình duyệt.'));
+  if (!navigator.share) return chep();
+  try { await navigator.share({ title: 'Money in Flow', text: 'App ghi chép tiền bạc Money in Flow. Sổ nằm trong máy của bạn.', url: diaChiApp() }); } catch (e) { if (e.name !== 'AbortError') return chep(); }
+}
+// Người mới mở link trong trình duyệt: app ở màn hình chính giữ sổ riêng, nên phải thêm trước rồi mới nhập
+const daThem = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function kieuMay() {
+  const u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+  if (ios) return /Zalo|FBAN|FBAV|Instagram|Line\//i.test(u) || !/Safari\//.test(u) ? 'trongapp' : 'iphone';
+  return /Macintosh/.test(u) && /Version\/.+Safari\//.test(u) ? 'mac' : '';
+}
+function veThemApp() {
+  const k = MAU || KHO || daThem() ? '' : kieuMay();
+  if (!k) return '';
+  const hang = (...b) => `<div class='hinh'>${hNhom(...b)}</div>`, nut = { lop: 'nutcon' };
+  if (k === 'trongapp') return `<div class='the hep themapp'><h2>Mở bằng Safari trước</h2><p>Link đang mở trong một app khác, nhập ở đây dễ bị mất. Bấm nút ba chấm ở góc màn hình rồi chọn mở bằng trình duyệt, hoặc chép link rồi dán vào Safari.</p><button class='nut' data-v='chepApp'>${icon('dan')}Chép link</button></div>`;
+  return `<div class='the hep themapp'><h2>${k === 'mac' ? 'Thêm app vào Dock trước' : 'Thêm app vào màn hình chính trước'}</h2><p>App mở từ ${k === 'mac' ? 'Dock' : 'màn hình chính'} giữ sổ riêng với Safari. Thêm trước rồi hãy nhập, để không phải nhập lại.</p>` +
+    (k === 'mac' ? hang(hDong(1, 'Tệp, trên thanh menu'), hDong(2, 'Thêm vào Dock', '', nut)) : hang(hDong(1, 'Chia sẻ', '', { btGia: 'chiase', ...nut }), hDong(2, 'Thêm vào MH chính', '', { btGia: 'cong', ...nut }))) +
+    `<p class='phu'>${k === 'mac' ? '' : 'Không thấy nút Chia sẻ thì bấm nút ba chấm trước. '}Xong thì mở app từ biểu tượng mới.</p></div>`;
 }
 // ---------- Xuất file ----------
 function taiFile(ten, blob) {
@@ -3253,7 +3322,13 @@ const VIEC = {
   xoaThu: async () => { const ds = S.gd.filter(laThu); if (!(await chac('Xóa dòng thử?', `Xóa ${ds.length} dòng bắt đầu bằng “thử:”. Số dư đầu kỳ và các dòng khác giữ nguyên.`, 'Xóa'))) return; ds.forEach((g) => bo('gd', g.id)); luu(); ve(); bao('Đã xóa ' + ds.length + ' dòng thử.', 'Hoàn tác', () => { ds.forEach((g) => sua('gd', g)); luu(); ve(); }); },
   docDan: () => nhanDan($('#dan').value),
   xuatExcel: () => taiFile('money-in-flow-' + (MAU ? 'mau-' : '') + homNay() + '.xlsx', xuatExcel()),
-  saoLuu: () => taiFile('money-in-flow-' + homNay() + '.json', new Blob([thanhChu(S)], { type: 'application/json' }))
+  saoLuu: async () => {
+    const xong = await taiFile('money-in-flow-' + homNay() + '.json', new Blob([thanhChu(S)], { type: 'application/json' }));
+    if (xong !== false) { ghiSaoLuu({ luc: Date.now(), hoan: 0 }); veTin(); }
+    return xong;
+  },
+  capNhat, chiaApp, chepApp: () => navigator.clipboard.writeText(diaChiApp()).then(() => bao('Đã chép link. Dán vào Safari để mở.'), () => bao('Không chép được. Hãy chép địa chỉ trên trình duyệt.')),
+  deSau: (x) => { if (x === 'sl') ghiSaoLuu({ hoan: Date.now() + 7 * NGAY_MS }); else hoanMoi = banMoi; veTin(); }
 };
 document.addEventListener('click', (e) => { if (e.target.classList.contains('tam')) return VIEC.huySua(); const b = e.target.closest('[data-v]'); if (b) VIEC[b.dataset.v](b.dataset.x, b); });
 document.addEventListener('input', (e) => {
@@ -3321,10 +3396,10 @@ window.addEventListener('online', dongBo);
 mayToi.addEventListener('change', veNutMau);
 // Rời app thì gửi ngay phần chưa gửi, quay lại thì xem đã sang ngày mới chưa rồi đồng bộ
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { sangNgay(); return dongBo(); }
+  if (!document.hidden) { sangNgay(); xemBanMoi(); veTin(); return dongBo(); }
   if (chuaGui() || anhCho().length) { clearTimeout(hen); dongBo(); }
 });
-setInterval(() => { if (!document.hidden) { sangNgay(); dongBo(); } }, 120000);
+setInterval(() => { if (!document.hidden) { sangNgay(); xemBanMoi(); dongBo(); } }, 120000);
 let rongCu = window.innerWidth;
 window.addEventListener('resize', () => { if (window.innerWidth !== rongCu) { rongCu = window.innerWidth; veNeuRanh(); } });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
@@ -3343,6 +3418,8 @@ else if (new URLSearchParams(location.search).has('lapso')) {
   history.replaceState(null, '', location.pathname + '?mau' + location.hash); gioiThieu(k);
 }
 dongBo();
+try { const cu = sessionStorage.getItem('mie2_vuamoi'); sessionStorage.removeItem('mie2_vuamoi'); if (cu && moiHon(PHIEN_BAN, cu)) bao('Đã cập nhật lên bản ' + PHIEN_BAN + '.'); } catch (e) { /* máy chặn lưu */ }
+setTimeout(xemBanMoi, 5000);
 moKhoAnh().then(() => { veMau(); if (anhCho().length) henDongBo(); });
 </script>
 </body>
