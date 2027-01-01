@@ -1125,7 +1125,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '8.0', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '8.1', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const hai = (n) => String(n).padStart(2, '0');
 const isoNgay = (d) => d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate());
@@ -1159,20 +1159,42 @@ const soTrang = () => ({ v: 2, ten: '', kyDau: thangNay(), t: 0, dm: [], no: [],
 const MAU = new URLSearchParams(location.search).has('mau');
 // Thêm &hoc=số bài thì là sổ tập của khóa học: bắt đầu trống, cũng chỉ nằm trong bộ nhớ. Tiến độ học giữ riêng ở mie2_hoc.
 const HOC = MAU && new URLSearchParams(location.search).has('hoc');
-// 18 tháng tính lùi từ hôm nay. Số ngẫu nhiên có hạt giống cố định nên lần nào mở cũng giống nhau.
+// Hóa đơn của sổ mẫu: mã ảnh, rồi { ten, ngay, tra, ds: [món, số lượng, đơn giá] }. Ảnh chỉ vẽ khi mở xem (veHoaDon). Cửa hàng đều hư cấu.
+const HD_MAU = { 'mau-hoadon': { ten: 'QUÁN CƠM MẪU', gio: 12, tra: 'Chuyển khoản', ds: [['Cơm phần', 4, 95000], ['Canh chua', 1, 120000], ['Rau xào', 1, 60000], ['Trà đá', 4, 10000]] } };
+// Cửa hàng hư cấu: tên trên hóa đơn, giờ mua, số món nhiều nhất mỗi lần, các món và đơn giá
+const TIEM_MAU = {
+  sieu: ['SIÊU THỊ MẪU', 18, 7, [['Gạo thơm 5kg', 165e3], ['Thịt heo 500g', 74e3], ['Cá phi lê 400g', 89e3], ['Sữa tươi lốc 4', 36e3], ['Trứng gà hộp 10', 34e3], ['Rau cải 500g', 18e3], ['Trái cây 1kg', 65e3], ['Dầu ăn 1 lít', 52e3], ['Mì gói', 5e3], ['Sữa chua lốc 4', 28e3], ['Đậu hũ', 12e3], ['Nước mắm', 46e3]]],
+  cafe: ['CÀ PHÊ MẪU', 8, 2, [['Cà phê sữa', 32e3], ['Cà phê đen', 27e3], ['Bánh mì trứng', 28e3], ['Trà đào', 39e3], ['Bánh ngọt', 35e3]]],
+  nhahang: ['NHÀ HÀNG MẪU', 19, 5, [['Lẩu nấm', 320e3], ['Gỏi cuốn', 65e3], ['Cá kho', 145e3], ['Cơm trắng', 15e3], ['Rau xào', 55e3], ['Nước ép', 42e3], ['Gà nướng', 210e3]]],
+  xang: ['CÂY XĂNG MẪU', 17, 1, [['Xăng (lít)', 22e3]]],
+  thuoc: ['NHÀ THUỐC MẪU', 19, 3, [['Vitamin C', 85e3], ['Nước muối sinh lý', 12e3], ['Khẩu trang hộp', 45e3], ['Thuốc ho', 38e3], ['Băng cá nhân', 22e3]]],
+  giadung: ['ĐỒ GIA DỤNG MẪU', 16, 4, [['Nước giặt 3kg', 189e3], ['Nước rửa chén', 32e3], ['Khăn giấy', 24e3], ['Bóng đèn', 48e3], ['Hộp đựng đồ', 75e3], ['Túi rác', 19e3]]],
+  sach: ['NHÀ SÁCH MẪU', 15, 3, [['Sách kỹ năng', 98e3], ['Sổ tay', 35e3], ['Bút bi', 6e3], ['Sách tiếng Anh', 145e3]]],
+  banh: ['TIỆM BÁNH MẪU', 17, 3, [['Bánh mì bơ', 22e3], ['Bánh su kem', 15e3], ['Bánh bông lan', 45e3]]],
+  quanao: ['THỜI TRANG MẪU', 20, 2, [['Áo thun', 189e3], ['Quần tây', 420e3], ['Áo sơ mi', 350e3], ['Vớ', 25e3]]]
+};
+// Việc hằng ngày: [độ hay gặp, nội dung, loại, trả bằng, tiệm hoặc [từ, đến, tròn đến]]. Trả bằng: v tiền mặt, t tài khoản chi tiêu, d ví điện tử, c thẻ tín dụng.
+const VIEC_MAU = [
+  [13, 'cà phê|cà phê sáng|cà phê với bạn', 'Ăn uống', 'vdt', 'cafe'], [14, 'ăn sáng|bún bò|phở sáng|bánh mì', 'Ăn uống', 'vt', [25e3, 6e4, 5e3]], [18, 'cơm trưa|bún trưa|ăn trưa', 'Ăn uống', 'vtd', [4e4, 95e3, 5e3]],
+  [12, 'đi chợ', 'Ăn uống', 'vt', [8e4, 26e4, 5e3]], [7, 'đi siêu thị', 'Ăn uống', 'c', 'sieu'], [6, 'trà sữa|ăn vặt|chè', 'Ăn uống', 'dv', [25e3, 7e4, 1e3]], [3, 'ăn tối cùng gia đình|ăn tối với bạn', 'Ăn uống', 'c', 'nhahang'],
+  [3, 'mua bánh', 'Ăn uống', 'vd', 'banh'], [6, 'đổ xăng', 'Đi lại', 'vt', 'xang'], [7, 'gọi xe', 'Đi lại', 'd', [28e3, 95e3, 1e3]], [5, 'gửi xe', 'Đi lại', 'v', [5e3, 15e3, 5e3]],
+  [3, 'mua thuốc', 'Sức khỏe', 'vt', 'thuoc'], [3, 'đồ dùng trong nhà', 'Không gian sống', 'tc', 'giadung'], [2, 'mua sách', 'Sự nghiệp', 'tc', 'sach'], [2, 'mua quần áo', 'Ngoại hình', 'c', 'quanao'],
+  [1, 'cắt tóc', 'Ngoại hình', 'v', [8e4, 15e4, 1e4]], [2, 'xem phim|đi chơi cuối tuần', 'Giải trí', 'cd', [12e4, 32e4, 1e4]], [2, 'đồ dùng cho bé', 'Gia đình', 'tc', [12e4, 38e4, 1e3]], [1, 'quà sinh nhật bạn|góp quỹ từ thiện', 'Cho tặng', 't', [1e5, 4e5, 5e4]]
+];
+// 6 tháng tính lùi từ hôm nay, khoảng 600 giao dịch. Số ngẫu nhiên có hạt giống cố định nên trong cùng một ngày mở lúc nào cũng giống nhau.
 function soMau() {
-  const nay = homNay(), M = Array.from({ length: 18 }, (_, i) => congThang(nay.slice(0, 7), i - 17)), so = Object.assign(soTrang(), { ten: 'Dữ liệu mẫu', kyDau: M[0] });
+  const nay = homNay(), M = Array.from({ length: 6 }, (_, i) => congThang(nay.slice(0, 7), i - 5)), so = Object.assign(soTrang(), { ten: 'Dữ liệu mẫu', kyDau: M[0] });
   let hat = 20;
-  const ngau = (a, b, tron) => { hat = (hat * 16807) % 2147483647; return Math.round((a + (hat / 2147483647) * (b - a)) / tron) * tron; };
+  const ngau = (a, b, tron) => { hat = (hat * 16807) % 2147483647; return Math.round((a + (hat / 2147483647) * (b - a)) / tron) * tron; }, boc = (ds) => ds[ngau(0, ds.length - 1, 1)];
   so.dm = [['TS', 'Tiền mặt', 'Trong ví'], ['TS', 'Thẻ ngân hàng', 'Nhận lương'], ['TS', 'Thẻ ngân hàng', 'Chi tiêu'], ['TS', 'Ví điện tử', 'Ví A'], ['TS', 'Tiền cho mượn', 'Đồng nghiệp'],
     ['TS', 'Tiền gửi tiết kiệm', 'Sổ 12 tháng'], ['TS', 'Chứng khoán', 'Quỹ chỉ số'], ['TS', 'Bất động sản', 'Căn hộ'], ['TS', 'Vàng và đồ quý', 'Vàng nhẫn'],
     ['NO', 'Thẻ tín dụng', 'Thẻ A'], ['NO', 'Vay thế chấp', 'Căn hộ'], ['NO', 'Vay tín chấp', 'Mua xe'], ['NO', 'Mượn người quen', 'Chị họ']].map(([ma, c3, c4], i) => ({ id: 'mau-d' + i, t: 1, ma, c3, c4 }));
   const [vi, luong, tk, dienTu, choMuon, tietKiem, quy, nha, vang, the, vayNha, vayXe, chiHo] = so.dm.map((d) => [KHUNG.find((k) => k[0] === d.ma && k[3].includes(d.c3))[2], tenNhap(d)]);
   const KC = ['Không có', 'Không có'], chi = (c3) => [KHUNG.find((k) => k[0] === 'CT' && k[3].includes(c3))[2], c3], thu = (c3) => ['Thu nhập chủ động', c3], CHI = 'Thanh toán chi tiêu', CHUYEN = 'Chuyển tiền nội bộ';
   so.no = [
-    { ten: vayNha[1], loai: 'Vay thế chấp', kh: DAN, vay: 12e8, gn: congThang(M[0], -24) + '-05', lai: 0.085, dh: congThang(M[0], 216) + '-05', tra: {} },
-    { ten: vayXe[1], loai: 'Vay tín chấp', kh: DAN, vay: 6e7, gn: M[3] + '-10', lai: 0.12, dh: congThang(M[3], 24) + '-10', tra: {} },
-    { ten: chiHo[1], loai: 'Mượn', kh: LH, vay: 3e7, gn: M[8] + '-15', lai: 0, dh: '', tra: { [M[13]]: 1e7, [congThang(M[17], 2)]: 1e7, [congThang(M[17], 5)]: 1e7 } }
+    { ten: vayNha[1], loai: 'Vay thế chấp', kh: DAN, vay: 12e8, gn: congThang(M[5], -41) + '-05', lai: 0.085, dh: congThang(M[5], 199) + '-05', tra: {} },
+    { ten: vayXe[1], loai: 'Vay tín chấp', kh: DAN, vay: 6e7, gn: congThang(M[5], -14) + '-10', lai: 0.12, dh: congThang(M[5], 10) + '-10', tra: {} },
+    { ten: chiHo[1], loai: 'Mượn', kh: LH, vay: 3e7, gn: M[1] + '-15', lai: 0, dh: '', tra: { [M[4]]: 1e7, [congThang(M[5], 2)]: 1e7, [congThang(M[5], 5)]: 1e7 } }
   ].map((n, i) => Object.assign({ id: 'mau-n' + i, t: 1, ky: null, daTra: 0 }, n));
   const lich = so.no.map((n) => lichNo(n, so.kyDau));
   const ghiMau = (m, ngay, nd, loai, tien, no, co, them) => { const d = m + '-' + hai(ngay); if (d <= nay && tien) so.gd.push(Object.assign({ id: 'mau-g' + so.gd.length, t: so.gd.length + 1, ngay: d, nd, loai, tien, nhomNo: no[0], ctNo: no[1], nhomCo: co[0], ctCo: co[1] }, them)); };
@@ -1182,65 +1204,134 @@ function soMau() {
     ghiMau(m, ngay, nd + ' (1/2): gốc', 'Trả nợ', goc, no, luong, { nhom });
     ghiMau(m, ngay, nd + ' (2/2): lãi', CHI, lai, chi('Lãi vay'), luong, { nhom, noLai: no[1] });
   };
-  [[vi, 3e6], [luong, 65e6], [tk, 12e6], [dienTu, 1e6], [tietKiem, 1e8], [quy, 4e7], [nha, 24e8], [vang, 3e7]].forEach(([x, tien]) => ghiMau(M[0], 1, 'số dư đầu kỳ', 'Tài sản khởi đầu', tien, x, KC));
+  // Mua ở một tiệm: bốc vài món, cộng lại thành số tiền. Trả về các món để in lên hóa đơn.
+  const muaO = (tiem) => {
+    const [, , nhieu, mon] = TIEM_MAU[tiem], con = mon.slice(), ds = [];
+    if (tiem === 'xang') return [[mon[0][0], ngau(25, 45, 5) / 10, mon[0][1]]];
+    for (let k = ngau(Math.ceil(nhieu / 2), nhieu, 1); k > 0; k--) { const [t, g] = con.splice(ngau(0, con.length - 1, 1), 1)[0]; ds.push([t, g < 4e4 ? ngau(1, 3, 1) : 1, g]); }
+    return ds;
+  };
+  const cong = (ds) => ds.reduce((s, x) => s + x[1] * x[2], 0), mua = [], TRA = { v: [vi, 'Tiền mặt'], t: [tk, 'Chuyển khoản'], d: [dienTu, 'Ví điện tử'], c: [the, 'Thẻ tín dụng'] };
+  const giuHD = (id, tiem, ngay, tra, ds) => { HD_MAU[id] = { ten: TIEM_MAU[tiem] ? TIEM_MAU[tiem][0] : tiem, gio: TIEM_MAU[tiem] ? TIEM_MAU[tiem][1] : 9, ngay, tra, ds }; return { hd: [id] }; };
+  const dayVi = M[4] + '-27', TONG_VIEC = VIEC_MAU.reduce((s, x) => s + x[0], 0);
+  const motViec = (m, ngay) => {
+    let k = ngau(1, TONG_VIEC, 1); const [, nd, loai, cach, gia] = VIEC_MAU.find((x) => (k -= x[0]) <= 0), d = m + '-' + hai(ngay), mon = typeof gia === 'string' ? muaO(gia) : null, tien = mon ? cong(mon) : ngau(...gia);
+    // Hết tiền mặt hay hết ví thì chuyển khoản
+    let tra = boc([...cach]); if ((tra === 'v' || tra === 'd') && ((tra === 'd' && d >= dayVi) || soDu(so.gd, TRA[tra][0][1], d) < tien)) tra = 't';
+    const truoc = so.gd.length; ghiMau(m, ngay, boc(nd.split('|')), CHI, tien, chi(loai), TRA[tra][0]);
+    if (mon && so.gd.length > truoc) mua.push([so.gd[truoc], gia, TRA[tra][1], mon]);
+  };
+  [[vi, 2e6], [luong, 65e6], [tk, 12e6], [dienTu, 5e5], [tietKiem, 1e8], [quy, 4e7], [nha, 24e8], [vang, 3e7]].forEach(([x, tien]) => ghiMau(M[0], 1, 'số dư đầu kỳ', 'Tài sản khởi đầu', tien, x, KC));
   ghiMau(M[0], 1, 'số dư đầu kỳ', 'Nợ khởi đầu', 45e5, KC, the);
-  ghiMau(M[0], 1, 'số dư đầu kỳ', 'Nợ khởi đầu', Math.round(lich[0][0].du), KC, vayNha);
+  [vayNha, vayXe].forEach((x, i) => ghiMau(M[0], 1, 'số dư đầu kỳ', 'Nợ khởi đầu', Math.round(lich[i][0].du), KC, x));
+  // Việc hằng ngày chia đều cho đủ khoảng 600 dòng, dù hôm nay là ngày nào trong tháng
+  const soNgay = Math.round((new Date(nay) - new Date(M[0] + '-01')) / 864e5) + 1, moiNgay = (600 - 24 - (soNgay / 30.5) * 23) / soNgay; let du = 0;
   M.forEach((m, i) => {
-    const thang = m.slice(5), noThe = -soDu(so.gd, the[1], congThang(m, -1) + '-31');
-    ghiMau(m, 1, 'lương tháng ' + vnThang(congThang(m, -1)), 'Nhận thu nhập chủ động', i < 9 ? 36e6 : 4e7, luong, thu('Lương'));
-    if (thang === '01') ghiMau(m, 1, 'thưởng cuối năm', 'Nhận thu nhập chủ động', 45e6, luong, thu('Thưởng'));
-    if (i % 3 === 1) ghiMau(m, 1, 'làm thêm cuối tuần', 'Nhận thu nhập chủ động', ngau(3e6, 6e6, 5e5), tk, thu('Làm thêm'));
-    ghiMau(m, 1, 'chuyển sang tài khoản chi tiêu', CHUYEN, 5e6, tk, luong);
-    ghiMau(m, 2, 'rút tiền mặt', CHUYEN, 21e5, vi, tk);
-    if (i < 16) ghiMau(m, 2, 'nạp ví', CHUYEN, 5e5, dienTu, tk);
-    ghiMau(m, 3, 'tiền điện', CHI, ngau(7e5, 14e5, 1e3), chi('Không gian sống'), tk);
+    ghiMau(m, 1, 'lương tháng ' + vnThang(congThang(m, -1)), 'Nhận thu nhập chủ động', i < 2 ? 38e6 : 4e7, luong, thu('Lương'));
+    if (i % 3 === 2) ghiMau(m, 15, 'thưởng quý', 'Nhận thu nhập chủ động', 12e6, luong, thu('Thưởng'));
+    if (i % 3 === 1) ghiMau(m, 9, 'làm thêm cuối tuần', 'Nhận thu nhập chủ động', ngau(3e6, 6e6, 5e5), tk, thu('Làm thêm'));
+    ghiMau(m, 1, 'chuyển sang tài khoản chi tiêu', CHUYEN, 9e6, tk, luong);
+    [2, 10, 18, 26].forEach((n) => ghiMau(m, n, 'rút tiền mặt', CHUYEN, 6e5, vi, tk));
+    if (i < 4) [2, 16].forEach((n) => ghiMau(m, n, 'nạp ví', CHUYEN, 5e5, dienTu, tk));
+    const kwh = ngau(290, 460, 1), T = vnThang(congThang(m, -1));
+    ghiMau(m, 3, 'tiền điện', CHI, kwh * 2600, chi('Không gian sống'), tk, i % 2 ? giuHD('mau-dien' + i, 'ĐIỆN LỰC MẪU', m + '-03', 'Chuyển khoản', [['Điện tháng ' + T + ' (kWh)', kwh, 2600]]) : {});
     ghiMau(m, 3, 'phí quản lý, nước, mạng', CHI, 85e4, chi('Không gian sống'), tk);
-    ghiMau(m, 4, 'trả nợ thẻ', CHUYEN, noThe, the, luong);
+    ghiMau(m, 4, 'trả nợ thẻ', CHUYEN, -soDu(so.gd, the[1], congThang(m, -1) + '-31'), the, luong);
     // Một tháng trả thiếu, để thấy phần đối chiếu nhắc
-    traGop(m, 5, 0, vayNha, i === 15 ? 2e6 : 0);
-    ghiMau(m, 6, 'cà phê sáng', CHI, ngau(2e5, 35e4, 5e3), chi('Ăn uống'), vi);
-    ghiMau(m, 7, 'xăng xe', CHI, ngau(35e4, 6e5, 1e4), chi('Đi lại'), vi);
-    ghiMau(m, 7, 'đi siêu thị', CHI, ngau(18e5, 26e5, 1e3), chi('Ăn uống'), the);
-    ghiMau(m, 8, 'mua chứng chỉ quỹ', 'Tăng vốn đầu tư', 5e6, quy, luong);
-    if (i > 5) ghiMau(m, 8, 'gửi thêm tiết kiệm', 'Tăng vốn đầu tư', 4e6, tietKiem, luong);
-    ghiMau(m, 9, 'xem phim', CHI, ngau(2e5, 4e5, 1e4), chi('Giải trí'), the);
-    if (i > 3) traGop(m, 10, 1, vayXe, 0);
+    traGop(m, 5, 0, vayNha, i === 3 ? 2e6 : 0);
+    traGop(m, 10, 1, vayXe, 0);
+    ghiMau(m, 6, 'cước điện thoại', CHI, 15e4, chi('Không gian sống'), i < 5 ? dienTu : tk);
+    ghiMau(m, 7, 'thuê bao nghe nhạc', CHI, 59e3, chi('Giải trí'), the);
+    ghiMau(m, 8, 'mua chứng chỉ quỹ', 'Tăng vốn đầu tư', 4e6, quy, luong);
+    ghiMau(m, 8, 'gửi thêm tiết kiệm', 'Tăng vốn đầu tư', 3e6, tietKiem, luong);
     ghiMau(m, 12, 'gửi ba mẹ', CHI, 2e6, chi('Gia đình'), luong);
-    ghiMau(m, 14, 'đi chợ', CHI, ngau(9e5, 15e5, 1e4), chi('Ăn uống'), vi);
-    ghiMau(m, 16, 'gọi xe', CHI, ngau(2e5, 45e4, 1e3), chi('Đi lại'), dienTu);
-    ghiMau(m, 18, 'đi siêu thị', CHI, ngau(15e5, 24e5, 1e3), chi('Ăn uống'), the);
-    if (i % 2) ghiMau(m, 19, 'mua quần áo', CHI, ngau(5e5, 15e5, 1e4), chi('Ngoại hình'), the);
-    if (i % 4 === 2) ghiMau(m, 20, 'khám răng', CHI, ngau(5e5, 12e5, 5e4), chi('Sức khỏe'), tk);
-    if (i % 5 === 3) ghiMau(m, 21, 'khóa học trực tuyến', CHI, 12e5, chi('Sự nghiệp'), the);
-    ghiMau(m, 22, 'ăn tối cùng gia đình', CHI, ngau(6e5, 11e5, 1e4), chi('Ăn uống'), the);
+    ghiMau(m, 25, 'phí tin nhắn ngân hàng', CHI, 11e3, chi('Dịch vụ tài chính'), tk);
     const lai = ngau(-9e5, 16e5, 1e4);
     if (lai > 0) ghiMau(m, 28, 'quỹ tăng giá', 'Ghi nhận lãi đầu tư', lai, quy, ['Lãi đầu tư', 'Chứng khoán']); else ghiMau(m, 28, 'quỹ giảm giá', 'Ghi nhận lỗ đầu tư', -lai, ['Lỗ đầu tư', 'Chứng khoán'], quy);
-    if (thang === '07') ghiMau(m, 24, 'đi biển', CHI, 85e5, chi('Du lịch'), the);
-    if (thang === '12') ghiMau(m, 24, 'bảo hiểm sức khỏe', CHI, 36e5, chi('Phí bảo hiểm'), tk);
+    const cuoiThang = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
+    for (let n = 1; n <= cuoiThang && m + '-' + hai(n) <= nay; n++) for (du += moiNgay; du >= 1; du--) motViec(m, n);
   });
   // Các tình huống riêng
-  ghiMau(M[3], 10, 'vay mua xe', 'Vay nợ', 6e7, luong, vayXe);
-  ghiMau(M[3], 11, 'mua xe máy', CHI, 58e6, chi('Đi lại'), luong);
-  ghiMau(M[8], 15, 'mượn sửa nhà', 'Vay nợ', 3e7, luong, chiHo);
-  ghiMau(M[8], 17, 'sửa nhà', CHI, 34e6, chi('Không gian sống'), luong);
-  ghiMau(M[13], 15, 'trả chị họ đợt 1', 'Trả nợ', 1e7, chiHo, luong);
-  ghiMau(M[6], 20, 'mua vàng', 'Tăng vốn đầu tư', 8e6, vang, luong);
-  ghiMau(M[11], 26, 'lãi sổ tiết kiệm', 'Ghi nhận lãi đầu tư', 52e5, tietKiem, ['Lãi đầu tư', 'Tiền gửi tiết kiệm']);
-  ghiMau(M[12], 20, 'rút bớt quỹ', 'Rút vốn đầu tư', 1e7, luong, quy);
-  ghiMau(M[14], 25, 'trả lại áo, được hoàn tiền', CHI, -45e4, chi('Ngoại hình'), the);
-  [['Ăn uống', 21e5], ['Không gian sống', 64e4], ['Ngoại hình', 38e4]].forEach(([c, tien], i) => ghiMau(M[16], 11, `siêu thị cuối tuần (${i + 1}/3)`, CHI, tien, chi(c), the, { nhom: 'mau-chia' }));
-  ghiMau(M[16], 13, 'ăn trưa cả nhóm (1/2): phần của mình', CHI, 15e4, chi('Ăn uống'), tk, { nhom: 'mau-chung', hd: ['mau-hoadon'] });
-  ghiMau(M[16], 13, 'ăn trưa cả nhóm (2/2): phần trả hộ', 'Cho mượn', 45e4, choMuon, tk, { nhom: 'mau-chung', hd: ['mau-hoadon'] });
-  ghiMau(M[16], 15, 'đồng nghiệp trả lại', 'Nhận lại tiền cho mượn', 3e5, tk, choMuon);
-  ghiMau(M[16], 20, 'vé xem kịch (1/2): được trả hộ', 'Nhận thu nhập chủ động', 5e5, tk, thu('Quà tặng'), { nhom: 'mau-nha' });
-  ghiMau(M[16], 20, 'vé xem kịch (2/2): phần của mình', CHI, 5e5, chi('Giải trí'), tk, { nhom: 'mau-nha' });
+  ghiMau(M[1], 15, 'mượn sửa nhà', 'Vay nợ', 3e7, luong, chiHo);
+  ghiMau(M[1], 17, 'sửa nhà', CHI, 34e6, chi('Không gian sống'), luong);
+  ghiMau(M[4], 15, 'trả chị họ đợt 1', 'Trả nợ', 1e7, chiHo, luong);
+  ghiMau(M[1], 24, 'bảo hiểm sức khỏe', CHI, 36e5, chi('Phí bảo hiểm'), tk);
+  ghiMau(M[2], 20, 'mua vàng', 'Tăng vốn đầu tư', 8e6, vang, luong);
+  ghiMau(M[2], 24, 'đi biển', CHI, 65e5, chi('Du lịch'), the);
+  ghiMau(M[3], 20, 'rút bớt quỹ', 'Rút vốn đầu tư', 1e7, luong, quy);
+  ghiMau(M[3], 22, 'khám răng', CHI, 8e5, chi('Sức khỏe'), tk, giuHD('mau-rang', 'NHA KHOA MẪU', M[3] + '-22', 'Chuyển khoản', [['Khám và chụp phim', 1, 2e5], ['Trám răng', 2, 3e5]]));
+  ghiMau(M[3], 25, 'trả lại áo, được hoàn tiền', CHI, -35e4, chi('Ngoại hình'), the);
+  ghiMau(M[3], 26, 'lãi sổ tiết kiệm', 'Ghi nhận lãi đầu tư', 52e5, tietKiem, ['Lãi đầu tư', 'Tiền gửi tiết kiệm']);
+  const gio3 = giuHD('mau-chia', 'sieu', M[4] + '-11', 'Thẻ tín dụng', [['Thịt, cá cả tuần', 1, 125e4], ['Gạo, sữa, trái cây', 1, 85e4], ['Chảo chống dính', 1, 39e4], ['Nước giặt 3kg', 1, 25e4], ['Áo khoác', 1, 38e4]]);
+  [['Ăn uống', 21e5], ['Không gian sống', 64e4], ['Ngoại hình', 38e4]].forEach(([c, tien], i) => ghiMau(M[4], 11, `siêu thị cuối tuần (${i + 1}/3)`, CHI, tien, chi(c), the, Object.assign({ nhom: 'mau-chia' }, gio3)));
+  HD_MAU['mau-hoadon'].ngay = M[4] + '-13';
+  ghiMau(M[4], 13, 'ăn trưa cả nhóm (1/2): phần của mình', CHI, 15e4, chi('Ăn uống'), tk, { nhom: 'mau-chung', hd: ['mau-hoadon'] });
+  ghiMau(M[4], 13, 'ăn trưa cả nhóm (2/2): phần trả hộ', 'Cho mượn', 45e4, choMuon, tk, { nhom: 'mau-chung', hd: ['mau-hoadon'] });
+  ghiMau(M[4], 15, 'đồng nghiệp trả lại', 'Nhận lại tiền cho mượn', 3e5, tk, choMuon);
+  ghiMau(M[4], 20, 'vé xem kịch (1/2): được trả hộ', 'Nhận thu nhập chủ động', 5e5, tk, thu('Quà tặng'), { nhom: 'mau-nha' });
+  ghiMau(M[4], 20, 'vé xem kịch (2/2): phần của mình', CHI, 5e5, chi('Giải trí'), tk, { nhom: 'mau-nha' });
   // Quên ghi lần nạp ví nên ví bị âm, để thấy app nhắc
-  ghiMau(M[16], 27, 'mua đồ trên mạng', CHI, soDu(so.gd, dienTu[1], M[16] + '-31') + 18e4, chi('Không gian sống'), dienTu);
-  const cuoi = M[16] + '-28', d = so.dm[1];
+  ghiMau(M[4], 27, 'mua đồ trên mạng', CHI, soDu(so.gd, dienTu[1], M[4] + '-31') + 18e4, chi('Không gian sống'), dienTu);
+  // Khoảng 40 hóa đơn: rải đều các lần mua ở tiệm
+  const can = Math.min(mua.length, 34);
+  for (let k = 0; k < can; k++) { const [g, tiem, tra, mon] = mua[Math.floor(((k + 0.5) * mua.length) / can)]; Object.assign(g, giuHD('mau-hd' + k, tiem, g.ngay, tra, mon)); }
+  const cuoi = M[4] + '-28', d = so.dm[1];
   so.dm[1] = Object.assign({}, d, { khopNgay: cuoi, khopLuc: so.gd.length + 1, khopDu: soDu(so.gd, luong[1], cuoi) });
   return so;
 }
-const ANH_MAU = new Map([['mau-hoadon', `data:image/svg+xml,` + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='760' font-family='-apple-system, Helvetica, Arial, sans-serif' font-size='26'><rect width='600' height='760' fill='#fff'/><g fill='#333'><text x='300' y='90' text-anchor='middle' font-size='34'>QUÁN CƠM MẪU</text><text x='300' y='135' text-anchor='middle'>Hóa đơn hư cấu</text><text x='50' y='240'>Cơm phần x 4</text><text x='550' y='240' text-anchor='end'>480,000</text><text x='50' y='300'>Trà đá x 4</text><text x='550' y='300' text-anchor='end'>40,000</text><text x='50' y='360'>Trái cây</text><text x='550' y='360' text-anchor='end'>80,000</text><text x='50' y='470' font-size='32'>Tổng cộng</text><text x='550' y='470' text-anchor='end' font-size='32'>600,000</text><text x='300' y='640' text-anchor='middle'>Cảm ơn quý khách</text></g><path d='M50 410h500' stroke='#333' stroke-dasharray='8 8'/></svg>`)]]);
+// Vẽ một hóa đơn mẫu như ảnh chụp: giấy in nhiệt đặt trên mặt bàn gỗ. Mỗi mã ảnh một kiểu gỗ, độ nghiêng và nếp gấp riêng.
+function veHoaDon(ma, d) {
+  const W = 900, H = 1200; let s0 = 7; for (const k of ma) s0 = (s0 * 31 + k.charCodeAt(0)) % 2147483647;
+  const R = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) R();
+  const bang = Float32Array.from({ length: 65536 }, R), kieu = Math.floor(R() * 4), tam = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  // Nhiễu mượt, dùng cho vân gỗ, nếp giấy và mực in
+  const nh = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), g = (i, j) => bang[((j & 255) << 8) | (i & 255)]; return (g(X, Y) * (1 - u) + g(X + 1, Y) * u) * (1 - v) + (g(X, Y + 1) * (1 - u) + g(X + 1, Y + 1) * u) * v; };
+  // 1. Nội dung tờ giấy
+  const pw = 620, P = tam(pw, 800 + d.ds.length * 74), c = P.getContext('2d', { willReadFrequently: true }); let y = 70;
+  c.fillStyle = '#f4f2ec'; c.fillRect(0, 0, pw, P.height); c.fillStyle = '#2c2b31';
+  const chu = (co, dam, can, t, x) => { c.font = `${dam ? 700 : 400} ${co}px Arial, Helvetica, sans-serif`; c.textAlign = can; c.fillText(t, x, y); };
+  const giua = (t, co, dam) => { chu(co, dam, 'center', t, pw / 2); y += co * 1.45; }, doi = (a, b, co, dam) => { chu(co, dam, 'left', a, 40); chu(co, dam, 'right', b, pw - 40); y += co * 1.5; }, ke = () => { chu(22, 0, 'center', '- '.repeat(38), pw / 2); y += 32; };
+  const tong = d.ds.reduce((s, x) => s + x[1] * x[2], 0);
+  giua(d.ten, 38, 1); giua('Hóa đơn hư cấu, chỉ để minh họa', 21); y += 6; giua('HÓA ĐƠN BÁN HÀNG', 27, 1);
+  doi('Số: ' + String(Math.floor(R() * 9000) + 1000).padStart(6, '0'), `${vnNgay(d.ngay || homNay())} ${hai(d.gio)}:${hai(Math.floor(R() * 60))}`, 21); ke();
+  d.ds.forEach(([t, n, g]) => { chu(24, 0, 'left', t, 40); y += 34; doi(`  ${n} x ${so0(g)}`, so0(n * g), 24); y += 3; });
+  ke(); y += 8; doi('TỔNG CỘNG', so0(tong), 34, 1); doi(d.tra, so0(tong), 23); ke(); giua('Cảm ơn quý khách!', 23); y += 8;
+  for (let x = 130; x < 490;) { const k = 2 + Math.floor(R() * 3) * 2; c.fillRect(x, y, k, 62); x += k + 2 + Math.floor(R() * 3) * 2; }
+  const cao = Math.round(y + 92), giay = c.getImageData(0, 0, pw, cao).data;
+  // 2. Mặt bàn gỗ ghép từ các tấm ván
+  const C = tam(W, H), v = C.getContext('2d', { willReadFrequently: true }), go = v.createImageData(W, H), D = go.data;
+  const mau = [[120, 78, 50], [176, 122, 74], [150, 98, 58], [196, 146, 96]][kieu], van1 = 210 + R() * 60, lech = R() * 200;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const ty = j + lech, k = Math.floor(ty / van1), o = k * 37.7, van = 0.5 + 0.5 * Math.sin((ty + nh(i / 260 + o, ty / 70 + o) * 101) * 0.16 + o), m = ty - k * van1, q = (j * W + i) * 4;
+    let s = 0.76 + van * van * 0.13 + (nh(i / 70 + o, ty * 0.9) - 0.5) * 0.17 + (nh(i / 22, ty * 1.9 + o) - 0.5) * 0.09 + (nh(i / 330 + o * 2, ty / 130) - 0.5) * 0.26 + (bang[k & 255] - 0.5) * 0.14;
+    if (m < 3) s *= 0.42 + m * 0.1; else if (m < 6) s *= 1.06;
+    D[q] = mau[0] * s * 1.14; D[q + 1] = mau[1] * s * 1.1; D[q + 2] = mau[2] * s; D[q + 3] = 255;
+  }
+  v.putImageData(go, 0, 0);
+  // 3. Bốn góc tờ giấy, hơi xoay và hơi nghiêng như cầm máy chụp, rồi bóng đổ
+  const tl = Math.min((W * 0.7) / pw, (H * 0.88) / cao), w = pw * tl, h = cao * tl, xoay = (R() - 0.5) * 0.17, cx = W / 2 + (R() - 0.5) * 50, cy = H / 2 + (R() - 0.5) * 24, xa = 0.025 + R() * 0.03;
+  const goc = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const X = ((a * w) / 2) * (1 + b * xa), Y = (b * h) / 2; return [cx + X * Math.cos(xoay) - Y * Math.sin(xoay), cy + X * Math.sin(xoay) + Y * Math.cos(xoay)]; });
+  [[30, 16, 24, 0.36], [9, 5, 7, 0.42]].forEach(([mo, x, y1, dam]) => { v.save(); v.shadowColor = `rgba(25,12,4,${dam})`; v.shadowBlur = mo; v.shadowOffsetX = x; v.shadowOffsetY = y1; v.fillStyle = '#5a3c24'; v.beginPath(); goc.forEach((p) => v.lineTo(...p)); v.fill(); v.restore(); });
+  // 4. Đặt giấy lên bàn theo phép chiếu ngược, thêm nếp gấp, mực nhạt không đều, ánh sáng và hạt của máy ảnh
+  const [A, B, E, G] = goc, x1 = B[0] - E[0], x2 = G[0] - E[0], sx = A[0] - B[0] + E[0] - G[0], y1 = B[1] - E[1], y2 = G[1] - E[1], sy = A[1] - B[1] + E[1] - G[1], de = x1 * y2 - x2 * y1, g1 = (sx * y2 - x2 * sy) / de, h1 = (x1 * sy - sx * y1) / de;
+  const a = B[0] - A[0] + g1 * B[0], b = G[0] - A[0] + h1 * G[0], e = B[1] - A[1] + g1 * B[1], f = G[1] - A[1] + h1 * G[1], I = [f - A[1] * h1, A[0] * h1 - b, b * A[1] - A[0] * f, A[1] * g1 - e, a - A[0] * g1, A[0] * e - a * A[1], e * h1 - f * g1, b * g1 - a * h1, a * f - b * e];
+  const anh = v.getImageData(0, 0, W, H), O = anh.data, nep = [0.3 + R() * 0.1, 0.62 + R() * 0.12], pha = R() * 6;
+  const lay = (x, y, k) => { const X = Math.max(0, Math.min(pw - 2, Math.floor(x))), Y = Math.max(0, Math.min(cao - 2, Math.floor(y))), m = x - X, n = y - Y, z = (Y * pw + X) * 4 + k; return (giay[z] * (1 - m) + giay[z + 4] * m) * (1 - n) + (giay[z + pw * 4] * (1 - m) + giay[z + pw * 4 + 4] * m) * n; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const n = I[6] * i + I[7] * j + I[8], t = (I[3] * i + I[4] * j + I[5]) / n, u = (I[0] * i + I[1] * j + I[2]) / n + Math.sin(t * 5 + pha) * 0.006, q = (j * W + i) * 4, rang = 0.008 * Math.abs((((u * 62) % 1) + 1) % 1 - 0.5);
+    if (u > 0 && u < 1 && t > rang && t < 1 - rang) {
+      let s = 0.965 + Math.sin(t * 6.3 + pha) * 0.03 - Math.pow(Math.abs(u - 0.5) * 2, 6) * 0.07 + (nh(i / 60, j / 60) - 0.5) * 0.05 - t * 0.05;
+      nep.forEach((k) => { const r = (t - k + (nh(u * 9, k * 40) - 0.5) * 0.004) * cao; if (Math.abs(r) < 16) s += r < 0 ? 0.035 * (1 + r / 16) : -0.1 * (1 - r / 16); });
+      const nhat = 0.1 + 0.24 * nh(u * 7 + 9, t * 16), mep = Math.min(1, (u * w) / 1.3, ((1 - u) * w) / 1.3);
+      for (let k = 0; k < 3; k++) { const z = lay(u * pw, t * cao, k); O[q + k] = O[q + k] * (1 - mep) + (z < 200 ? z + (244 - z) * nhat : z) * s * (k === 2 ? 0.995 : 1.025) * mep; }
+    }
+    const x = i / W, y = j / H, L = 1.1 - Math.hypot(x - 0.34, y - 0.24) * 0.3 - Math.pow(Math.hypot(x - 0.5, y - 0.5), 3) * 0.55, hn = (R() - 0.5) * 11;
+    O[q] = O[q] * L + hn; O[q + 1] = O[q + 1] * L * 0.992 + hn; O[q + 2] = O[q + 2] * L * 0.965 + hn;
+  }
+  v.putImageData(anh, 0, 0);
+  return C.toDataURL('image/jpeg', 0.82);
+}
+const ANH_MAU = new Map();
 let S = HOC ? soTrang() : MAU ? soMau() : Object.assign(soTrang(), doc(KHOA.so, {}));
 let GOC = MAU ? { t: {}, sha: null } : doc(KHOA.goc, { t: {}, sha: null });
 let KHO = MAU ? null : doc(KHOA.kho, null);
@@ -1409,7 +1500,7 @@ async function themAnh(ds) {
   if (day) bao('Máy không lưu được ảnh, có thể đã hết chỗ.'); else if (hong) bao(`Có ${hong} ảnh không đọc được.`);
 }
 async function layAnh(id) {
-  if (MAU) { if (ANH_MAU.has(id)) return ANH_MAU.get(id); throw new Error('Dữ liệu mẫu không có ảnh này.'); }
+  if (MAU) { if (!ANH_MAU.has(id) && HD_MAU[id]) { await new Promise((xong) => setTimeout(xong, 30)); if (!ANH_MAU.has(id)) ANH_MAU.set(id, veHoaDon(id, HD_MAU[id])); } if (ANH_MAU.has(id)) return ANH_MAU.get(id); throw new Error('Dữ liệu mẫu không có ảnh này.'); }
   const x = await khoAnh('readonly', (k) => k.get(id)).catch(() => null);
   if (x) return x.anh;
   if (!KHO) throw new Error('Ảnh không có trong máy này. Kết nối kho để tải về.');
@@ -1566,7 +1657,7 @@ const hMay = (...ds) => `<div class='hdm'>${ds.map((d) => (Array.isArray(d) ? `<
 // Mỗi mục: biểu tượng, câu hỏi, các bước (dấu * là lưu ý), hình minh họa, nút ở cuối (#trang để mở trang, dạng [địa chỉ, chữ, việc, dữ liệu] để làm thử)
 const HUONG_DAN = [
   ['Bắt đầu', [
-    ['quan', 'Xem thử trước khi dùng', ['Vào <b>Dữ liệu</b>, bấm <b>Xem dữ liệu mẫu</b>. Đây là sổ hư cấu 18 tháng, sửa xóa thoải mái.', 'Bấm <b>Thoát</b> ở dải vàng phía trên để về sổ của mình.', '*Hai sổ tách hẳn nhau.'],
+    ['quan', 'Xem thử trước khi dùng', ['Vào <b>Dữ liệu</b>, bấm <b>Xem dữ liệu mẫu</b>. Đây là sổ hư cấu 6 tháng, sửa xóa thoải mái.', 'Bấm <b>Thoát</b> ở dải vàng phía trên để về sổ của mình.', '*Hai sổ tách hẳn nhau.'],
       () => hNut(1, 'quan', 'Xem dữ liệu mẫu') + hNut(2, '', '<span>Đang xem dữ liệu mẫu</span><b>Thoát</b>', 'vang'), ['', 'Xem dữ liệu mẫu', 'xemMau', 'quan']],
     ['manhinh', 'Đưa app ra màn hình chính', ['iPhone: mở link bằng Safari, bấm nút <b>Chia sẻ</b>.', 'Chọn <b>Thêm vào MH chính</b>.', 'Mac: mở bằng Safari, vào menu <b>Tệp</b>, chọn <b>Thêm vào Dock</b>.', '*Nên làm trước khi nhập liệu, rồi luôn mở app từ biểu tượng đó. App ở màn hình chính và app trong Safari giữ hai sổ riêng.'],
       () => hTen(0, 'Trên iPhone') + hNhom(hDong(1, 'Chia sẻ', '', { btGia: 'chiase', lop: 'nutcon' }), hDong(2, 'Thêm vào MH chính', '', { btGia: 'cong', lop: 'nutcon' })) + hTen(0, 'Trên Mac') + hNhom(hDong(3, 'Tệp', 'Thêm vào Dock')) + hMay(['app', 'Money in Flow', 'Mở app từ hình này'])],
@@ -2836,7 +2927,7 @@ function veDuLieu() {
   // Mã viết theo thứ tự trên iPhone. o() là thứ tự trên Mac, chọn sao cho hai thẻ cùng hàng dài gần bằng nhau
   const o = (noi, chua) => `style='--o:${KHO ? noi : chua}'`;
   return theLech() + `<div class='doi hang2'><div class='the dsgt' ${o(1, 1)}><h2>Đồng bộ</h2>${ketNoi}</div>
-    <div class='the dsgt' ${o(5, 4)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 18 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
+    <div class='the dsgt' ${o(5, 4)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 6 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
     ${thu ? `<div class='the dsgt ngang' ${o(0, 0)}><h2>Dữ liệu thử</h2><p>Sổ đang có ${thu} dòng bắt đầu bằng “thử:”. Xóa trước khi dùng thật.</p><button class='nut do' data-v='xoaThu'>${icon('xoa')}Xóa ${thu} dòng thử</button></div>` : ''}
     <div class='the dsgt ${coSo ? '' : 'ngang'}' ${o(6, 6)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
     <div class='the dsgt' ${o(4, 2)}><h2>Nhập từ Excel</h2><p>Trong sheet Nhật ký dòng tiền, chọn từ cột Ngày đến cột Chi tiết Có, chép rồi dán vào đây. Danh mục cũng dán được: chọn từ cột Mã đến cột Tên nhập. Gói dữ liệu và bản sao lưu dán nguyên vẹn.</p>
