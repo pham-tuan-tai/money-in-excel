@@ -1125,7 +1125,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '8.1', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '8.2', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const hai = (n) => String(n).padStart(2, '0');
 const isoNgay = (d) => d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate());
@@ -1279,11 +1279,11 @@ function soMau() {
   so.dm[1] = Object.assign({}, d, { khopNgay: cuoi, khopLuc: so.gd.length + 1, khopDu: soDu(so.gd, luong[1], cuoi) });
   return so;
 }
-// Vẽ một hóa đơn mẫu như ảnh chụp: giấy in nhiệt đặt trên mặt bàn gỗ. Mỗi mã ảnh một kiểu gỗ, độ nghiêng và nếp gấp riêng.
+// Vẽ một hóa đơn mẫu như ảnh chụp: giấy in nhiệt đặt trên mặt bàn gỗ. Mỗi mã ảnh có vân gỗ, độ nghiêng và nếp gấp riêng.
 function veHoaDon(ma, d) {
   const W = 900, H = 1200; let s0 = 7; for (const k of ma) s0 = (s0 * 31 + k.charCodeAt(0)) % 2147483647;
   const R = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) R();
-  const bang = Float32Array.from({ length: 65536 }, R), kieu = Math.floor(R() * 4), tam = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const bang = Float32Array.from({ length: 65536 }, R), tam = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   // Nhiễu mượt, dùng cho vân gỗ, nếp giấy và mực in
   const nh = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), g = (i, j) => bang[((j & 255) << 8) | (i & 255)]; return (g(X, Y) * (1 - u) + g(X + 1, Y) * u) * (1 - v) + (g(X, Y + 1) * (1 - u) + g(X + 1, Y + 1) * u) * v; };
   // 1. Nội dung tờ giấy
@@ -1298,20 +1298,20 @@ function veHoaDon(ma, d) {
   ke(); y += 8; doi('TỔNG CỘNG', so0(tong), 34, 1); doi(d.tra, so0(tong), 23); ke(); giua('Cảm ơn quý khách!', 23); y += 8;
   for (let x = 130; x < 490;) { const k = 2 + Math.floor(R() * 3) * 2; c.fillRect(x, y, k, 62); x += k + 2 + Math.floor(R() * 3) * 2; }
   const cao = Math.round(y + 92), giay = c.getImageData(0, 0, pw, cao).data;
-  // 2. Mặt bàn gỗ ghép từ các tấm ván
+  // 2. Mặt bàn gỗ sồi sáng ghép từ các tấm ván
   const C = tam(W, H), v = C.getContext('2d', { willReadFrequently: true }), go = v.createImageData(W, H), D = go.data;
-  const mau = [[120, 78, 50], [176, 122, 74], [150, 98, 58], [196, 146, 96]][kieu], van1 = 210 + R() * 60, lech = R() * 200;
+  const mau = [240, 206, 160], van1 = 260 + R() * 60, lech = R() * 200;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const ty = j + lech, k = Math.floor(ty / van1), o = k * 37.7, van = 0.5 + 0.5 * Math.sin((ty + nh(i / 260 + o, ty / 70 + o) * 101) * 0.16 + o), m = ty - k * van1, q = (j * W + i) * 4;
-    let s = 0.76 + van * van * 0.13 + (nh(i / 70 + o, ty * 0.9) - 0.5) * 0.17 + (nh(i / 22, ty * 1.9 + o) - 0.5) * 0.09 + (nh(i / 330 + o * 2, ty / 130) - 0.5) * 0.26 + (bang[k & 255] - 0.5) * 0.14;
-    if (m < 3) s *= 0.42 + m * 0.1; else if (m < 6) s *= 1.06;
-    D[q] = mau[0] * s * 1.14; D[q + 1] = mau[1] * s * 1.1; D[q + 2] = mau[2] * s; D[q + 3] = 255;
+    let s = 0.84 + van * van * 0.07 + (nh(i / 70 + o, ty * 0.9) - 0.5) * 0.1 + (nh(i / 22, ty * 1.9 + o) - 0.5) * 0.09 + (nh(i / 330 + o * 2, ty / 130) - 0.5) * 0.12 + (bang[k & 255] - 0.5) * 0.07;
+    if (m < 3) s *= 0.62 + m * 0.1; else if (m < 6) s *= 1.06;
+    D[q] = mau[0] * s; D[q + 1] = mau[1] * s; D[q + 2] = mau[2] * s; D[q + 3] = 255;
   }
   v.putImageData(go, 0, 0);
   // 3. Bốn góc tờ giấy, hơi xoay và hơi nghiêng như cầm máy chụp, rồi bóng đổ
-  const tl = Math.min((W * 0.7) / pw, (H * 0.88) / cao), w = pw * tl, h = cao * tl, xoay = (R() - 0.5) * 0.17, cx = W / 2 + (R() - 0.5) * 50, cy = H / 2 + (R() - 0.5) * 24, xa = 0.025 + R() * 0.03;
+  const tl = Math.min((W * 0.84) / pw, (H * 0.93) / cao), w = pw * tl, h = cao * tl, xoay = (R() - 0.5) * 0.11, cx = W / 2 + (R() - 0.5) * 24, cy = H / 2 + (R() - 0.5) * 16, xa = 0.025 + R() * 0.03;
   const goc = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const X = ((a * w) / 2) * (1 + b * xa), Y = (b * h) / 2; return [cx + X * Math.cos(xoay) - Y * Math.sin(xoay), cy + X * Math.sin(xoay) + Y * Math.cos(xoay)]; });
-  [[30, 16, 24, 0.36], [9, 5, 7, 0.42]].forEach(([mo, x, y1, dam]) => { v.save(); v.shadowColor = `rgba(25,12,4,${dam})`; v.shadowBlur = mo; v.shadowOffsetX = x; v.shadowOffsetY = y1; v.fillStyle = '#5a3c24'; v.beginPath(); goc.forEach((p) => v.lineTo(...p)); v.fill(); v.restore(); });
+  [[30, 16, 24, 0.3], [9, 5, 7, 0.36]].forEach(([mo, x, y1, dam]) => { v.save(); v.shadowColor = `rgba(50,32,16,${dam})`; v.shadowBlur = mo; v.shadowOffsetX = x; v.shadowOffsetY = y1; v.fillStyle = '#a08060'; v.beginPath(); goc.forEach((p) => v.lineTo(...p)); v.fill(); v.restore(); });
   // 4. Đặt giấy lên bàn theo phép chiếu ngược, thêm nếp gấp, mực nhạt không đều, ánh sáng và hạt của máy ảnh
   const [A, B, E, G] = goc, x1 = B[0] - E[0], x2 = G[0] - E[0], sx = A[0] - B[0] + E[0] - G[0], y1 = B[1] - E[1], y2 = G[1] - E[1], sy = A[1] - B[1] + E[1] - G[1], de = x1 * y2 - x2 * y1, g1 = (sx * y2 - x2 * sy) / de, h1 = (x1 * sy - sx * y1) / de;
   const a = B[0] - A[0] + g1 * B[0], b = G[0] - A[0] + h1 * G[0], e = B[1] - A[1] + g1 * B[1], f = G[1] - A[1] + h1 * G[1], I = [f - A[1] * h1, A[0] * h1 - b, b * A[1] - A[0] * f, A[1] * g1 - e, a - A[0] * g1, A[0] * e - a * A[1], e * h1 - f * g1, b * g1 - a * h1, a * f - b * e];
@@ -1320,13 +1320,13 @@ function veHoaDon(ma, d) {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const n = I[6] * i + I[7] * j + I[8], t = (I[3] * i + I[4] * j + I[5]) / n, u = (I[0] * i + I[1] * j + I[2]) / n + Math.sin(t * 5 + pha) * 0.006, q = (j * W + i) * 4, rang = 0.008 * Math.abs((((u * 62) % 1) + 1) % 1 - 0.5);
     if (u > 0 && u < 1 && t > rang && t < 1 - rang) {
-      let s = 0.965 + Math.sin(t * 6.3 + pha) * 0.03 - Math.pow(Math.abs(u - 0.5) * 2, 6) * 0.07 + (nh(i / 60, j / 60) - 0.5) * 0.05 - t * 0.05;
+      let s = 0.965 + Math.sin(t * 6.3 + pha) * 0.02 - Math.pow(Math.abs(u - 0.5) * 2, 6) * 0.07 + (nh(i / 60, j / 60) - 0.5) * 0.04 + t * 0.02;
       nep.forEach((k) => { const r = (t - k + (nh(u * 9, k * 40) - 0.5) * 0.004) * cao; if (Math.abs(r) < 16) s += r < 0 ? 0.035 * (1 + r / 16) : -0.1 * (1 - r / 16); });
       const nhat = 0.1 + 0.24 * nh(u * 7 + 9, t * 16), mep = Math.min(1, (u * w) / 1.3, ((1 - u) * w) / 1.3);
-      for (let k = 0; k < 3; k++) { const z = lay(u * pw, t * cao, k); O[q + k] = O[q + k] * (1 - mep) + (z < 200 ? z + (244 - z) * nhat : z) * s * (k === 2 ? 0.995 : 1.025) * mep; }
+      for (let k = 0; k < 3; k++) { const z = lay(u * pw, t * cao, k); O[q + k] = O[q + k] * (1 - mep) + (z < 200 ? z + (244 - z) * nhat : z) * s * [1.045, 1.035, 1.025][k] * mep; }
     }
-    const x = i / W, y = j / H, L = 1.1 - Math.hypot(x - 0.34, y - 0.24) * 0.3 - Math.pow(Math.hypot(x - 0.5, y - 0.5), 3) * 0.55, hn = (R() - 0.5) * 11;
-    O[q] = O[q] * L + hn; O[q + 1] = O[q + 1] * L * 0.992 + hn; O[q + 2] = O[q + 2] * L * 0.965 + hn;
+    const x = i / W, y = j / H, L = 1.11 - Math.hypot(x - 0.34, y - 0.24) * 0.15 - Math.pow(Math.hypot(x - 0.5, y - 0.5), 3) * 0.3, hn = (R() - 0.5) * 11;
+    O[q] = O[q] * L + hn; O[q + 1] = O[q + 1] * L * 0.992 + hn; O[q + 2] = O[q + 2] * L * 0.985 + hn;
   }
   v.putImageData(anh, 0, 0);
   return C.toDataURL('image/jpeg', 0.82);
