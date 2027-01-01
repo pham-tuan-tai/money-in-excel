@@ -9,7 +9,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - index.html: toàn bộ app, không dùng thư viện ngoài. Thứ tự: CSS, PHẦN TÍNH, biểu tượng, PHẦN APP.
 - sw.js: giúp app mở được khi mất mạng, khi mạng chậm quá 4 giây, hoặc khi địa chỉ cũ báo lỗi sau khi dời app.
 - app.webmanifest: tên, hình và trang mở đầu khi thêm app vào màn hình chính hoặc Dock.
-- Hình app: đồng tiền trắng có chữ đ đang trôi sang phải, để lại ba lớp mờ, trên nền xanh dương, theo kiểu biểu tượng app của Apple. icon-180.png, icon-512.png dùng cho màn hình chính và Dock (Safari cần file riêng, không nhận ảnh nhúng). Hình trên tab và trong menu nhúng ở thẻ link rel='icon'. Đổi hình thì đổi cả ba. Hai file icon để vuông kín màu, máy tự bo góc; hình nhúng thì bo góc sẵn, góc trong suốt. Màu: nền #1AA0FF đến #0074F8, đồng tiền trắng, chữ đ #0A7CFF.
+- Hình app: đồng xu trắng lỗ vuông đang trôi sang phải, để lại ba lớp mờ, trên nền xanh dương, theo kiểu biểu tượng app của Apple, không có chữ. File gốc vector ở thư mục logo (SVG và PDF: icon vuông, icon bo góc, bản một màu xanh, đen, trắng). icon-180.png, icon-512.png xuất từ icon vuông, dùng cho màn hình chính và Dock (Safari cần file riêng, không nhận ảnh nhúng), để vuông kín màu, máy tự bo góc. Hình trên tab nhúng ở thẻ link rel='icon', xuất từ icon bo góc. Đổi hình thì đổi cả ba và file gốc. Màu: nền #2A9BFF đến #0F80FA, mặt xu #D6EAFF đến #C3DFFF, lỗ #3BA0FF đến #2490FF. Trong menu không để hình app.
 - Dữ liệu nằm ở một kho riêng tư khác, file so.json. Mã truy cập chỉ lưu trong máy người dùng.
 ## Dữ liệu
 - S.gd: giao dịch, gồm ngay, nd (nội dung), loai, tien, nhomNo, ctNo, nhomCo, ctCo.
@@ -54,7 +54,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Biểu tượng: Material Icons của Google, kiểu nét viền; riêng mục đang chọn trong menu dùng bản tô đặc (ICON_DAC), cỡ 24 (22 khi menu có chữ cạnh). Màu biểu tượng theo loại nằm trong MAU_ICON, mã ở đó là tên biến, màu hiện ra lấy ở --i<mã>, chỉ dùng: #034D57, #4B8791, #C07A56, #2B5597, #B0522D, #7F7F7F, #4F8F6B, #857A2E, #A35F82, #7665AE. Cùng nhóm không trùng màu.
 - Hướng dẫn sử dụng: trang #huongdan, nội dung ở HUONG_DAN, mở từ Thêm, Dữ liệu, màn hình Bắt đầu và dữ liệu mẫu, không nằm trong menu. Đổi tên nút hoặc cách dùng thì sửa luôn ở đây.
 - Trang: Giao dịch (mã dongtien, khung nhập và nhật ký chung một trang, mở app vào đây), Tổng quan, Báo cáo, Quản lý nợ, Danh mục, Dữ liệu. Khung nhập luôn ở trên, nhật ký ở dưới. Trên Mac khung nhập trải ngang: 2 ô mỗi hàng, từ 1100px là 4 ô. Nội dung trên Mac rộng tối đa 1280px, nằm giữa phần bên phải menu.
-- Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có menu bên trái, hình app ở trên. Dưới 1240px là cột hẹp, biểu tượng trên, chữ dưới. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
+- Dưới 900px là bố cục iPhone, từ 900px là bố cục Mac có menu bên trái. Dưới 1240px là cột hẹp, biểu tượng trên, chữ dưới. Ô nhập trên iPhone phải từ 16px để không bị phóng to.
 ## Trước khi giao bản mới
 - Thử ở khổ 390x844 và 1440x900: không tràn ngang, không có lỗi trong Console.
 - Thử ghi, sửa, xóa, hoàn tác, đồng bộ hai máy, mất mạng rồi có mạng lại, xuất Excel.
