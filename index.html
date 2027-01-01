@@ -565,14 +565,14 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 .hinhsd .td { font-size: 14.5px; font-weight: 700; fill: var(--ten); }
 .hinhsd .kh { fill: var(--tamthe); }
 .hinhsd .ts { fill: var(--nhat); }
-.hinhsd rect.sang { stroke: var(--dam); stroke-width: 2.5; }
+.hinhsd rect.sang { stroke: var(--m); stroke-width: 2; }
 .hinhsd .nhants { font-weight: 700; fill: var(--xanhxam); text-anchor: start; }
 .hinhsd .mt { cursor: pointer; }
-.hinhsd .mt path { fill: none; stroke: var(--m); stroke-width: 3; }
-.hinhsd marker.mt path { fill: var(--m); stroke: none; }
-.hinhsd .mt path.bam { stroke: transparent; stroke-width: 34; }
+.hinhsd .than { fill: none; stroke: var(--m); stroke-width: 3; stroke-linecap: round; }
+.hinhsd .dau1 { fill: var(--m); stroke: var(--m); stroke-width: 2; stroke-linejoin: round; }
+.hinhsd .bam { fill: none; stroke: transparent; stroke-width: 34; }
 .hinhsd .mt text { font-size: 12.5px; font-weight: 600; fill: var(--m); }
-.hinhsd .mt.sang path:not(.bam) { stroke-width: 5; }
+.hinhsd .mt.sang .than { stroke-width: 4; }
 .hinhsd .mt.chim { opacity: .25; }
 .nutsd { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; gap: 8px; margin: 12px -17px; padding: 0 17px; overflow-x: auto; scrollbar-width: none; }
 .nutsd::-webkit-scrollbar { display: none; }
@@ -1054,7 +1054,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '6.7', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '6.8', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1566,9 +1566,15 @@ const SO_DO = {
   tskd: ['Tài sản khởi đầu', 'Tài sản khởi đầu', 'Lúc bắt đầu ghi sổ đang có 12tr', 12e6, O_TIEN, KHONG, 'Chỉ ghi một lần để app biết bạn đang có gì. Không tính là thu nhập.', '', 'ts', 1],
   nokd: ['Nợ khởi đầu', 'Nợ khởi đầu', 'Lúc bắt đầu ghi sổ đang nợ 3tr', 3e6, KHONG, O_VAY, 'Chỉ ghi một lần để app biết bạn đang nợ gì. Không tính là chi tiêu.', '', 'no', 1]
 };
-// Mũi tên: đường đi, chỗ đặt chữ, chữ
-const MUI_TEN = { thu: ['M36 54V104', 44, 84, 'start', 'Nhận'], chi: ['M150 106V56', 142, 84, 'end', 'Chi'], quet: ['M271 106V56', 263, 84, 'end', 'Quẹt thẻ'], vay: ['M228 136H182', 206, 129, 'middle', 'Vay'], tra: ['M180 168H226', 205, 184, 'middle', 'Trả nợ'],
-  tang: ['M36 202V246', 44, 229, 'start', 'Gửi vào'], rut: ['M150 248V204', 142, 229, 'end', 'Rút ra'], lai: ['M228 274H182', 206, 267, 'middle', 'Lãi'], lo: ['M180 300H226', 205, 316, 'middle', 'Lỗ'] };
+// Mũi tên: đi từ (x, y) tới (x, y), chỗ đặt chữ, chữ, khối ở hai đầu
+const MUI_TEN = { thu: [36, 54, 36, 105, 44, 84, 'start', 'Nhận', 'tn', 'tien'], chi: [150, 106, 150, 55, 142, 84, 'end', 'Chi', 'tien', 'ct'], quet: [271, 106, 271, 55, 263, 84, 'end', 'Quẹt thẻ', 'no', 'ct'],
+  vay: [228, 136, 181, 136, 206, 128, 'middle', 'Vay', 'no', 'tien'], tra: [180, 168, 227, 168, 205, 185, 'middle', 'Trả nợ', 'tien', 'no'], tang: [36, 202, 36, 247, 44, 229, 'start', 'Gửi vào', 'tien', 'dt'], rut: [150, 248, 150, 203, 142, 229, 'end', 'Rút ra', 'dt', 'tien'],
+  lai: [228, 274, 181, 274, 206, 266, 'middle', 'Lãi', 'tt', 'dt'], lo: [180, 300, 227, 300, 205, 317, 'middle', 'Lỗ', 'dt', 'tt'] };
+// Thân dừng ở chân đầu nhọn, đầu nhọn to theo thân, để lúc được chọn mũi tên không bị cụt
+function veMT([x1, y1, x2, y2], sang) {
+  const dai = sang ? 13 : 10, rong = sang ? 8 : 6, ux = Math.sign(x2 - x1), uy = Math.sign(y2 - y1), cx = x2 - ux * dai, cy = y2 - uy * dai;
+  return `<path class='bam' d='M${x1} ${y1}L${x2} ${y2}'/><path class='than' d='M${x1} ${y1}L${cx} ${cy}'/><path class='dau1' d='M${x2} ${y2}L${cx - uy * rong} ${cy - ux * rong}L${cx + uy * rong} ${cy + ux * rong}Z'/>`;
+}
 const gdVD = (x) => ({ ngay: homNay(), nd: '', loai: x[1], tien: x[3], nhomNo: x[4][0], ctNo: x[4][1], nhomCo: x[5][0], ctCo: x[5][1] });
 // Tổng tài sản, tổng nợ, tài sản ròng sau các dòng ví dụ
 const baTong = (gd) => { const A = baoCao(Object.assign(soTrang(), { gd }), thangNay(), 1).A, lay = (t) => lamTron(A.find((d) => d.ten === t).so[0]); return [lay('Tổng tài sản'), lay('Tổng nợ'), lay('A3. Tài sản ròng')]; };
@@ -1578,10 +1584,11 @@ const gonTien = (n) => (n >= 1e6 ? n / 1e6 + 'tr' : n / 1e3 + 'k');
 let viecSD = '';
 function veSoDo() {
   const chon = SO_DO[viecSD], huong = Object.fromEntries(Object.keys(SO_DO).map((k) => [k, huongSD(SO_DO[k])]));
-  const khoi = (k, x, y, w, h, ten, ds) => `<rect class='kh ${chon && chon[8] === k ? 'sang' : ''}' x='${x}' y='${y}' width='${w}' height='${h}' rx='13'/><text x='${x + w / 2}' y='${y + h / 2 + 5 - ds.length * 8}' class='td'>${ten}</text>` + ds.map((d, i) => `<text x='${x + w / 2}' y='${y + h / 2 + 21 - ds.length * 8 + i * 16}'>${d}</text>`).join('');
-  const ten = Object.entries(MUI_TEN).map(([k, [d, x, y, neo, chu]]) => { const sang = chon && chon[7] === k; return `<g class='mt ${huong[k]} ${chon ? (sang ? 'sang' : 'chim') : ''}' data-v='soDo' data-x='${k}'><path class='bam' d='${d}'/><path d='${d}' marker-end='url(#mui-${huong[k]})'/><text x='${x}' y='${y}' style='text-anchor:${neo}'>${chu}</text></g>`; }).join('');
-  const hinh = `<svg viewBox='-1 -1 314 360' role='img' aria-label='Sơ đồ dòng tiền giữa thu nhập, chi tiêu, tiền, nợ, đầu tư và thị trường'><defs>${['giau', 'ngheo', 'cho'].map((h) => `<marker id='mui-${h}' class='mt ${h}' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='12' markerHeight='12' markerUnits='userSpaceOnUse' orient='auto'><path d='M0 0L10 5L0 10z'/></marker>`).join('')}</defs>
-    <rect class='ts ${chon && chon[8] === 'ts' ? 'sang' : ''}' x='0' y='98' width='186' height='258' rx='20'/><text x='14' y='346' class='nhants'>TÀI SẢN CỦA MÌNH</text>
+  const khoiSang = !chon ? [] : chon[7] ? MUI_TEN[chon[7]].slice(8) : [chon[8]], lopSang = (k) => (khoiSang.includes(k) ? 'sang ' + huong[viecSD] : '');
+  const khoi = (k, x, y, w, h, ten, ds) => `<rect class='kh ${lopSang(k)}' x='${x}' y='${y}' width='${w}' height='${h}' rx='13'/><text x='${x + w / 2}' y='${y + h / 2 + 5 - ds.length * 8}' class='td'>${ten}</text>` + ds.map((d, i) => `<text x='${x + w / 2}' y='${y + h / 2 + 21 - ds.length * 8 + i * 16}'>${d}</text>`).join('');
+  const ten = Object.entries(MUI_TEN).map(([k, m]) => { const sang = chon && chon[7] === k; return `<g class='mt ${huong[k]} ${chon ? (sang ? 'sang' : 'chim') : ''}' data-v='soDo' data-x='${k}'>${veMT(m, sang)}<text x='${m[4]}' y='${m[5]}' style='text-anchor:${m[6]}'>${m[7]}</text></g>`; }).join('');
+  const hinh = `<svg viewBox='-1 -1 314 360' role='img' aria-label='Sơ đồ dòng tiền giữa thu nhập, chi tiêu, tiền, nợ, đầu tư và thị trường'>
+    <rect class='ts ${lopSang('ts')}' x='0' y='98' width='186' height='258' rx='20'/><text x='14' y='346' class='nhants'>TÀI SẢN CỦA MÌNH</text>
     ${khoi('tn', 0, 0, 100, 52, 'Thu nhập', ['Lương, thưởng'])}${khoi('ct', 110, 0, 202, 52, 'Chi tiêu', ['Ăn uống, nhà ở, đi lại'])}${khoi('tien', 8, 108, 170, 92, 'Tiền', ['Tiền mặt, ngân hàng', 'Ví, tiền cho mượn'])}${khoi('no', 230, 108, 82, 92, 'Nợ', ['Thẻ tín dụng', 'Khoản vay'])}${khoi('dt', 8, 250, 170, 74, 'Đầu tư', ['Tiết kiệm, chứng khoán...'])}${khoi('tt', 230, 250, 82, 74, 'Thị trường', ['Lên, xuống'])}${ten}</svg>`;
   const nut = Object.entries(SO_DO).map(([k, x]) => `<button data-v='soDo' data-x='${k}' class='${k === viecSD ? 'chon' : ''}' aria-pressed='${k === viecSD}'><i class='${huong[k]}'></i>${x[0]}</button>`).join('');
   const doi = (n) => (n ? (n > 0 ? 'tăng ' : 'giảm ') + gonTien(Math.abs(n)) : 'không đổi');
