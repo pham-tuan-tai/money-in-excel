@@ -66,7 +66,7 @@ nav a.chon svg.i { background: var(--nhat); }
 nav a.rong { display: none; }
 .sangtoi { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0 -10px 0 -6px; border-radius: 50%; color: var(--mo); }
 .sangtoi svg.i { width: 24px; height: 24px; }
-nav .sangtoi { display: none; }
+nav .sangtoi, nav .ghimoi { display: none; }
 .the { background: var(--nen); border: 1px solid var(--vien); border-radius: 24px; padding: 16px; margin-bottom: 14px; }
 .the p { color: var(--mo); font-size: var(--c14); margin-bottom: 10px; }
 /* Thẻ kết thúc bằng nút, ô nhập hay chữ thì lề dưới bằng lề trên */
@@ -251,6 +251,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   nav a, nav a.rong { display: flex; flex: none; padding: 6px 2px; }
   nav a:not(.chon):hover svg.i { background: var(--remenu); }
   nav a.gon, header .sangtoi { display: none; }
+  nav .ghimoi { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; margin: 0 auto 10px; padding: 0; border-radius: 22px; }
+  nav .ghimoi span { display: none; }
   nav .sangtoi { display: grid; margin: auto auto 0; }
   .sangtoi:hover { background: var(--remenu); }
   .hep { max-width: 560px; }
@@ -515,6 +517,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   :root nav a.chon { font-weight: 600; }
   :root nav a.gon { display: none; }
   :root nav .sangtoi { margin: auto 0 0; }
+  :root nav .ghimoi { display: flex; width: 100%; min-height: 40px; margin: 0 0 12px; font-size: var(--c16); white-space: nowrap; }
+  :root nav .ghimoi span { display: inline; }
   :root #bao { left: 262px; }
 }
 @media (prefers-reduced-transparency: reduce) { :root nav { background: var(--nen); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -959,7 +963,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '6.3', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '6.4', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1327,7 +1331,7 @@ let xem = xem0();
 const iconTrang = (m) => (m === 'dongbo' ? 'dulieu' : m);
 function ve() {
   const [t, con] = dangO();
-  $('nav').innerHTML = TRANG.filter((x) => x[2] !== 'an').map(([m, ten, lop]) => { const chon = m === t || (m === 'them' && ['danhmuc', 'dongbo', 'huongdan'].includes(t)) || (m === 'dongbo' && t === 'huongdan'); return `<a href='#${m}' class='${lop || ''} ${chon ? 'chon' : ''}'>${icon(iconTrang(m), chon)}${ten}</a>`; }).join('') + "<button class='sangtoi' data-v='doiMau'></button>";
+  $('nav').innerHTML = (S.gd.length || S.dm.length ? `<button class='nut dam ghimoi' data-v='ghiMoi' aria-label='Ghi giao dịch' title='Ghi giao dịch'>${icon('cong')}<span>Ghi giao dịch</span></button>` : '') + TRANG.filter((x) => x[2] !== 'an').map(([m, ten, lop]) => { const chon = m === t || (m === 'them' && ['danhmuc', 'dongbo', 'huongdan'].includes(t)) || (m === 'dongbo' && t === 'huongdan'); return `<a href='#${m}' class='${lop || ''} ${chon ? 'chon' : ''}'>${icon(iconTrang(m), chon)}${ten}</a>`; }).join('') + "<button class='sangtoi' data-v='doiMau'></button>";
   veNutMau();
   $('h1').innerHTML = t === 'baocao' ? `Báo cáo<span class='dai'> tài chính</span>` : TRANG.find((x) => x[0] === t)[1];
   const trong = !S.gd.length && !S.dm.length && !['dongbo', 'huongdan'].includes(t);
@@ -1398,7 +1402,7 @@ const HUONG_DAN = [
     ['Tiền mặt', 'Nhập số dư ban đầu', ['Vào <b>Danh mục</b>. Thêm tên mới thì nhập luôn số tiền đang có hoặc đang nợ, cùng ngày bắt đầu.', 'Tên đã có sẵn thì bấm vào tên đó để nhập. Muốn sửa số cũng bấm vào đây.', 'App tự ghi dòng <b>Tài sản khởi đầu</b> hoặc <b>Nợ khởi đầu</b> vào nhật ký. Số khởi đầu là số lúc bắt đầu ghi sổ, không phải số dư hiện tại.']]
   ]],
   ['Ghi hằng ngày', [
-    ['nhap', 'Ghi một khoản chi', ['Vào <b>Giao dịch</b>, nhập số tiền, nội dung, ngày.', '<b>Chi vào</b> là mục chi, ví dụ Ăn uống. <b>Trả từ</b> là nơi lấy tiền, ví dụ Tiền mặt. Tên hai ô này đổi theo loại giao dịch.', 'Số tiền gõ tắt được: <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', 'Được hoàn tiền thì ghi số âm vào đúng mục đã chi, ví dụ <b>-200k</b>.']],
+    ['nhap', 'Ghi một khoản chi', ['Vào <b>Giao dịch</b>, nhập số tiền, nội dung, ngày. Trên Mac, đang ở trang nào cũng bấm được nút <b>Ghi giao dịch</b> ở đầu menu.', '<b>Chi vào</b> là mục chi, ví dụ Ăn uống. <b>Trả từ</b> là nơi lấy tiền, ví dụ Tiền mặt. Tên hai ô này đổi theo loại giao dịch.', 'Số tiền gõ tắt được: <b>50k</b> là 50 nghìn, <b>1,5tr</b> là 1 triệu rưỡi.', 'Được hoàn tiền thì ghi số âm vào đúng mục đã chi, ví dụ <b>-200k</b>.']],
     ['Lương', 'Nhận lương, thưởng', ['Chọn loại <b>Nhận thu nhập chủ động</b>. <b>Nhận vào</b> là tài khoản nhận tiền, <b>Từ nguồn</b> là Lương, Thưởng hoặc nguồn khác.']],
     ['Thẻ tín dụng', 'Quẹt thẻ và trả nợ thẻ', ['Quẹt thẻ: ghi như một khoản chi, <b>Trả từ</b> chọn thẻ tín dụng. Chi tiêu tính ngay lúc quẹt.', 'Trả nợ thẻ: chọn loại <b>Chuyển tiền nội bộ</b>, <b>Chuyển đến</b> là thẻ tín dụng, <b>Chuyển từ</b> là thẻ ngân hàng. Khoản này không tính là chi tiêu lần nữa.']],
     ['dongtien', 'Một hóa đơn, nhiều mục chi', ['Nhập tổng tiền, bấm <b>Chia nhiều mục</b>, rồi nhập số tiền cho từng mục thêm vào.', 'Mục đầu tự nhận phần còn lại nên tổng luôn khớp.', 'Muốn sửa thì bấm vào một dòng trong nhật ký, app mở cả nhóm.']],
@@ -2293,6 +2297,7 @@ const VIEC = {
   xoaGD: () => { const ds = S.gd.filter((x) => dangSua(x.id)); ds.forEach((g) => bo('gd', g.id)); luu(); xongSua(); bao(ds.length > 1 ? 'Đã xóa cả nhóm ' + ds.length + ' dòng.' : 'Đã xóa giao dịch.', 'Hoàn tác', () => { ds.forEach((g) => sua('gd', g)); luu(); ve(); }); },
   xemHD: (id) => { hopAnh(S.gd.find((x) => x.id === id).hd, [['Đóng', 'dam']]); },
   anhF: async (id) => { const f = F; if ((await hopAnh([id], [['Đóng', 'dam'], ['Gỡ ảnh khỏi giao dịch', 'do']])) === 1) { f.hd = f.hd.filter((x) => x !== id); veHD(); giuNhap(); if (f.id) bao('Bấm Lưu thay đổi để gỡ hẳn.'); } },
+  ghiMoi: () => { if (dangO()[0] !== 'dongtien') { history.pushState(null, '', '#dongtien'); doiTrang(); } window.scrollTo(0, 0); $('.khungnhap [data-f=tien]').focus({ preventScroll: true }); },
   doiMau: () => {
     const moi = document.documentElement.classList.contains('toi') ? 'sang' : 'toi';
     try { localStorage.setItem('mie2_giaodien', moi); } catch (e) { return bao('Máy không cho lưu lựa chọn này.'); }
