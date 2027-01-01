@@ -201,14 +201,15 @@ a.them { text-decoration: none; }
 .the > .them { margin: 4px 0 -8px -4px; }
 .chia { margin-bottom: 8px; }
 .chia .dau { font-size: var(--c14); font-weight: 500; color: var(--dam); }
-.dongchia { display: grid; grid-template-columns: minmax(0, 1fr) 120px 36px; gap: 0 4px; align-items: center; }
-.dongchia label.o { margin-bottom: 8px; }
+.dongchia { display: grid; grid-template-columns: minmax(0, 1fr) 120px 36px; gap: 0 4px; align-items: center; margin-bottom: 8px; }
+.dongchia label.o { margin: 0; }
+.dongchia label.o select, .dongchia label.o input { margin-top: 0; }
 .dongchia label.o select { padding-left: 12px; padding-right: 23px; background-position: right 9px center; text-overflow: ellipsis; }
 .dongchia label.o input { padding: 9px 10px; text-align: right; }
-.dongchia .con { padding: 0 11px 4px 0; text-align: right; font-weight: 500; }
+.dongchia .con { padding: 0 11px 0 0; text-align: right; font-weight: 500; }
 .dongchia .con small { display: block; font-size: var(--c14); font-weight: 400; color: var(--mo); white-space: nowrap; }
 .dongchia .con.am small { color: var(--am); }
-.dongchia button { display: grid; place-items: center; width: 100%; height: 44px; margin-bottom: 4px; border-radius: 22px; color: var(--mo); }
+.dongchia button { display: grid; place-items: center; width: 100%; height: 44px; border-radius: 22px; color: var(--mo); }
 .dongchia #nhac { grid-column: 1 / -1; order: 1; }
 .hoadon { margin-bottom: 12px; font-size: var(--c14); font-weight: 500; color: var(--dam); }
 .hoadon .nut { margin: 4px 0 0; font-size: var(--c16); }
@@ -433,7 +434,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root tr.loai td:first-child:has(.gap) { padding-left: 18px; }
 :root tr.ct[data-cha] td:first-child { padding-left: 32px; }
 #moHet[hidden] { display: none; }
-#moHet { padding-left: 12px; }
+#moHet.mo svg.i { transform: rotate(90deg); }
+.hangnut { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: -6px 0 10px; }
 @media (max-width: 899px) {
   :root .luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :root .luoi b { font-size: min(var(--c18), 4.7vw); }
@@ -961,7 +963,7 @@ const MAU_ICON = Object.fromEntries([
   ['#7F7F7F', 'Thu nhập khác|Thuế|Không rõ']
 ].flatMap(([mau, ds]) => ds.split('|').map((t) => [t, mau])));
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '6.0', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '6.1', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const icon = (t, dac) => `<svg class='i' viewBox='0 0 24 24' aria-hidden='true'${MAU_ICON[t] ? ` style='color:var(--i${MAU_ICON[t].slice(1)},${MAU_ICON[t]})'` : ''}><path d='${(dac && ICON_DAC[t]) || ICON[t] || ICON['Không rõ']}'/></svg>`;
 const hai = (n) => String(n).padStart(2, '0');
@@ -1846,7 +1848,9 @@ const tenRieng = (d) => { if (d.k === 'muc' || d.k === 'rong') return d.ten.repl
 const gomLoai = (ds) => [...new Set(ds.map((d) => cap3(d.ten)))].flatMap((c3) => { const con = ds.filter((d) => cap3(d.ten) === c3);
   return [{ k: 'loai', ten: c3, so: cong(...con.map((d) => d.so)) }, ...con.map((d) => ({ k: 'ct', ten: d.ten, so: d.so }))]; });
 const locTrong = (ds) => (xem.hetDong ? ds : ds.filter((d, i) => !dongTrong(d, i, ds)));
-const nutTrong = (ds) => { const n = ds.filter(dongTrong).length; return n ? `<button class='them rieng' data-v='hetDong'>${icon(xem.hetDong ? 'dong' : 'cong')}${xem.hetDong ? 'Ẩn các dòng trống' : `Hiện tất cả, đang ẩn ${n} dòng trống`}</button>` : ''; };
+// Hai nút dưới các bảng báo cáo nằm chung một hàng, hẹp thì xuống dòng
+const hangNut = (ds) => `<div class='hangnut'>${nutTrong(ds)}<button class='them' id='moHet' data-v='moHetBC' hidden></button></div>`;
+const nutTrong = (ds) => { const n = ds.filter(dongTrong).length; return n ? `<button class='them' data-v='hetDong'>${icon(xem.hetDong ? 'dong' : 'cong')}${xem.hetDong ? 'Ẩn các dòng trống' : `Hiện tất cả, đang ẩn ${n} dòng trống`}</button>` : ''; };
 // Các dòng của bảng. Thu gọn tên riêng (cấp 4) dưới dòng loại (cấp 3), bấm vào dòng loại để mở. Máy nhớ ở mie2_mobc, dữ liệu mẫu thì không nhớ.
 const moBC = new Set(MAU ? [] : doc('mie2_mobc', []));
 function dongBang(ds, bang) {
@@ -1862,7 +1866,7 @@ const chuMoHet = () => ([...document.querySelectorAll('.gap')].some((b) => b.ari
 function veGap() {
   document.querySelectorAll('.gap').forEach((b) => b.setAttribute('aria-expanded', moBC.has(b.dataset.x)));
   document.querySelectorAll('tr[data-cha]').forEach((e) => (e.hidden = !moBC.has(e.dataset.cha)));
-  const e = $('#moHet'); if (e) { e.hidden = !$('.gap'); e.textContent = chuMoHet(); }
+  const e = $('#moHet'); if (e) { e.hidden = !$('.gap'); const chu = chuMoHet(); e.innerHTML = icon('toi') + chu; e.classList.toggle('mo', chu === 'Thu gọn hết'); }
 }
 // Mỗi phần (dòng muc) một thẻ. Dòng loại nằm dưới một nhóm thì chữ thường, thụt vào, để chỉ nhóm và tổng là chữ đậm.
 function bangThang(T, ds) {
@@ -1874,13 +1878,13 @@ function bangThang(T, ds) {
     the[the.length - 1].dong.push(d.k === 'rong' ? { k: 'rong', ten: 'Cuối tháng', so: d.so } : { k: d.k + (trongNhom && d.k !== 'nhom' ? ' con' : ''), ten: tenRieng(d), so: d.so });
   });
   return the.map((x) => `<div class='the bang'><h2>${esc(x.ten)}</h2><div class='cuon cuoi'><table><tr><th>Tháng</th>${T.map((m, i) => `<th class='${i === T.length - 1 ? 'nay' : ''}'>${vnThang(m)}</th>`).join('')}</tr>` +
-    dongBang(x.dong, x.ten) + `</table></div></div>`).join('') + nutTrong(ds);
+    dongBang(x.dong, x.ten) + `</table></div></div>`).join('') + hangNut(ds);
 }
 // Cột cuối là số dư, đưa lên ngay sau tên để iPhone không phải vuốt mới thấy
 function bangCot(ten, cot, goc) {
   const ds = gomLoai(goc), t = cot.slice(1).map((_, i) => goc.reduce((s, d) => s + d.so[i], 0)), dau = (so) => [so[so.length - 1], ...so.slice(0, -1)];
   return `<div class='the bang'><h2>${ten}</h2><p class='phu'>Cộng dồn từ đầu sổ đến hết tháng ${vnThang(xem.thang)}</p><div class='cuon'><table><tr><th>${cot[0]}</th>${dau(cot.slice(1)).map((c, i) => `<th class='${i ? '' : 'nay'}'>${c}</th>`).join('')}</tr>` +
-    dongBang([...locTrong(ds), { k: 'tong', ten: 'Tổng', so: t }].map((d) => ({ k: d.k, ten: tenRieng(d), so: dau(d.so) })), ten) + `</table></div></div>` + nutTrong(ds);
+    dongBang([...locTrong(ds), { k: 'tong', ten: 'Tổng', so: t }].map((d) => ({ k: d.k, ten: tenRieng(d), so: dau(d.so) })), ten) + `</table></div></div>` + hangNut(ds);
 }
 // Thẻ số tổng Tài sản ròng, dùng chung cho Tổng quan và Báo cáo. so: tháng trước và tháng đang xem.
 const theRong = (truoc, nay) => { const doi = nay - truoc; return `<div class='the tong'><span class='phu'>Tài sản ròng cuối tháng ${vnThang(xem.thang)}</span><div class='lon ${mauSo(nay)}'>${so0(nay)}</div>
@@ -1890,7 +1894,7 @@ function veBaoCao() {
   return `<div class='hangtren'>${chonThang()}<div class='doan vien'>${PHAN.map(([k, t, bt]) => `<button data-v='phan' data-x='${k}' class='${k === p ? 'chon' : ''}'>${icon(bt)}<span>${t}</span></button>`).join('')}</div></div>` +
     (p === 'C' ? bangCot('Đầu tư', ['Khoản đầu tư', 'Khởi đầu', 'Đã nộp', 'Đã rút', 'Lãi/lỗ', 'Số dư'], R.C)
       : p === 'D' ? bangCot('Nợ', ['Khoản nợ', 'Khởi đầu', 'Nợ thêm', 'Đã trả', 'Dư nợ'], R.D)
-      : (p === 'A' ? theRong(...R.chinh.rong.slice(-2)) : '') + bangThang(R.T, R[p])) + `<button class='them rieng' id='moHet' data-v='moHetBC' hidden></button>`;
+      : (p === 'A' ? theRong(...R.chinh.rong.slice(-2)) : '') + bangThang(R.T, R[p]));
 }
 // ---------- Trang Quản lý nợ ----------
 let N = null, hienLich = 36, hienDC = 12, phanDC = 'tong';
