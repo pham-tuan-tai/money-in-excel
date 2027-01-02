@@ -56,6 +56,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Ghi và sửa đều mở trong tấm (moGhi là đang ghi mới, laTam() là tấm đang mở, ggO() vẽ các ô): iPhone kín màn hình, nút ở góc trên, Mac là hộp giữa. Đã đổi mà đóng thì hỏi lại. Loại, tài khoản và mục là chip, 'Loại khác' mở bảng .gday, 'Tất cả' là select. Bấm một dòng là xem chi tiết trước (ggAnhCT, .gchitiet; Mac ở cột phải .gpane), rồi mới Sửa hoặc Xóa.
 - M3: thẻ bo 16, hộp bo 28, nút cao 40 bo tròn, vùng chạm 48, ô nhập viền có tên nằm trên viền (gNhan). Mỗi cụm chỉ một nút tô đặc.
 - Cảnh báo (.nhac) có hai kiểu: nhập thiếu, nhập sai và khóa học (role='alert') chỉ có chữ đỏ, không nền; tiền bị lệch, mất dữ liệu thì có nền --loi, chữ --loichu. Chữ đỏ dưới ô nhập được kéo lên sát ô (lề trên âm); đặt ở chỗ không có ô nhập ngay trên, như thẻ dẫn .danthe, thì phải trả lại lề, không thì đè lên chữ. Ô ngày phải là display flex, để block thì Safari đẩy chữ lên đỉnh ô.
+- Đồ thị ở thẻ Tài sản ròng (gTaiSan, dùng ở Tổng quan và Báo cáo): tài sản là cột xanh đi lên, nợ là cột cam đi xuống, đường là tài sản ròng, chung một thang đo có số 0. Nhãn bên dưới số 0 không ghi dấu trừ, trừ khi tài sản hoặc tài sản ròng âm.
 - Báo cáo thu gọn tên cấp 4 dưới dòng cấp 3, máy nhớ mục đang mở ở mie2_mobc, không ghi vào sổ. Các bảng tháng cột bằng nhau và vuốt cùng nhau.
 - Dải báo đang xem sổ mẫu, sổ tập (#daiMau) dùng cặp --mauc, --mauchu: nền vàng nhạt chữ nâu, bản tối ngược lại. Thẻ dẫn của phần hướng dẫn vẫn dùng vàng đồng --hd.
 - Hộp hoi(): có ô nhập thì iPhone kín màn hình, nút chính ở góc trên phải (nút ghi 'chinh' ở phần tử thứ ba, hoặc nút 'dam' tên ngắn); chỉ hỏi lại thì là hộp nhỏ giữa màn hình. Nút chính luôn ở ngoài cùng bên phải. Mở hộp bằng moHop(), đóng bằng dongHop(): phần phía sau khóa lại (khoaNen), bàn phím vào trong hộp, đóng thì về nút cũ. Không lồng :has trong :has, trình duyệt bỏ cả luật.
@@ -71,3 +72,4 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Tăng PHIEN_BAN trong index.html.
 ## Hướng dẫn chờ cập nhật
 - Bản 9.9: tên trên màn hình chỉ còn tên riêng. Rà lại câu chữ trong BAI, GIOI, HUONG_DAN; đổi nội dung dòng trả nợ ở soTap() thành 'Trả <tên riêng> kỳ ...' cho giống app; chạy lại cả khóa học, vì hộp giờ giữ bàn phím và dòng giao dịch là div chứa nút.
+- Bản 9.11: đồ thị ở thẻ Tài sản ròng đổi sang cột tài sản, cột nợ và đường tài sản ròng, thẻ cao hơn. Thêm một câu giải thích vào GIOI của Tổng quan và Báo cáo (phần Biểu đồ đang chỉ nói chung), xem lại khung sáng quanh thẻ này ở iPhone.

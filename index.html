@@ -773,13 +773,14 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 .gbd .ke { stroke: var(--olv); }
 .gbd .b1 { fill: var(--bd1); } .gbd .b2 { fill: var(--bd2); }
 .gbd .b1:hover, .gbd .b2:hover { opacity: .8; }
-.gbd .d1 { stroke: var(--bd1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.gbd .n1 { fill: var(--bd1); opacity: .1; }
-.gbd .c1 { fill: var(--bd1); stroke: var(--ct); stroke-width: 2; }
+.gbd .d1 { stroke: var(--on); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gbd .c1 { fill: var(--on); stroke: var(--ct); stroke-width: 2; }
 .gbd .c0 { fill: transparent; }
+.gts { margin-top: 8px; }
 .gct1 { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; color: var(--ov); font-size: 12px; line-height: 16px; }
 .gct1 i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--bd1); }
 .gct1 i.h2 { background: var(--bd2); }
+.gct1 i.h3 { width: 14px; height: 2px; background: var(--on); vertical-align: middle; }
 .gso { display: flex; gap: 16px; margin-top: 12px; }
 .gso > div { flex: 1; min-width: 0; }
 .gso.ba { flex-wrap: wrap; gap: 12px 16px; }
@@ -1616,7 +1617,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '9.10', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '9.11', $ = (s) => document.querySelector(s);
 // TEN_NO: tên trang nợ trên màn hình
 const hep = () => window.innerWidth < 900, TEN_NO = 'Khoản nợ';
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -3926,13 +3927,23 @@ function gCot(T, cac, W) {
   });
   return `<svg class='gbd' viewBox='0 0 ${W} ${H}' role='img' aria-label='${cac.map((c) => c.ten).join(' và ')} từng tháng'>${s}</svg><div class='gct1'>${cac.length > 1 ? cac.map((c, i) => `<span><i class='h${i + 1}'></i>${c.ten}</span>`).join('') : ''}<span>${ten}</span></div>`;
 }
-// Đường tài sản ròng. Bỏ các tháng trước khi bắt đầu ghi sổ, còn một tháng thì chưa có gì để vẽ.
-function gDuong(T, so, W, H) {
-  const dau = T.findIndex((m) => S.gd.some((g) => g.ngay.slice(0, 7) <= m)), t = dau < 0 ? [] : T.slice(dau), a = so.slice(dau);
-  if (t.length < 2) return '';
-  const lon = Math.max(...a), nho = Math.min(...a), dem = (lon - nho || Math.abs(lon) || 1) * 0.15, lo = nho - dem, hi = lon + dem, n = t.length - 1, x = (i) => 6 + ((W - 12) * i) / n, y = (v) => H - 22 - ((v - lo) / (hi - lo)) * (H - 34);
-  const p = a.map((v, i) => `${x(i)} ${y(v)}`).join('L');
-  return `<svg class='gbd' viewBox='0 0 ${W} ${H}' role='img' aria-label='Tài sản ròng từng tháng'><path class='n1' d='M${p}L${x(n)} ${H - 22}L${x(0)} ${H - 22}z'/><path class='d1' d='M${p}'/>${a.map((v, i) => `<circle class='${i === n ? 'c1' : 'c0'}' cx='${x(i)}' cy='${y(v)}' r='${i === n ? 5 : 12}'><title>${vnThang(t[i])}: ${gSo(v)}</title></circle><text class='${i === n ? 'nay' : ''}' x='${x(i)}' y='${H - 4}' text-anchor='${i ? (i === n ? 'end' : 'middle') : 'start'}'>${gNhanT(t[i])}</text>`).join('')}</svg>`;
+// Tài sản là cột đi lên, nợ là cột đi xuống, đường nối là tài sản ròng. Bỏ các tháng trước khi bắt đầu ghi sổ.
+function gTaiSan(T, chinh, W, H) {
+  const dau = T.findIndex((m) => S.gd.some((g) => g.ngay.slice(0, 7) <= m)), t = dau < 0 ? [] : T.slice(dau), lay = (k) => chinh[k].slice(dau).map(lamTron), ts = lay('tongTS'), no = lay('tongNo'), rong = lay('rong');
+  // Cùng chiều (tài sản âm, hoặc trả thẻ dư) thì cột nợ nối tiếp cột tài sản, không đè lên nhau
+  const goc = ts.map((v, i) => (v * -no[i] > 0 ? v : 0)), tat = t.length ? [0, ...ts, ...rong, ...no.map((v, i) => goc[i] - v)] : [0], lon = Math.max(...tat), nho = Math.min(...tat);
+  if (!(lon - nho > 0)) return '';
+  const B = 24, buoc = gBuoc((lon - nho) / 4), tren = Math.ceil(lon / buoc) * buoc, [dv, ten] = gDonVi(Math.max(tren, -nho)), vach = [], coAm = ts.concat(rong).some((v) => v < 0), coNo = no.some((v) => v);
+  for (let k = Math.ceil(nho / buoc); k <= Math.round(tren / buoc); k++) vach.push(k * buoc);
+  const chu = (v) => soLe(Number(((coAm ? v : Math.abs(v)) / dv).toFixed(2))), L = Math.max(...vach.map((v) => chu(v).length)) * 7 + 10, y = (v) => H - B - 8 - ((v - nho) / (tren - nho)) * (H - B - 20), o = (W - L) / t.length, bw = Math.max(8, Math.min(36, o * 0.5)), x = (i) => L + o * (i + 0.5);
+  // ho: chừa 1px để hai cột không dính nhau
+  const cot = (lop, i, tu, den, ho) => { const d = den < tu ? 1 : -1, h = Math.abs(y(den) - y(tu)) - ho, r = Math.min(4, h); return h > 0 ? `<path class='${lop}' d='M${x(i) - bw / 2} ${y(tu) + d * ho}v${d * (h - r)}q0 ${d * r} ${r} ${d * r}h${bw - 2 * r}q${r} 0 ${r} ${-d * r}v${-d * (h - r)}z'/>` : ''; };
+  const n = t.length - 1, doc = (i) => `${vnThang(t[i])}: tài sản ${gSo(ts[i])}, nợ ${gSo(no[i])}, tài sản ròng ${gSo(rong[i])}`;
+  return `<svg class='gbd gts' viewBox='0 0 ${W} ${H}' role='img' aria-label='Tài sản, nợ và tài sản ròng từng tháng. ${doc(n)}'>` + vach.map((v) => `<line class='ke' x1='${L}' x2='${W}' y1='${y(v)}' y2='${y(v)}'/><text x='0' y='${y(v) + 4}'>${chu(v)}</text>`).join('') +
+    t.map((m, i) => cot('b1', i, 0, ts[i], coNo ? 1 : 0) + cot('b2', i, goc[i], goc[i] - no[i], 1) + `<text class='${i === n ? 'nay' : ''}' x='${x(i)}' y='${H - 4}' text-anchor='middle'>${gNhanT(m)}</text>`).join('') +
+    `<path class='d1' d='M${rong.map((v, i) => x(i) + ' ' + y(v)).join('L')}'/>` + rong.map((v, i) => `<circle class='c1' cx='${x(i)}' cy='${y(v)}' r='5'/>`).join('') +
+    t.map((m, i) => `<rect class='c0' x='${x(i) - o / 2}' y='0' width='${o}' height='${H}'><title>${doc(i)}</title></rect>`).join('') +
+    `</svg><div class='gct1'><span><i class='h1'></i>Tài sản</span>${coNo ? `<span><i class='h2'></i>Nợ</span>` : ''}<span><i class='h3'></i>Tài sản ròng</span><span>${ten}</span></div>`;
 }
 // Thanh ngang xếp từ lớn đến nhỏ. ds: [tên, số, biểu tượng]
 function gNgang(ds, toiDa, trong) {
@@ -3942,7 +3953,7 @@ function gNgang(ds, toiDa, trong) {
 const gChi = (R) => R.B.slice(R.B.findIndex((d) => d.ten === 'B2. Chi tiêu')).filter((d) => d.k === 'ct').map((d) => [d.ten, d.so[d.so.length - 1], d.ten]);
 const gHai = (...ds) => `<div class='gso'>${ds.map(([t, v, l]) => `<div class='${l || ''}'><span class='phu'>${t}</span><b>${v}</b></div>`).join('')}</div>`;
 const gTheRong = (R, W) => { const c = R.chinh, n = R.T.length - 1, nay = c.rong[n], doi = nay - c.rong[n - 1];
-  return `<div class='the tong'><span class='phu'>Tài sản ròng cuối tháng ${vnThang(xem.thang)}</span><div class='lon ${mauSo(nay)}'>${gSo(nay)}</div><div class='gdoi'>${icon(lamTron(doi) === 0 ? 'g_ngang' : doi > 0 ? 'g_len' : 'g_xuong')}<span>${lamTron(doi) === 0 ? 'Không đổi so với tháng trước' : (doi > 0 ? 'Tăng ' : 'Giảm ') + so0(Math.abs(doi)) + ' so với tháng trước'}</span></div>${gDuong(R.T, c.rong, W, hep() ? 120 : 170)}${gHai(['Tổng tài sản', gSo(c.tongTS[n])], ['Tổng nợ', gSo(c.tongNo[n]), 'gtongno'])}</div>`; };
+  return `<div class='the tong'><span class='phu'>Tài sản ròng cuối tháng ${vnThang(xem.thang)}</span><div class='lon ${mauSo(nay)}'>${gSo(nay)}</div><div class='gdoi'>${icon(lamTron(doi) === 0 ? 'g_ngang' : doi > 0 ? 'g_len' : 'g_xuong')}<span>${lamTron(doi) === 0 ? 'Không đổi so với tháng trước' : (doi > 0 ? 'Tăng ' : 'Giảm ') + so0(Math.abs(doi)) + ' so với tháng trước'}</span></div>${gTaiSan(R.T, c, W, hep() ? 184 : 220)}${gHai(['Tổng tài sản', gSo(c.tongTS[n])], ['Tổng nợ', gSo(c.tongNo[n]), 'gtongno'])}</div>`; };
 const gTheThuChi = (R, W) => { const c = R.chinh, n = R.T.length - 1;
   return `<div class='the gthuchi'><h2>Thu và chi</h2>${gHai(['Thu nhập', gSo(c.tongThu[n])], ['Chi tiêu', gSo(c.tongChi[n])]).replace("'gso'", "'gso to'")}<div style='height:12px'></div>${gCot(R.T, [{ ten: 'Thu nhập', lop: 'b1', so: c.tongThu }, { ten: 'Chi tiêu', lop: 'b2', so: c.tongChi }], W)}</div>`; };
 // ---------- Tổng quan ----------
