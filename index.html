@@ -743,6 +743,9 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root.gg input::-webkit-date-and-time-value { text-align: left; }
 :root.gg .nhac { border-radius: 12px; font-size: 14px; }
 :root.gg .nhac[role='alert'] { margin: -12px 0 16px; padding: 0 16px; font-size: 12px; line-height: 16px; }
+:root.gg :is(.dongchia, .dongmuc) .nhac[role='alert'] { margin: -4px 0 4px; }
+/* Safari đẩy chữ ngày lên đỉnh ô khi ô là block */
+:root.gg label.o > input[type=date] { display: flex; align-items: center; }
 :root.gg .goiy { margin: -12px 0 16px; border: 0; border-radius: 4px; background: var(--hst); box-shadow: var(--do3); }
 :root.gg .goiy button { min-height: 48px; border: 0; font-size: 16px; }
 :root.gg .mucmoi label.o { margin-bottom: 8px; }
@@ -875,6 +878,9 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root.gg td input { border: 1px solid var(--ol); border-radius: 4px; box-shadow: none; }
 /* Hướng dẫn, khóa học, sơ đồ */
 :root.gg .danthe { border-radius: 16px; }
+/* Trong thẻ dẫn không có ô nhập ở trên, nên dòng nhắc không được kéo lên như dưới ô nhập */
+:root.gg .danthe .nhac[role='alert'] { margin: 8px 0 0; padding: 0; font-size: 14px; line-height: 20px; }
+:root.gg .danthe .them, :root.gg .danthe .nut:not(.dam) { color: var(--hdnhat); }
 :root.gg .danthe .nut { border-radius: 20px; min-height: 40px; font-weight: 500; }
 :root.gg .danthe .nut:not(.dam) { box-shadow: inset 0 0 0 1px var(--ol); }
 @media (prefers-reduced-motion: no-preference) { :root.gg .gcong::before { transition: transform .15s; } }
@@ -1574,7 +1580,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '9.3', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '9.4', $ = (s) => document.querySelector(s);
 // TEN_NO: tên trang nợ trên màn hình
 const hep = () => window.innerWidth < 900, TEN_NO = 'Khoản nợ';
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
