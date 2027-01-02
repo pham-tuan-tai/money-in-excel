@@ -11,14 +11,15 @@
 <script>
 // Chọn sáng hay tối trước khi vẽ để không chớp. Chưa bấm nút thì theo máy, đã bấm thì nhớ riêng trên máy này
 const mayToi = window.matchMedia('(prefers-color-scheme: dark)');
-// Bộ giao diện: Apple (mặc định) hoặc Google, lớp gg ở thẻ html. Nhớ ở mie2_kieu của máy, đang xem mẫu thì ưu tiên lựa chọn tạm trong sessionStorage
+// Bộ giao diện: Apple (mặc định), Google hoặc G-Starbuck. Google là lớp gg ở thẻ html, G-Starbuck là gg kèm sb. Nhớ ở mie2_kieu của máy, đang xem mẫu thì ưu tiên lựa chọn tạm trong sessionStorage
 let kieuGD = null; try { kieuGD = (new URLSearchParams(location.search).has('mau') && sessionStorage.getItem('mie2_kieu')) || localStorage.getItem('mie2_kieu'); } catch (e) { /* máy chặn lưu */ }
-document.documentElement.classList.toggle('gg', kieuGD === 'google');
+document.documentElement.classList.toggle('gg', kieuGD === 'google' || kieuGD === 'starbuck');
+document.documentElement.classList.toggle('sb', kieuGD === 'starbuck');
 function datMau() {
   let chon = null; try { chon = localStorage.getItem('mie2_giaodien'); } catch (e) { /* máy chặn lưu */ }
   const toi = chon ? chon === 'toi' : mayToi.matches;
   document.documentElement.classList.toggle('toi', toi);
-  document.querySelector("meta[name='theme-color']").content = kieuGD === 'google' ? (toi ? '#1F1F1F' : '#F8FAFD') : window.innerWidth < 900 ? (toi ? '#000000' : '#F2F2F7') : toi ? '#1E1E1F' : '#FFFFFF';
+  document.querySelector("meta[name='theme-color']").content = kieuGD === 'starbuck' ? (toi ? '#0F1816' : '#FBF9F4') : kieuGD === 'google' ? (toi ? '#1F1F1F' : '#F8FAFD') : window.innerWidth < 900 ? (toi ? '#000000' : '#F2F2F7') : toi ? '#1E1E1F' : '#FFFFFF';
   return toi;
 }
 datMau();
@@ -763,6 +764,9 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2724%27%20height=%2724%27%3E%3Cpath%20d=%27M7%2010l5%205%205-5z%27%20fill=%27%23444746%27/%3E%3C/svg%3E); }
 :root.gg.toi { --sf: #1F1F1F; --low: #26282A; --ct: #2D2F31; --hi: #37393B; --hst: #3F4245; --on: #E3E3E3; --ov: #C4C7C5; --ol: #8E918F; --olv: #444746; --pri: #7FCFFF; --onpri: #003355; --pc: #004A77; --onpc: #C2E7FF; --sc: #334452; --onsc: #D4E4F4; --er: #F2B8B5; --erc: #601410; --onerc: #F9DEDC; --bd1: #3E8FC4; --bd2: #C77700; --bao: #E3E3E3; --baochu: #303030; --baonut: #0B57D0; --man: rgba(0, 0, 0, .6);
   --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2724%27%20height=%2724%27%3E%3Cpath%20d=%27M7%2010l5%205%205-5z%27%20fill=%27%23C4C7C5%27/%3E%3C/svg%3E); }
+/* Bộ G-Starbuck: bộ Google đổi bảng màu, thẻ html có thêm lớp sb. Chỉ được khai màu ở đây, không viết luật bố cục riêng. */
+:root.gg.sb { --sf: #FBF9F4; --low: #F6F4EF; --ct: #F2F0EB; --hi: #EBE9E3; --hst: #E4E2DD; --on: #1B1C19; --ov: #474744; --muix: #474744; --ol: #74736F; --olv: #C8C6C2; --pri: #006241; --onpri: #FFFFFF; --pc: #006241; --onpc: #FFFFFF; --sc: #D4E9E2; --onsc: #1E3932; --er: #BA1A1A; --erc: #FFDAD6; --onerc: #93000A; --bao: #1E3932; --baochu: #F2F0EB; --baonut: #87D7AD; --bd1: #00754A; --bd2: #B07A1E; }
+:root.gg.sb.toi { --sf: #0F1816; --low: #15201D; --ct: #1A2522; --hi: #22302C; --hst: #2B3A35; --on: #E4E2DD; --ov: #C3C9C4; --muix: #C3C9C4; --ol: #8A938E; --olv: #3B4A45; --pri: #87D7AD; --onpri: #003824; --pc: #006241; --onpc: #FFFFFF; --sc: #2A5147; --onsc: #D4E9E2; --er: #FFB4AB; --erc: #93000A; --onerc: #FFDAD6; --bao: #E4E2DD; --baochu: #1E3932; --baonut: #006241; --bd1: #1C8A62; --bd2: #C6923A; }
 :root.gg, :root.gg.toi { --dam: var(--pri); --tren: var(--onpri); --vua: var(--pri); --xanhxam: var(--pri); --day: var(--bd1); --trang: var(--sf); --nen: var(--ct); --lop: var(--ct); --chu: var(--on); --chunhap: var(--on); --ten: var(--on); --mo: var(--ov); --chunhat: var(--ov); --am: var(--er); --ke: var(--olv); --nhap: transparent; --doan: transparent; --vienchon: var(--sc); --menu: var(--ct); --remenu: color-mix(in srgb, var(--on) 8%, transparent); --re: color-mix(in srgb, var(--on) 4%, transparent); --hop: var(--hi); --tam: var(--sf); --tamthe: var(--ct); --tamke: var(--olv); --odem: var(--ct); --vienmenu: transparent; --nhat: var(--sc); --ray: var(--sc); --bongchon: none; --noi: none; --loi: var(--erc); --loichu: var(--onerc);
   --c12: 12px; --c14: 14px; --c16: 16px; --c18: 16px; --c22: 22px; --c28: 28px; --c34: 22px; --c36: 36px; --cnhap: 16px; font-size: 16px; }
 :root.gg { -webkit-tap-highlight-color: transparent; }
@@ -1691,9 +1695,9 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '9.0', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '9.1', $ = (s) => document.querySelector(s);
 // Đang dùng bộ giao diện Google. Đổi bộ thì tải lại trang nên đây là hằng. TEN_NO: tên trang nợ ở mỗi bộ.
-const GG = document.documentElement.classList.contains('gg'), hep = () => window.innerWidth < 900, TEN_NO = GG ? 'Khoản nợ' : 'Quản lý nợ';
+const GG = document.documentElement.classList.contains('gg'), KIEU = !GG ? 'apple' : document.documentElement.classList.contains('sb') ? 'starbuck' : 'google', hep = () => window.innerWidth < 900, TEN_NO = GG ? 'Khoản nợ' : 'Quản lý nợ';
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const hai = (n) => String(n).padStart(2, '0');
 const isoNgay = (d) => d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate());
@@ -4161,25 +4165,29 @@ function ggCaiDat() {
   const khop1 = S.dm.map((x) => x.khopNgay || '').sort().pop(), luc = saoLuuCu().luc, n = chuaGui() + anhCho().length;
   const dongbo = MAU ? 'Đang xem dữ liệu mẫu, không đồng bộ' : !KHO ? 'Chưa kết nối đồng bộ. Nhập từ Excel, khôi phục, dữ liệu mẫu' : loiKho ? `<span class='am'>${esc(loiKho)}</span>` : n ? `Đã kết nối, còn ${n} thay đổi chưa gửi` : 'Đã kết nối đồng bộ. Nhập từ Excel, khôi phục, dữ liệu mẫu';
   return `<div class='gcdat'>` + nhom(d('danhmuc', 'Danh mục', 'Tài khoản, thẻ, khoản vay, khoản đầu tư', '#danhmuc'), d('g_khop', 'Đối chiếu số dư', khop1 ? 'Lần gần nhất ' + vnNgay(khop1) : 'So sổ với app ngân hàng', `data-v='khopSoDu'`)) +
-    nhom(d('g_bang', 'Giao diện', 'Đang dùng Google', `data-v='doiKieu' data-x='apple'`, `<span class='phu'>Đổi sang Apple</span>`), d('g_toi', 'Nền tối', 'Nhớ riêng trên máy này', `data-v='doiMau' role='switch' aria-checked='${document.documentElement.classList.contains('toi')}'`, `<span class='gcong'></span>`)) +
+    nhom(d('g_bang', 'Giao diện', 'Đang dùng ' + BO_KIEU.find((x) => x[0] === KIEU)[1], `data-v='chonKieu'`), d('g_toi', 'Nền tối', 'Nhớ riêng trên máy này', `data-v='doiMau' role='switch' aria-checked='${document.documentElement.classList.contains('toi')}'`, `<span class='gcong'></span>`)) +
     nhom(d('g_dulieu', 'Dữ liệu', dongbo, '#dongbo'), MAU ? '' : d('g_saoluu', 'Sao lưu', luc ? 'Lần gần nhất ' + vnNgay(isoNgay(new Date(luc))) : 'Tải một file về máy', `data-v='saoLuu'`), d('g_excel', 'Xuất Excel', 'Nhật ký, danh mục và báo cáo', `data-v='xuatExcel'`)) +
     nhom(d('g_hoc', 'Hướng dẫn', `Khóa học ${BAI.length} bài và tra cứu`, '#huongdan'), d('chiase', 'Chia sẻ app', 'Gửi link cho bạn bè, không kèm sổ của bạn', `data-v='chiaApp'`)) + `<p class='phu'>Money in Flow ${PHIEN_BAN}, ${S.gd.length} giao dịch</p></div>`;
 }
-// Thẻ chọn bộ giao diện ở trang Dữ liệu của bộ Apple
-const veKieu = (o) => `<div class='the dsgt chonbo' ${o || ''}><h2>Giao diện</h2><p>Có hai bộ giao diện, dùng chung một sổ. Đổi lúc nào cũng được, mỗi máy nhớ riêng.</p><div class='doan'>${[['apple', 'Apple'], ['google', 'Google']].map(([k, t]) => `<button data-v='doiKieu' data-x='${k}' class='${(k === 'google') === GG ? 'chon' : ''}' aria-pressed='${(k === 'google') === GG}'>${t}</button>`).join('')}</div></div>`;
+// Ba bộ giao diện. Bộ Apple chọn bằng thẻ ở trang Dữ liệu, hai bộ kia chọn bằng bảng mở từ Cài đặt
+const BO_KIEU = [['apple', 'Apple', 'Theo kiểu iPhone và Mac'], ['google', 'Google', 'Material 3, màu xanh dương'], ['starbuck', 'G-Starbuck', 'Material 3, màu xanh lá và kem']];
+const veKieu = (o) => `<div class='the dsgt chonbo' ${o || ''}><h2>Giao diện</h2><p>Có ba bộ giao diện, dùng chung một sổ. Đổi lúc nào cũng được, mỗi máy nhớ riêng.</p><div class='doan'>${BO_KIEU.map(([k, t]) => `<button data-v='doiKieu' data-x='${k}' class='${k === KIEU ? 'chon' : ''}' aria-pressed='${k === KIEU}'>${t}</button>`).join('')}</div></div>`;
+const ggChonKieu = () => gTam('Chọn giao diện', `<h2>Chọn giao diện</h2><div class='gloai'>${BO_KIEU.map(([k, t, p]) => `<button class='muc' data-v='doiKieu' data-x='${k}' aria-pressed='${k === KIEU}'>${icon('g_bang')}<span class='ten'>${t}<small>${p}</small></span>${k === KIEU ? icon('g_ok') : ''}</button>`).join('')}</div>`);
 // Nhớ ở mie2_kieu của máy, không ghi vào sổ. Đang xem mẫu hoặc học thì chỉ nhớ trong lần mở này (sessionStorage). Khung nhập đang dở đã nhớ sẵn nên tải lại không mất.
 async function doiKieu(k) {
-  if ((k === 'google') === GG) return;
+  document.querySelectorAll('.nen.gday').forEach((e) => e.remove());
+  if (k === KIEU) return;
   if (N && !(await chac('Đổi giao diện ngay?', 'Nếu đang sửa thông tin vay thì hãy bấm lưu trước, phần chưa lưu sẽ mất.', 'Đổi'))) return;
   try { (MAU ? sessionStorage : localStorage).setItem('mie2_kieu', k); } catch (e) { return bao('Máy không cho lưu lựa chọn này.'); }
   giuNhap();
   if (location.hash !== '#dongbo' && location.hash !== '#them') return location.reload();
-  history.replaceState(null, '', location.search + (k === 'google' ? '#them' : '#dongbo')); location.reload();
+  history.replaceState(null, '', location.search + (k === 'apple' ? '#dongbo' : '#them')); location.reload();
 }
 const ggVIEC = {
   xemGD: (id) => { if (hep()) { xem.ct = id; gTam('Chi tiết giao dịch', ggChiTiet(id)); } else { xem.ct = id; document.querySelectorAll('#dsgd .muc').forEach((e) => e.classList.toggle('xemct', e.dataset.x === id)); $('.gpane').innerHTML = ggChiTiet(id); } ggAnhCT(); },
   xoaCT: (id) => { document.querySelectorAll('.nen').forEach((e) => e.remove()); const g = S.gd.find((x) => x.id === id), n = nhomCua(g); xoaDong(n ? n.ds : [g], ve); },
   locBat: (x) => { if (x === 'hd') xem.locHD = !xem.locHD; else xem.loc = xem.loc === x ? '' : x; xem.hien = 100; ve(); },
+  chonKieu: () => ggChonKieu(),
   moLoai: () => { ggMoLoai(); const o = dan && $('.danthe') && buocNay().o && buocNay().o(); if (o) cuonToi(o); },
   chonLoai: (l) => { document.querySelectorAll('.nen').forEach((e) => e.remove()); if (F.loai !== l) { F.loai = l; F.no = ''; F.co = ''; } giuNhap(); ve(); gChamLai('chonLoai', l); },
   chonO: (x) => { const i = x.indexOf('|'); F[x.slice(0, i)] = x.slice(i + 1); giuNhap(); ve(); gChamLai('chonO', x); }
