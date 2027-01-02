@@ -1620,7 +1620,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '9.12', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '9.13', $ = (s) => document.querySelector(s);
 // TEN_NO: tên trang nợ trên màn hình
 const hep = () => window.innerWidth < 900, TEN_NO = 'Khoản nợ';
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -3258,7 +3258,8 @@ function ngaySK(cu, nay) {
 }
 // Số liệu chung của Tổng quan cho cả hai bộ giao diện
 const tienDangCo = (R, ct) => R.A.filter((x) => x.k === 'ct' && ct.some((d) => d.nhom === 'Tiền' && d.ten === x.ten) && !laNA(x.ten));
-const noSapToi = () => S.no.map((n) => { const l = lichNo(n, S.kyDau); return l && Object.assign({ n }, tomTatNo(l, xem.thang)); }).filter((x) => x && x.toi).sort((a, b) => (a.toi < b.toi ? -1 : 1)).slice(0, 5);
+// Mọi khoản vay còn kỳ phải trả, kỳ gần nhất trước. Không cắt bớt, để không tưởng nhầm là chỉ có bấy nhiêu khoản.
+const noSapToi = () => S.no.map((n) => { const l = lichNo(n, S.kyDau); return l && Object.assign({ n }, tomTatNo(l, xem.thang)); }).filter((x) => x && x.toi).sort((a, b) => (a.toi < b.toi ? -1 : a.toi > b.toi ? 1 : 0));
 // Thẻ tín dụng: tháng này thì tính đến hôm nay để so được với app ngân hàng, tháng khác thì đến cuối tháng
 function cacThe(ct) {
   const denNgay = xem.thang === thangNay() ? homNay() : xem.thang + '-31';
