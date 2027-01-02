@@ -1246,7 +1246,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '8.9', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '8.10', $ = (s) => document.querySelector(s);
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const hai = (n) => String(n).padStart(2, '0');
 const isoNgay = (d) => d.getFullYear() + '-' + hai(d.getMonth() + 1) + '-' + hai(d.getDate());
@@ -1254,7 +1254,9 @@ const homNay = () => isoNgay(new Date()), thangNay = () => homNay().slice(0, 7);
 const vnNgay = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '');
 const vnThang = (m) => (m ? m.slice(5, 7) + '/' + m.slice(0, 4) : '');
 const lamTron = (x) => { const n = Math.round(x); return n === 0 ? 0 : n; };
-const so0 = (x) => (lamTron(x) === 0 ? '-' : lamTron(x).toLocaleString('en-US'));
+const so0 = (x) => (lamTron(x) === 0 ? '-' : lamTron(x).toLocaleString('vi-VN'));
+// Số lẻ viết bằng dấu phẩy theo kiểu Việt Nam
+const soLe = (x) => String(x).replace('.', ',');
 const nghin = (x) => so0(Math.round(x / 1000) * 1000);
 const mauSo = (x) => (lamTron(x) < 0 ? 'am' : '');
 const boDau = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
@@ -1415,7 +1417,7 @@ function veHoaDon(ma, d) {
   const tong = d.ds.reduce((s, x) => s + x[1] * x[2], 0);
   giua(d.ten, 38, 1); giua('Hóa đơn hư cấu, chỉ để minh họa', 21); y += 6; giua('HÓA ĐƠN BÁN HÀNG', 27, 1);
   doi('Số: ' + String(Math.floor(R() * 9000) + 1000).padStart(6, '0'), `${vnNgay(d.ngay || homNay())} ${hai(d.gio)}:${hai(Math.floor(R() * 60))}`, 21); ke();
-  d.ds.forEach(([t, n, g]) => { chu(24, 0, 'left', t, 40); y += 34; doi(`  ${n} x ${so0(g)}`, so0(n * g), 24); y += 3; });
+  d.ds.forEach(([t, n, g]) => { chu(24, 0, 'left', t, 40); y += 34; doi(`  ${soLe(n)} x ${so0(g)}`, so0(n * g), 24); y += 3; });
   ke(); y += 8; doi('TỔNG CỘNG', so0(tong), 34, 1); doi(d.tra, so0(tong), 23); ke(); giua('Cảm ơn quý khách!', 23); y += 8;
   for (let x = 130; x < 490;) { const k = 2 + Math.floor(R() * 3) * 2; c.fillRect(x, y, k, 62); x += k + 2 + Math.floor(R() * 3) * 2; }
   const cao = Math.round(y + 92), giay = c.getImageData(0, 0, pw, cao).data;
@@ -1850,7 +1852,7 @@ const gdVD = (x) => ({ ngay: homNay(), nd: '', loai: x[1], tien: x[3], nhomNo: x
 const baTong = (gd) => { const A = baoCao(Object.assign(soTrang(), { gd }), thangNay(), 1).A, lay = (t) => lamTron(A.find((d) => d.ten === t).so[0]); return [lay('Tổng tài sản'), lay('Tổng nợ'), lay('A3. Tài sản ròng')]; };
 const huongSD = (x) => (x[9] ? 'dau' : ((r) => (r > 0 ? 'giau' : r < 0 ? 'ngheo' : 'cho'))(baTong([gdVD(x)])[2]));
 const HUONG = { giau: 'Bạn giàu thêm', ngheo: 'Bạn nghèo đi', cho: 'Chỉ chuyển chỗ, không giàu thêm hay nghèo đi', dau: 'Ghi lúc bắt đầu sổ' };
-const gonTien = (n) => (n >= 1e6 ? n / 1e6 + 'tr' : n / 1e3 + 'k');
+const gonTien = (n) => soLe(n >= 1e6 ? n / 1e6 + 'tr' : n / 1e3 + 'k');
 let viecSD = '';
 function veSoDo() {
   const chon = SO_DO[viecSD], huong = Object.fromEntries(Object.keys(SO_DO).map((k) => [k, huongSD(SO_DO[k])]));
@@ -2782,7 +2784,7 @@ async function khopSoDu() {
   };
   $('#dcTen').onchange = () => { $('#dcSo').value = ''; xemKq(); };
   $('#dcSo').oninput = xemKq;
-  $('#dcSo').onchange = (e) => { const v = docTien(e.target.value); if (v !== null) e.target.value = v.toLocaleString('en-US'); };
+  $('#dcSo').onchange = (e) => { const v = docTien(e.target.value); if (v !== null) e.target.value = v.toLocaleString('vi-VN'); };
   xemKq();
   let ten = '', du = 0;
   nut.addEventListener('click', () => { ten = $('#dcTen').value; du = docTien($('#dcSo').value); });
@@ -2922,7 +2924,7 @@ function veNo() {
     const tra = t && n.gn.slice(0, 7) <= nay ? Math.max(0, Math.min(100, Math.floor((1 - t.du / n.vay) * 100 + 1e-9))) : null;
     const cot = (nhan, x, lop) => `<span class='${x === '-' ? 'trong ' : ''}${lop || ''}'><span class='nhan'>${nhan}</span>${x}</span>`;
     return `<a class='muc' href='#no/${esc(n ? n.id : 'dm-' + dm)}'>${icon(cap3(ten))}<span class='ten'>${esc(ten)}${phu ? `<small class='am'>${phu}</small>` : ''}${lech ? `<small class='${lech < 0 ? 'am' : ''}'>${lech < 0 ? 'Thiếu' : 'Trả dư'} ${nghin(Math.abs(lech))}<span class='mac'> so với kế hoạch</span></small>` : ''}</span><span class='cacO'>` +
-      cot(t && t.toi ? 'Kỳ ' + vnThang(t.toi) : 'Kỳ tới', t && t.toi ? `${nghin(t.tienToi)}<small class='mac'>${vnThang(t.toi)}</small>` : '-') + cot('Lãi suất', t ? Number((laiLuc(n, homNay()) * 100).toFixed(2)) + '%' : '-') +
+      cot(t && t.toi ? 'Kỳ ' + vnThang(t.toi) : 'Kỳ tới', t && t.toi ? `${nghin(t.tienToi)}<small class='mac'>${vnThang(t.toi)}</small>` : '-') + cot('Lãi suất', t ? soLe(Number((laiLuc(n, homNay()) * 100).toFixed(2))) + '%' : '-') +
       cot('Hết nợ', t && t.het ? vnThang(t.het) : '-') + cot('Đã trả gốc', tra === null ? '-' : `${tra}%<span class='thanh'><i style='width:${tra}%'></i></span>`) +
       cot('Lãi còn lại', t && t.laiCon !== null ? nghin(t.laiCon) : '-', 'laiCon') + cot('Nhật ký đang ghi', nghin(nk), 'ca ' + (lechNK ? 'am' : 'khop')) +
       `</span><span class='so'>${t ? nghin(t.du) : `<span class='dt'>${nghin(nk)}<small>theo nhật ký</small></span><span class='mac'>-</span>`}</span></a>`;
@@ -2946,7 +2948,7 @@ function veDoiChieu(n, l) {
     `<div class='the bang'><div class='cuon doichieu'><table><tr><th>Tháng</th><th>Kết quả</th><th>Kế hoạch</th><th>Thực trả</th><th>Chênh lệch</th><th>Cộng dồn</th><th>Dư nợ kế hoạch</th><th>Dư nợ nhật ký</th></tr>` + ds.slice(0, hienDC).map((d) => { const x = d[p];
       return `<tr><td>${vnThang(d.m)}</td><td class='${x.ket === 'thieu' ? 'am' : ''}'><b>${KET[x.ket]}</b></td><td>${nghin(x.kh)}</td><td>${nghin(x.th)}</td><td class='${mauSo(x.lech)}'>${nghin(x.lech)}</td><td class='${mauSo(x.don)}'>${nghin(x.don)}</td><td>${nghin(d.duKH)}</td><td>${nghin(d.du)}</td></tr>`; }).join('') + `</table></div></div>` +
     (ds.length > hienDC ? `<button class='them rieng' data-v='themDC'>${icon('cong')}Xem thêm 12 tháng</button>` : '') +
-    `<p class='phu' style='margin-bottom:14px'>Kết quả là của riêng từng tháng, cột Cộng dồn tính từ đầu đến tháng đó. Số âm là trả ít hơn kế hoạch. Lệch dưới 1,000 coi như đủ. Chờ trả là kỳ của tháng này chưa trả đủ.</p>`;
+    `<p class='phu' style='margin-bottom:14px'>Kết quả là của riêng từng tháng, cột Cộng dồn tính từ đầu đến tháng đó. Số âm là trả ít hơn kế hoạch. Lệch dưới 1.000 coi như đủ. Chờ trả là kỳ của tháng này chưa trả đủ.</p>`;
 }
 const khoanMoi = (ten, n) => Object.assign({ ten, kh: '', vay: null, gn: '', lai: null, dh: '', ky: null, daTra: 0, tra: {}, anHan: null }, n || { tinh: 'ngay' }, { muc: ((n && n.muc) || []).map((x) => Object.assign({}, x)) });
 function datLoai(x) { x.loai = x.ten ? loaiTuTen(x.ten) : ''; const kh = KE_HOACH[x.loai] || []; if (kh.length && !kh.includes(x.kh)) x.kh = kh[0]; return kh; }
@@ -2955,7 +2957,7 @@ const oNhapNo = (t, k, v, them) => `<label class='o'>${t}<input data-n='${k}' va
 function veOVay(x) {
   const kh = datLoai(x), o = oNhapNo, chon = (k, gt, ds) => `<select data-n='${k}'>${ds.map(([v, t]) => `<option value='${v}' ${v === gt ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return `<label class='o cachtra'><span>Cách trả nợ<small>${(TEN_KH[x.kh] || ['', ''])[1]}</small></span>${chon('kh', x.kh, kh.map((k) => [k, tenKH(k)]))}</label>
-    ${o('Số vay ban đầu', 'vay', x.vay ? so0(x.vay) : '')}${o('Ngày giải ngân', 'gn', x.gn, `type='date'`)}${o('Lãi suất mỗi năm, %', 'lai', x.lai === null || x.lai === undefined ? '' : Number((x.lai * 100).toFixed(6)), `inputmode='decimal'`)}${x.loai === 'Mượn' ? '' : veMucLai(x.muc)}
+    ${o('Số vay ban đầu', 'vay', x.vay ? so0(x.vay) : '')}${o('Ngày giải ngân', 'gn', x.gn, `type='date'`)}${o('Lãi suất mỗi năm, %', 'lai', x.lai === null || x.lai === undefined ? '' : soLe(Number((x.lai * 100).toFixed(6))), `inputmode='decimal'`)}${x.loai === 'Mượn' ? '' : veMucLai(x.muc)}
     ${linhHoat(x) ? '' : o('Ngày đáo hạn', 'dh', x.dh, `type='date'`)}${x.loai === 'Mượn' ? '' : `<label class='o'>Cách tính lãi${chon('tinh', x.tinh || '', [['ngay', TEN_TINH.ngay], ['', TEN_TINH.thang]])}</label>`}${hangThang(x) ? o('Ân hạn gốc (tháng)', 'anHan', x.anHan || '', `inputmode='numeric' placeholder='Không có'`) : ''}${x.kh === LAI_DH || x.kh === LAI_LH ? o('Kỳ trả lãi (tháng)', 'ky', x.ky || '', `inputmode='numeric'`) : ''}`;
 }
 const TEN_TINH = { ngay: 'Theo ngày, như ngân hàng', thang: 'Theo tháng, tháng nào cũng như nhau' };
@@ -2988,9 +2990,9 @@ function veMotNo(id) {
     .concat(hangThang(luuRoi) && luuRoi.anHan ? [['Ân hạn gốc', luuRoi.anHan + ' tháng']] : [], luuRoi.dh ? [['Ngày đáo hạn', vnNgay(luuRoi.dh)]] : [], luuRoi.loai === 'Mượn' ? [] : [['Cách tính lãi', theoNgay(luuRoi) ? 'Theo ngày' : 'Theo tháng']], hangThang(luuRoi) && luuRoi.chotDu ? [['Tính tiếp từ dư nợ', so0(luuRoi.chotDu) + ', ngày ' + vnNgay(luuRoi.chotNgay)]] : []).map(([a, b]) => `<div class='muc'><span class='ten'>${a}</span><span class='so dai'>${b}</span></div>`).join('') + `<button class='them' data-v='moNo'>${icon('nhap')}Sửa thông tin vay</button>` : '';
   return `<a class='ve' href='#no'>${icon('lui')}Danh sách nợ</a><div class='doi deu'>${ket}<div class='the dsgt'><h2>${l ? 'Thông tin vay' : esc(x.ten)}</h2>${mo ? form : tomTat}</div></div>${l ? veDoiChieu(luuRoi, l) : ''}${bang}`;
 }
-const phanTram = (x) => Number(((x || 0) * 100).toFixed(4)) + '%';
+const phanTram = (x) => soLe(Number(((x || 0) * 100).toFixed(4))) + '%';
 // Các mức lãi sau mức đầu, sửa trong N.x.muc, bấm Lưu mới vào sổ
-const veMucLai = (muc) => `<div class='mucmoi'>` + muc.map((y, i) => `<div class='dongmuc'><label class='o'>Lãi mới từ ngày<input type='date' data-ml='${i}.tu' value='${esc(y.tu || '')}'></label><label class='o'>Mỗi năm, %<input data-ml='${i}.lai' inputmode='decimal' autocomplete='off' value='${typeof y.lai === 'number' ? Number((y.lai * 100).toFixed(6)) : ''}'></label><button data-v='boMucLai' data-x='${i}' aria-label='Bỏ mức lãi này' title='Bỏ mức lãi này'>${icon('dong')}</button></div>`).join('') +
+const veMucLai = (muc) => `<div class='mucmoi'>` + muc.map((y, i) => `<div class='dongmuc'><label class='o'>Lãi mới từ ngày<input type='date' data-ml='${i}.tu' value='${esc(y.tu || '')}'></label><label class='o'>Mỗi năm, %<input data-ml='${i}.lai' inputmode='decimal' autocomplete='off' value='${typeof y.lai === 'number' ? soLe(Number((y.lai * 100).toFixed(6))) : ''}'></label><button data-v='boMucLai' data-x='${i}' aria-label='Bỏ mức lãi này' title='Bỏ mức lãi này'>${icon('dong')}</button></div>`).join('') +
   `<button class='them' data-v='themMucLai'>${icon('cong')}Thêm mức lãi mới</button></div>`;
 // Dòng báo trước khi tiền trả đổi
 function veSapDoi(n, l) {
@@ -3146,7 +3148,7 @@ async function hoiTen(tieuDe, v, soat, nutXoa) {
     [['tenMoi', 'ten'], ['kdTien', 'tien'], ['kdNgay', 'ngay']].forEach(([id, k]) => { const e = $('#' + id); if (!e) return;
       e.oninput = () => { v[k] = e.value; if (v.vay && k !== 'ten') { if (k === 'tien') v.tu = false; veHopVay(); } };
       e.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); $(".hop [data-i='0']").click(); } };
-      if (k === 'tien') e.onchange = () => { const t = docTien(e.value); if (t !== null) v.tien = e.value = t.toLocaleString('en-US'); }; });
+      if (k === 'tien') e.onchange = () => { const t = docTien(e.value); if (t !== null) v.tien = e.value = t.toLocaleString('vi-VN'); }; });
     if (v.vay) { veHopVay(); $('#oVay').onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.isComposing && ev.target.tagName === 'INPUT') { ev.preventDefault(); ev.target.blur(); $(".hop [data-i='0']").click(); } }; }
     if (loi && loi[1] === 'vay') { nhacNo(N.x, loi[0]); const e = $('.hop .sai'); if (e) e.focus(); }
     else if (v.vay && !loi && v.ten && !N.x.vay) $('#oVay [data-n=vay]').focus({ preventScroll: true });
@@ -3257,7 +3259,9 @@ async function ketNoi() {
 }
 // ---------- Nhập từ Excel ----------
 const docNgay = (s) => { s = String(s).trim(); let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return m[3] + '-' + hai(m[2]) + '-' + hai(m[1]); m = s.match(/^\d{4}-\d{2}-\d{2}$/); return m ? s : ''; };
-function docSo(s) { s = String(s).trim(); if (s === '-' || s === '–') return 0; const am = /^\(.*\)$/.test(s); s = s.replace(/[(),\s]/g, ''); const n = Number(s); return s === '' || !isFinite(n) ? null : am ? -n : n; }
+function docSo(s) { s = String(s).trim(); if (s === '-' || s === '–') return 0; const am = /^\(.*\)$/.test(s); s = s.replace(/[()\s]/g, '');
+  // Máy đặt vùng Việt Nam thì Excel chép ra 1.234.567 hoặc 1234,5, vùng khác thì 1,234,567
+  s = /^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) || /^-?\d+,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); const n = Number(s); return s === '' || !isFinite(n) ? null : am ? -n : n; }
 function docDan(chu) {
   let t = chu.trim();
   if (/^\x22?\{/.test(t)) {
@@ -3562,9 +3566,9 @@ document.addEventListener('change', (e) => {
   if (o.id === 'tep' && o.files[0]) o.files[0].text().then((t) => { o.value = ''; nhanDan(t); });
   if (o.id === 'tepAnh' && o.files.length) themAnh([...o.files]);
   if (d.f && o.tagName === 'SELECT') { F[d.f] = o.value; if (d.f === 'loai') { F.no = ''; F.co = ''; } if (d.f !== 'co') ve(); }
-  if (['tien', 'phan', 'laiTra'].includes(d.f) && docTien(o.value) !== null) { o.value = docTien(o.value).toLocaleString('en-US'); F[d.f] = o.value; }
+  if (['tien', 'phan', 'laiTra'].includes(d.f) && docTien(o.value) !== null) { o.value = docTien(o.value).toLocaleString('vi-VN'); F[d.f] = o.value; }
   if (d.c && o.tagName === 'SELECT') { F.chia[d.c.slice(2)].no = o.value; xoaNhac(); }
-  if (d.c && o.tagName === 'INPUT' && docTien(o.value) !== null) { o.value = docTien(o.value).toLocaleString('en-US'); F.chia[d.c.slice(4)].tien = o.value; }
+  if (d.c && o.tagName === 'INPUT' && docTien(o.value) !== null) { o.value = docTien(o.value).toLocaleString('vi-VN'); F.chia[d.c.slice(4)].tien = o.value; }
   if (d.f || d.c) giuNhap();
   if (d.d === 'thang') { xem.thang = o.value; ve(); }
   if (d.d === 'loc' || d.d === 'locThang') { xem[d.d] = o.value; xem.hien = 100; $('#dsgd').innerHTML = veDsGD(); }

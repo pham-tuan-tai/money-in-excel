@@ -35,6 +35,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 ## Cách tính
 - Mọi con số lấy từ PHẦN TÍNH. Phần này đã so khớp với file Excel gốc, sửa thì phải so lại nhiều tháng.
 - Không làm tròn trong phép tính, chỉ làm tròn khi hiển thị. Quản lý nợ hiển thị đến nghìn.
+- Số trên màn hình theo kiểu Việt Nam: 1.234.567 và 13,5%. Tiền dùng so0(), nghin(), số lẻ dùng soLe(), phanTram(), không tự ghép. Ô nhập và phần dán từ Excel nhận cả hai kiểu 1.234.567 và 1,234,567 (docTien, docSo). File Excel lưu số thật, dấu hiện theo máy.
 - Quẹt thẻ là chi tiêu làm nợ thẻ tăng. Trả nợ thẻ là Chuyển tiền nội bộ, chỉ lấy từ Thẻ ngân hàng.
 - Đảo nợ chỉ giữa các khoản vay. Số âm chỉ dùng cho chi tiêu được hoàn tiền.
 - Lãi, lỗ đầu tư ghi thẳng vào tài sản đầu tư cùng loại.
