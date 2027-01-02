@@ -3,6 +3,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 ## Quy tắc làm việc
 - Chỉ sửa khi tin nhắn có chữ 'hãy làm đi'. Không có chữ này là đang hỏi hoặc bàn phương án: chỉ đọc và trả lời.
 - Trước khi sửa, liệt kê những việc định làm. Có nhiều phần thì đánh số để người dùng chọn, và chỉ làm phần được chọn.
+- Hướng dẫn và khóa học để dồn: sửa app mà ảnh hưởng tới trang Hướng dẫn, GIOI, sơ đồ dòng tiền hay khóa học thì không sửa và không chạy lại khóa học ngay, chỉ ghi thêm một dòng vào mục Hướng dẫn chờ cập nhật ở cuối file. Khi người dùng nhắn 'cập nhật hướng dẫn' thì làm hết một lần, thử lại cả khóa học rồi xóa các dòng đã làm. Quy tắc này thắng mọi chỗ khác trong file nói sửa hướng dẫn luôn.
 - Báo đúng những gì đã kiểm tra và những gì chưa kiểm tra được.
 - Kho này công khai. Không đưa vào đây tên người, tên tài khoản, số liệu thật, mã truy cập hay file so.json. Ví dụ phải là dữ liệu hư cấu.
 ## Các file
@@ -18,6 +19,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Ảnh hóa đơn: giao dịch chỉ giữ mã ảnh trong hd (không có ảnh thì không có hd). Ảnh nằm trong IndexedDB mie2_anh của máy và ở hoadon/<mã>.jpg trên kho riêng tư, gửi sau khi gửi sổ. Không để ảnh trong so.json hay localStorage. Gỡ ảnh chỉ bỏ mã, file trên kho giữ nguyên.
 - Mỗi dòng có id và t (lúc sửa cuối). Sửa bằng sua(), xóa bằng bo(), rồi gọi luu(). Đi đường khác thì đồng bộ sẽ sai.
 - Số khởi đầu: nhập trong hộp thêm hoặc sửa tên ở Danh mục (hoiTen, ghiKD), lưu thành dòng Tài sản khởi đầu hoặc Nợ khởi đầu ở S.gd, không lưu ở S.dm. Tên có từ hai dòng khởi đầu thì sửa ở nhật ký.
+- Khoản vay (Vay tín chấp, Vay thế chấp, Mượn người quen): hộp thêm, sửa tên có luôn các ô thông tin vay (veOVay, dùng chung với Quản lý nợ, giá trị ở N.x, hộp đang mở ở hopVay). Đủ thông tin thì tinhVay() điền số nợ khởi đầu, lưu một lần là có tên, dòng Nợ khởi đầu và dòng ở S.no (ghiVay). Gõ tay số khác thì lịch tính tiếp từ số đó: chotNgay, chotDu ở S.no (trả gốc hằng tháng) hoặc daTra (các cách khác). Bỏ trống thông tin vay thì vẫn như cũ.
 - Đối chiếu số dư: tên ở S.dm có thể có khopNgay, khopLuc, khopDu (lần khớp gần nhất với ngân hàng). Phần đang nhập dở nằm ở mie2_nhapdo của máy, không ghi vào sổ.
 - Đồng bộ: mọi lần gọi GitHub có hạn giờ. GOC.thu là mốc của lần gửi chưa rõ kết quả, để không báo nhầm hai máy cùng sửa.
 - Dữ liệu mẫu: địa chỉ có ?mau thì MAU là true, sổ do soMau() tạo trong bộ nhớ, 6 tháng tính lùi từ hôm nay, khoảng 600 giao dịch, toàn hư cấu. Khoảng 40 giao dịch có hóa đơn: nội dung ở HD_MAU, cửa hàng ở TIEM_MAU (tên đều có chữ MẪU hoặc hư cấu), veHoaDon() tự vẽ thành ảnh chụp trên bàn gỗ sồi sáng khi mở xem, tờ giấy rộng khoảng 84% ảnh. Ngày và tổng tiền trên hóa đơn phải khớp với giao dịch. Khi MAU thì không được ghi localStorage (trừ màu sáng tối và tiến độ học), IndexedDB hay gọi GitHub. Thêm tính năng mới thì thêm ví dụ vào soMau(), chụp hình và xem thử bằng bộ này.
@@ -37,6 +39,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Đảo nợ chỉ giữa các khoản vay. Số âm chỉ dùng cho chi tiêu được hoàn tiền.
 - Lãi, lỗ đầu tư ghi thẳng vào tài sản đầu tư cùng loại.
 - Cách trả nợ (KE_HOACH): vay tín chấp có trả góp đều và gốc đều, lãi giảm dần; vay thế chấp thêm gốc cuối kỳ và gốc linh hoạt. Chữ lưu trong sổ (DAN, LAI_DH...) là mã, không đổi; tên và lời giải thích trên màn hình ở TEN_KH. Khoản vay ngân hàng có thể có muc (các mức lãi sau mức đầu, gồm tu là ngày áp dụng và lai) và anHan (số tháng đầu chỉ trả lãi, chỉ cho hai cách trả gốc hằng tháng); không dùng thì không ghi vào sổ. Đổi lãi thì giữ ngày đáo hạn, trả góp đều tính lại tiền trả từ dư nợ lúc đó; lãi mới bắt đầu từ kỳ có ngày đầu gần ngày đổi lãi nhất (mucLai). sapDoi() báo trước lần đổi tiền trả kế tiếp. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
+- Cách tính lãi: tinh 'ngay' là theo số ngày thực tế trên 365, kỳ rơi vào cuối tuần dời sang thứ Hai (dời mà sang tháng khác thì giữ nguyên), tiền trả góp vẫn theo công thức tháng, kỳ cuối nhận phần lệch. Đã so khớp với app ngân hàng, lệch vài đồng. Không có tinh là theo tháng như trước 8.9. Khoản mới mặc định theo ngày. duNgay() là dư nợ vào đầu một ngày, kỳ trả rơi đúng ngày đó thì chưa tính. Kỳ đã trả trước ngày khởi đầu thì doiChieu() bỏ qua, không báo thiếu.
 - Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Bấm Kỳ trả nợ sắp tới chỉ điền sẵn khung nhập. Báo cáo dùng số của nhật ký.
 ## Giao diện
 - Giao diện theo Human Interface Guidelines của Apple (developer.apple.com/design): font hệ thống (-apple-system, điều khoản không cho nhúng SF Pro hay SF Symbols), màu hệ thống. iPhone theo app Cài đặt của iPhone: nền xám #F2F2F7, thẻ trắng bo 24, bản tối nền đen. Mac theo Cài đặt hệ thống của macOS: nền trắng #FFFFFF, thẻ xám nhạt #F5F5F7 bo 14, bản tối nền #1E1E1F, thẻ #28282A. Xanh dương chỉ cho nút, liên kết và mục đang chọn: --dam là nền nút (chữ trắng ở cả hai bản), --vua là chữ và viền xanh. Chữ đen, số âm --am. Chữ xanh trên nền xám dùng --xanhxam. Tương phản chữ từ 4.5. Bộ giao diện cũ tên Tài đã bỏ từ bản 6.0, khóa mie2_bo còn sót trong máy thì bỏ qua.
@@ -66,3 +69,5 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Thử ở khổ 390x844 và 1440x900: không tràn ngang, không có lỗi trong Console.
 - Thử ghi, sửa, xóa, hoàn tác, đồng bộ hai máy, mất mạng rồi có mạng lại, xuất Excel.
 - Tăng PHIEN_BAN trong index.html.
+## Hướng dẫn chờ cập nhật
+- Từ bản 8.9, bài 7 (Khoản vay): nội dung đã theo hộp nhập mới. Còn chỉnh vị trí: bước 'App tự tính số đang nợ' trên iPhone ô sáng lệch ra ngoài đáy màn hình khoảng 6px, bước 'Mở khoản vay' ở màn hình rất thấp (375x560) thẻ che một phần dòng cần bấm. Số cuối bài 7 và 8 đổi theo cách tính lãi theo ngày, bài thử phải lấy số mới.
