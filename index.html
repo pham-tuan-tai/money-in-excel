@@ -273,7 +273,6 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .hang2 > .ngang { grid-column: 1 / -1; }
   .hang2 .gian, .hang2 .gian textarea, .hang2 p:has(+ .nut) { flex: 1; }
   .hang2 .gian { display: flex; flex-direction: column; }
-  .muc:hover { background: var(--re); }
   .vien { margin: 0 0 14px; padding: 0; }
   .doan svg.i { display: block; }
   .doan button:not(.chon):hover { background: var(--re); }
@@ -454,7 +453,6 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   :root nav a[href='#danhmuc'] { margin-top: 12px; }
   :root nav .ghimoi { border-radius: 10px; }
   :root .the, :root .hop, :root .tamnd { border-radius: 14px; }
-  :root .the .muc:hover { border-radius: 0; }
   :root .nhac, :root #daiMau, :root #daiTin, :root #bao, :root .khung, :root .dsanh button { border-radius: 10px; }
   :root .nut:where(:not(.ghimoi)), :root .dauhop .nut { border-radius: 9px; }
   :root .nut:not(.dam):not(.do) { font-weight: 400; }
@@ -647,9 +645,9 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root.gg .dangdan :is(header, main, nav, #bao, .nen, .tam) :is(:focus, :focus-within) { outline: 0 !important; }
 /* Lớp trạng thái của Material 3: phủ 8% màu chữ khi rê chuột, 10% khi bấm */
 :root.gg button, :root.gg a { position: relative; }
-:root.gg :is(.nut, .them, .gchip, .gtabs button, .muc[data-v], a.muc, nav a, .gib, .sangtoi, .hoitrang)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; }
-@media (hover: hover) { :root.gg :is(.nut, .them, .gchip, .gtabs button, .muc[data-v], a.muc, nav a, .gib, .sangtoi, .hoitrang):hover::after { opacity: .08; } }
-:root.gg :is(.nut, .them, .gchip, .gtabs button, .muc[data-v], a.muc, nav a, .gib, .sangtoi, .hoitrang):active::after { opacity: .1; }
+:root.gg :is(.nut, .them, .gchip, .gtabs button, .muc[data-v], a.muc, summary.muc, nav a, .gib, .sangtoi, .hoitrang)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; }
+@media (hover: hover) { :root.gg :is(.nut, .them, .gchip, .gtabs button, .muc[data-v], a.muc, summary.muc, nav a, .gib, .sangtoi, .hoitrang):hover::after { opacity: .08; } }
+:root.gg :is(.nut, .them, .gchip, .gtabs button, .muc[data-v], a.muc, summary.muc, nav a, .gib, .sangtoi, .hoitrang):active::after { opacity: .1; }
 :root.gg :is(.nut, .them, .gchip, .doan button):active { opacity: 1; }
 :root.gg .nut:disabled { opacity: .38; }
 /* Chữ */
@@ -671,7 +669,13 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 :root.gg #mau svg.i { width: 24px; height: 24px; }
 /* Thẻ: nền đặc, không viền, không bóng */
 :root.gg .the { border: 0; border-radius: 16px; padding: 16px; margin-bottom: 12px; background: var(--ct); box-shadow: none; }
-:root.gg .the.kin { padding: 8px 0; }
+:root.gg .the.kin { padding: 0; }
+/* Nền khi rê chuột, khi chạm và khi đang chọn rộng bằng thẻ, dòng đầu và dòng cuối ôm góc bo của thẻ, không để hở mép */
+:root.gg .the { --dem: 16px; }
+:root.gg .the:not(.kin) > .muc::after, :root.gg .the > details > summary.muc::after { inset: 0 calc(-1 * var(--dem)); border-radius: 0; }
+:root.gg .the:not(.kin):has(> .muc[data-v]:last-child, > details:last-child:not([open])) { padding-bottom: 0; overflow: hidden; }
+:root.gg #dcKq .muc::after { inset: 0 -16px; }
+:root.gg .the .muc:focus-visible { outline-offset: -2px; border-radius: 16px; }
 :root.gg .the p { color: var(--ov); }
 .gmuc { display: flex; align-items: center; min-height: 48px; }
 .gmuc h2 { flex: 1; margin: 0; }
@@ -806,7 +810,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 .ger { display: flex; align-items: center; gap: 8px; color: var(--er); }
 /* Khoản nợ */
 .gno { display: flex; flex-direction: column; gap: 16px; }
-:root.gg .gno > .muc { min-height: 48px; margin: -16px -16px 0; padding: 16px 16px 0; width: auto; border-radius: 16px 16px 0 0; }
+:root.gg .gno > .muc { min-height: 48px; margin: -16px -16px -8px; padding: 16px 16px 8px; width: auto; }
+:root.gg .the.gno > .muc::after { inset: 0; border-radius: 16px 16px 0 0; }
 :root.gg .gno > .muc b { display: block; }
 .gdu { font-size: 28px; line-height: 36px; }
 .ghai { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; color: var(--ov); font-size: 12px; line-height: 16px; }
@@ -978,8 +983,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   :root.gg header { padding-left: 28px; }
   :root.gg header:has(.gve) { padding-left: 12px; }
   :root.gg #daiMau:not([hidden]), :root.gg #daiTin:not([hidden]) { margin-left: 24px; margin-right: 24px; }
-  :root.gg .the { padding: 20px; margin-bottom: 16px; }
-  :root.gg .the .muc:hover { border-radius: 0; }
+  :root.gg #dcKq .muc::after { inset: 0 -24px; }
+  :root.gg .the { --dem: 20px; padding: 20px; margin-bottom: 16px; }
   :root.gg header .gbanh { display: none; }
   :root.gg header .sangtoi { display: grid; }
   :root.gg nav { width: 80px; padding: 12px 0; gap: 12px; align-items: center; border: 0; background: var(--sf); }
@@ -999,7 +1004,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   .glct { grid-template-columns: minmax(0, 1fr) 360px; }
   .glno { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: stretch; }
   :root.gg .glno .the { margin: 0; }
-  :root.gg .glno .gno > .muc { margin: -20px -20px 0; padding: 20px 20px 0; }
+  :root.gg .glno .gno > .muc { margin: -20px -20px -8px; padding: 20px 20px 8px; }
   .gpane { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow: auto; }
   :root.gg #dsnk { display: block; }
   :root.gg #dsgd { margin-top: 0; }
@@ -1620,7 +1625,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '9.13', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '9.14', $ = (s) => document.querySelector(s);
 // TEN_NO: tên trang nợ trên màn hình
 const hep = () => window.innerWidth < 900, TEN_NO = 'Khoản nợ';
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
