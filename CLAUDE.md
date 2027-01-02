@@ -53,7 +53,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
   - Báo cáo thu gọn tên cấp 4 dưới dòng cấp 3, máy nhớ mục đang mở ở mie2_mobc, không ghi vào sổ.
   - Mac: menu liền cạnh trái, không bo góc, không bóng, mục đang chọn là thanh xanh chữ trắng, Danh mục và Dữ liệu là nhóm thứ hai; rộng 220px có chữ cạnh biểu tượng từ 1240px, dưới mức đó là 86px; tìm và lọc cùng hàng với chữ Nhật ký; bảng xen màu dòng thay cho đường kẻ.
   - iPhone: cuộn thì tên trang hiện nhỏ ở đầu màn hình (#thanh), nút và ô bấm được cao rộng từ 44px.
-- Ô nhập: nền --nhap. iPhone bo góc 12 đến 14, không viền. Mac nền trắng, viền mảnh --vienmenu, bo 8. Nhắc lỗi: nền --vang, ô sai chữ hoặc viền đỏ.
+- Ô nhập: nền --nhap. iPhone bo góc 12 đến 14, không viền. Mac nền trắng, viền mảnh --vienmenu, bo 8. Cảnh báo (.nhac) có hai kiểu: nhập thiếu, nhập sai và khóa học (role='alert') chỉ có chữ đỏ --am, không nền; tiền bị lệch, mất dữ liệu thì nền đỏ trầm --loi, chữ --loichu. Ô sai chữ hoặc viền đỏ.
 - Một bộ số đo: thẻ bo 24 (Mac 14), lề 16, cách nhau 14. Trên Mac ô nhập và nút cao 42 (trong thanh Hủy, Lưu, thẻ .dsgt và thẻ dẫn khóa học là 36, ô lọc và chọn tháng 38), nút bo 9, nút phụ chữ thường. Chữ chỉ có ba độ đậm 400, 600, 700, không dùng 500. Nút chữ (.them, .ve) cỡ chữ chính, nét thường.
 - iPhone: nút dạng viên thuốc, tiêu đề trang nét đậm cỡ 34, menu nổi kính mờ. Mac: nút bo 9, tiêu đề trang cỡ 22.
 - Thẻ kiểu cài đặt (.dsgt: trang Dữ liệu, Thông tin vay): trên Mac tên bên trái, giá trị bên phải, nút nhỏ ở góc phải, nút chính ngoài cùng. Trên iPhone vẫn xếp dọc.
@@ -74,3 +74,4 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 ## Hướng dẫn chờ cập nhật
 - Từ bản 8.9, bài 7 (Khoản vay): nội dung đã theo hộp nhập mới. Còn chỉnh vị trí: bước 'App tự tính số đang nợ' trên iPhone ô sáng lệch ra ngoài đáy màn hình khoảng 6px, bước 'Mở khoản vay' ở màn hình rất thấp (375x560) thẻ che một phần dòng cần bấm. Số cuối bài 7 và 8 đổi theo cách tính lãi theo ngày, bài thử phải lấy số mới.
 - Từ bản 8.11: thẻ tín dụng có ô Tổng hạn mức, Hạn mức khả dụng trong hộp tên (bài 1, bài 4), Đối chiếu số dư có ba cách so cho thẻ, có so với sao kê (bài 8, GIOI quan), Tổng quan có thẻ Thẻ tín dụng đang nợ (GIOI quan).
+- Từ bản 8.13: hình minh họa 'Đang xem dữ liệu mẫu' ở trang Hướng dẫn (.hdn.vang) còn nền vàng nhạt chữ đỏ, đổi theo dải thật: nền --hd, chữ --hdchu. Đổi xong thì bỏ biến --vang.
