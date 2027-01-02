@@ -15,7 +15,7 @@ function datMau() {
   let chon = null; try { chon = localStorage.getItem('mie2_giaodien'); } catch (e) { /* máy chặn lưu */ }
   const toi = chon ? chon === 'toi' : mayToi.matches;
   document.documentElement.classList.toggle('toi', toi);
-  document.querySelector("meta[name='theme-color']").content = toi ? '#000000' : '#F2F2F7';
+  document.querySelector("meta[name='theme-color']").content = toi ? '#1C1C1E' : '#F2F2F7';
   return toi;
 }
 datMau();
@@ -35,7 +35,7 @@ datMau();
 /* Bản tối. Màu lấy ở bảng màu hệ thống của Apple, bản tương phản cao. --trang: nền trang, --ten: tiêu đề, --doan: nền thanh chọn, --vienchon: mục đang chọn, --xanhxam: chữ xanh trên nền xám, --noi: bóng menu, --tam, --tamthe, --tamke: nền, nhóm ô và đường kẻ của tấm nổi, --i<mã>: màu của sơ đồ dòng tiền, --o-<tên>: nền biểu tượng phân loại, --oc: hình bên trong, --odem: nền ô số tổng trên Mac, --vienmenu: viền menu và ô nhập trên Mac, --c<số>: cỡ chữ, --cnhap: ô nhập */
 :root.toi { --loi: #4A2527; --loichu: #FFB3B5; --hd: #867230; --hdvien: #B89C3E; --hdchu: #FFFFFF; --hdnhat: #D6C07A; --dam: #0B6BE6; --vua: #4DA3FF; --nhat: #12365C; --nen: #1C1C1E; --menu: rgba(36, 36, 38, .86); --lop: #1C1C1E; --chu: #FFFFFF; --mo: #A5A5AC; --am: #FF6165; --cam: #6B2A2D; --nhap: #2C2C2E; --chunhap: #FFFFFF; --tren: #FFFFFF; --hop: #1C1C1E; --ke: #38383A; --re: #242426; --remenu: rgba(120, 120, 128, .3); --chunhat: #A5A5AC; --bao: #EBEBF0; --baochu: #000000; --baonut: #0066CC; --man: rgba(0, 0, 0, .6); --mandan: rgba(0, 0, 0, .52); --bong: rgba(0, 0, 0, .5); --ray: #3A3A3C; --day: #0A84FF; --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2712%27%20height=%278%27%3E%3Cpath%20d=%27M1%201l5%205%205-5%27%20fill=%27none%27%20stroke=%27%23E3E3E3%27%20stroke-width=%272%27/%3E%3C/svg%3E); color-scheme: dark; --trang: #000000; --ten: #FFFFFF; --doan: #2C2C2E; --vienchon: #58585C; --xanhxam: #4DA3FF; --noi: 0 0 0 .5px rgba(255, 255, 255, .16), 0 6px 28px rgba(0, 0, 0, .6); --bongchon: none; --tam: #1C1C1E; --tamthe: #2C2C2E; --tamke: #48484A;
   --i4F8F6B: #4AD968; --iC07A56: #FFA056; --i2B5597: #6DD9FF; --i7F7F7F: #AEAEB2;
-  --o-duong: #0A84FF; --o-xanhla: #29A747; --o-cam: #EC6F00; --o-hoa: #BF5AF2; --o-hong: #E858AE; --o-tim: #6563E6; --o-ngoc: #00A496; --o-troi: #199BD9; --o-vang: #B78A66; --o-xam: #8E8E93; --oc: #FFFFFF; }
+  --o-duong: #0A84FF; --o-xanhla: #29A747; --o-cam: #EC6F00; --o-hoa: #BF5AF2; --o-hong: #E858AE; --o-tim: #6F6DEB; --o-ngoc: #00A496; --o-troi: #199BD9; --o-vang: #B78A66; --o-xam: #8E8E93; --oc: #FFFFFF; }
 /* Mac: màu nền, thẻ và cỡ tên trang theo cửa sổ Cài đặt hệ thống của macOS. iPhone giữ nền xám thẻ trắng, bản tối nền đen */
 @media (min-width: 900px) {
   :root { --vua: #0066CC; --trang: #FFFFFF; --nen: #F5F5F7; --lop: #F5F5F7; --ke: #E2E2E5; --re: #ECECEF; --nhap: #FFFFFF; --doan: #E6E6E9; --tam: #FFFFFF; --tamthe: #F5F5F7; --menu: #F0F0F2; --odem: #FFFFFF; --vienmenu: #DCDCE0; --c34: 22px; }
@@ -634,7 +634,7 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
 /* Màu lấy theo bảng màu hệ thống của Apple, vai trò màu theo Material 3: nền --sf, các lớp nền thẻ --low --ct --hi --hst, chữ --on --ov, viền --ol --olv, xanh --pri (nền) và --prichu (chữ), nền nút ghi --pc, nền mục chọn --sc, đỏ --er, biểu đồ --bd1 --bd2. Các biến của phần CSS nền được gán lại theo bảng này. */
 :root.gg { --mauc: #FFF1C2; --mauchu: #5C4300; --sf: #F2F2F7; --low: #F2F2F7; --ct: #FFFFFF; --hi: #FFFFFF; --hst: #E5E5EA; --on: #000000; --ov: #636368; --ol: #7C7C82; --olv: #DADADF; --pri: #1E6EF4; --prichu: #0066CC; --onpri: #FFFFFF; --pc: #1E6EF4; --onpc: #FFFFFF; --sc: #DCE9FF; --onsc: #0A4FC4; --er: #D70015; --erc: #FFE2E4; --onerc: #C00012; --bd1: #007AFF; --bd2: #EC6F00; --do3: 0 1px 3px rgba(0, 0, 0, .3), 0 4px 8px 3px rgba(0, 0, 0, .15); --bao: #303030; --baochu: #F2F2F2; --baonut: #5CB8FF; --man: rgba(0, 0, 0, .32); --muix: #444746;
   --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2724%27%20height=%2724%27%3E%3Cpath%20d=%27M7%2010l5%205%205-5z%27%20fill=%27%23444746%27/%3E%3C/svg%3E); }
-:root.gg.toi { --mauc: #3D3200; --mauchu: #FFE27A; --sf: #000000; --low: #1C1C1E; --ct: #1C1C1E; --hi: #2C2C2E; --hst: #3A3A3C; --on: #FFFFFF; --ov: #A5A5AC; --ol: #8E8E93; --olv: #38383A; --pri: #0B6BE6; --prichu: #4DA3FF; --onpri: #FFFFFF; --pc: #0B6BE6; --onpc: #FFFFFF; --sc: #12365C; --onsc: #BFDDFF; --er: #FF6165; --erc: #4A2527; --onerc: #FFB3B5; --bd1: #0A84FF; --bd2: #FF9F0A; --bao: #E3E3E3; --baochu: #303030; --baonut: #0066CC; --man: rgba(0, 0, 0, .6);
+:root.gg.toi { --mauc: #3D3200; --mauchu: #FFE27A; --sf: #1C1C1E; --low: #2C2C2E; --ct: #2C2C2E; --hi: #3A3A3C; --hst: #48484A; --on: #FFFFFF; --ov: #B4B4BB; --ol: #98989D; --olv: #48484A; --pri: #0B6BE6; --prichu: #6CB4FF; --onpri: #FFFFFF; --pc: #0B6BE6; --onpc: #FFFFFF; --sc: #1F4A78; --onsc: #BFDDFF; --er: #FF8A8D; --erc: #4A2527; --onerc: #FFB3B5; --bd1: #0A84FF; --bd2: #FF9F0A; --bao: #E3E3E3; --baochu: #303030; --baonut: #0066CC; --man: rgba(0, 0, 0, .6);
   --mui: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2724%27%20height=%2724%27%3E%3Cpath%20d=%27M7%2010l5%205%205-5z%27%20fill=%27%23C4C7C5%27/%3E%3C/svg%3E); }
 :root.gg, :root.gg.toi { --dam: var(--pri); --tren: var(--onpri); --vua: var(--prichu); --xanhxam: var(--prichu); --day: var(--bd1); --trang: var(--sf); --nen: var(--ct); --lop: var(--ct); --chu: var(--on); --chunhap: var(--on); --ten: var(--on); --mo: var(--ov); --chunhat: var(--ov); --am: var(--er); --ke: var(--olv); --nhap: transparent; --doan: transparent; --vienchon: var(--sc); --menu: var(--ct); --remenu: color-mix(in srgb, var(--on) 8%, transparent); --re: color-mix(in srgb, var(--on) 4%, transparent); --hop: var(--hi); --tam: var(--sf); --tamthe: var(--ct); --tamke: var(--olv); --odem: var(--ct); --vienmenu: transparent; --nhat: var(--sc); --ray: var(--sc); --bongchon: none; --noi: none; --loi: var(--erc); --loichu: var(--onerc);
   --c12: 12px; --c14: 14px; --c16: 16px; --c18: 16px; --c22: 22px; --c28: 28px; --c34: 22px; --c36: 36px; --cnhap: 16px; font-size: 16px; }
@@ -1616,7 +1616,7 @@ const veIcon = (t, mau) => `<svg class='i${mau ? ' o' : ''}' viewBox='0 0 24 24'
 const icon = (t) => veIcon(t, MAU_ICON[t]);
 const vuong = (t) => veIcon(t === 'huongdan' ? 'dauhoi' : t, MAU_ICON[t] || MAU_VIEC[t] || 'xam');
 // ===== PHẦN APP: lưu trữ, đồng bộ và màn hình =====
-const PHIEN_BAN = '9.9', $ = (s) => document.querySelector(s);
+const PHIEN_BAN = '9.10', $ = (s) => document.querySelector(s);
 // TEN_NO: tên trang nợ trên màn hình
 const hep = () => window.innerWidth < 900, TEN_NO = 'Khoản nợ';
 const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>'\x22]/g, (c) => '&#' + c.charCodeAt(0) + ';');
