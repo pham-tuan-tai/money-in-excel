@@ -36,7 +36,7 @@ App quản lý tài chính cá nhân, chạy trên iPhone và Mac bằng GitHub 
 - Quẹt thẻ là chi tiêu làm nợ thẻ tăng. Trả nợ thẻ là Chuyển tiền nội bộ, chỉ lấy từ Thẻ ngân hàng.
 - Đảo nợ chỉ giữa các khoản vay. Số âm chỉ dùng cho chi tiêu được hoàn tiền.
 - Lãi, lỗ đầu tư ghi thẳng vào tài sản đầu tư cùng loại.
-- Vay tín chấp chỉ trả dần định kỳ. Vay thế chấp có ba kế hoạch. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
+- Cách trả nợ (KE_HOACH): vay tín chấp có trả góp đều và gốc đều, lãi giảm dần; vay thế chấp thêm gốc cuối kỳ và gốc linh hoạt. Chữ lưu trong sổ (DAN, LAI_DH...) là mã, không đổi; tên và lời giải thích trên màn hình ở TEN_KH. Mượn trả linh hoạt hoặc vào ngày hẹn, lãi tính tròn năm.
 - Quản lý nợ là kế hoạch, không tự ghi vào nhật ký. Bấm Kỳ trả nợ sắp tới chỉ điền sẵn khung nhập. Báo cáo dùng số của nhật ký.
 ## Giao diện
 - Giao diện theo Human Interface Guidelines của Apple (developer.apple.com/design): font hệ thống (-apple-system, điều khoản không cho nhúng SF Pro hay SF Symbols), màu hệ thống. iPhone theo app Cài đặt của iPhone: nền xám #F2F2F7, thẻ trắng bo 24, bản tối nền đen. Mac theo Cài đặt hệ thống của macOS: nền trắng #FFFFFF, thẻ xám nhạt #F5F5F7 bo 14, bản tối nền #1E1E1F, thẻ #28282A. Xanh dương chỉ cho nút, liên kết và mục đang chọn: --dam là nền nút (chữ trắng ở cả hai bản), --vua là chữ và viền xanh. Chữ đen, số âm --am. Chữ xanh trên nền xám dùng --xanhxam. Tương phản chữ từ 4.5. Bộ giao diện cũ tên Tài đã bỏ từ bản 6.0, khóa mie2_bo còn sót trong máy thì bỏ qua.
