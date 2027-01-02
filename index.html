@@ -747,6 +747,8 @@ label.nut:focus-within { outline: 2px solid var(--vua); }
   :root .danthe .nut { min-height: 36px; padding: 4px 16px; }
 }
 @media (prefers-reduced-transparency: reduce) { :root nav { background: var(--nen); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+:root .dsgt.chonbo > .doan { margin-bottom: 0; }
+@media (min-width: 900px) { :root .dsgt.chonbo > .doan { flex: 0 0 auto; width: fit-content; margin-right: auto; } }
 /* Đang dẫn: cuộn tới ô nào thì chừa chỗ cho viền sáng và cho đầu hộp. Màn hình thấp thì cuối trang dài thêm để dòng cuối cùng cũng kéo lên được, không bị thẻ dẫn che */
 .dangdan .hop label.o, .dangdan .tamnd label.o, .dangdan .ochon { scroll-margin: 72px 0 16px; }
 .dangdan .gday .muc { scroll-margin: 16px 0; }
@@ -3717,7 +3719,7 @@ function veDuLieu() {
   const coSo = S.gd.length || S.dm.length || S.no.length;
   // Mã viết theo thứ tự trên iPhone. o() là thứ tự trên Mac, chọn sao cho hai thẻ cùng hàng dài gần bằng nhau
   const o = (noi, chua) => `style='--o:${KHO ? noi : chua}'`;
-  return theLech() + `<div class='doi hang2'>${GG || HOC ? '' : veKieu(o(-1, -1)).replace("'the dsgt'", "'the dsgt ngang'")}<div class='the dsgt' ${o(1, 1)}><h2>Đồng bộ</h2>${ketNoi}</div>
+  return theLech() + `<div class='doi hang2'>${GG || HOC ? '' : veKieu(o(-1, -1)).replace("'the dsgt ", "'the dsgt ngang ")}<div class='the dsgt' ${o(1, 1)}><h2>Đồng bộ</h2>${ketNoi}</div>
     <div class='the dsgt' ${o(5, 4)}><h2>Dữ liệu mẫu</h2><p>Sổ hư cấu 6 tháng để xem thử hoặc cho người khác xem. Tách hẳn khỏi sổ của bạn.</p><button class='nut' data-v='xemMau'>${icon('quan')}Xem dữ liệu mẫu</button>${linkMau}</div>
     ${thu ? `<div class='the dsgt ngang' ${o(0, 0)}><h2>Dữ liệu thử</h2><p>Sổ đang có ${thu} dòng bắt đầu bằng “thử:”. Xóa trước khi dùng thật.</p><button class='nut do' data-v='xoaThu'>${icon('xoa')}Xóa ${thu} dòng thử</button></div>` : ''}
     <div class='the dsgt ${coSo ? '' : 'ngang'}' ${o(6, 6)}><h2>Lịch trả nợ</h2><label class='o'>Tháng đầu tiên của lịch<select data-d='kyDau'>${Array.from({ length: 49 }, (_, i) => congThang(S.kyDau, i - 24)).map((m) => `<option value='${m}' ${m === S.kyDau ? 'selected' : ''}>${vnThang(m)}</option>`).join('')}</select></label></div>
@@ -4123,7 +4125,7 @@ function ggO() {
 const ggAnhHD = () => `<label class='gchip co nut1'>${icon('chup')}<span>${dangAnh ? 'Đang xử lý ảnh...' : F.hd.length ? 'Thêm ảnh' : 'Ảnh hóa đơn'}</span><input type='file' id='tepAnh' accept='image/*' multiple class='an' ${dangAnh ? 'disabled' : ''}></label>`;
 // Ô số tiền rộng theo số đang gõ để chữ đ luôn đứng sát
 const gRongTien = () => { const o = $('.gtien input'); if (o) o.style.width = Math.max(2, o.value.length) * 0.58 * parseFloat(getComputedStyle(o).fontSize) + 16 + 'px'; };
-function ggMoGhi() { moGhi = true; tamMoi = true; cuonCu = window.scrollY; ve(); window.scrollTo(0, cuonCu); gocSua = JSON.stringify(F); const o = $('.tamnd [data-f=tien]'); if (o && !dan) o.focus({ preventScroll: true }); }
+function ggMoGhi() { $('#bao').hidden = true; moGhi = true; tamMoi = true; cuonCu = window.scrollY; ve(); window.scrollTo(0, cuonCu); gocSua = JSON.stringify(F); const o = $('.tamnd [data-f=tien]'); if (o && !dan) o.focus({ preventScroll: true }); }
 // ---------- Khoản nợ ----------
 function ggNo() {
   const nay = thangNay(), ds = tinhNo(), tot = ds.filter((x) => x.t), q = tongKetNo(ds);
@@ -4164,7 +4166,7 @@ function ggCaiDat() {
     nhom(d('g_hoc', 'Hướng dẫn', `Khóa học ${BAI.length} bài và tra cứu`, '#huongdan'), d('chiase', 'Chia sẻ app', 'Gửi link cho bạn bè, không kèm sổ của bạn', `data-v='chiaApp'`)) + `<p class='phu'>Money in Flow ${PHIEN_BAN}, ${S.gd.length} giao dịch</p></div>`;
 }
 // Thẻ chọn bộ giao diện ở trang Dữ liệu của bộ Apple
-const veKieu = (o) => `<div class='the dsgt' ${o || ''}><h2>Giao diện</h2><p>Có hai bộ giao diện, dùng chung một sổ. Đổi lúc nào cũng được, mỗi máy nhớ riêng.</p><div class='doan'>${[['apple', 'Apple'], ['google', 'Google']].map(([k, t]) => `<button data-v='doiKieu' data-x='${k}' class='${(k === 'google') === GG ? 'chon' : ''}' aria-pressed='${(k === 'google') === GG}'>${t}</button>`).join('')}</div></div>`;
+const veKieu = (o) => `<div class='the dsgt chonbo' ${o || ''}><h2>Giao diện</h2><p>Có hai bộ giao diện, dùng chung một sổ. Đổi lúc nào cũng được, mỗi máy nhớ riêng.</p><div class='doan'>${[['apple', 'Apple'], ['google', 'Google']].map(([k, t]) => `<button data-v='doiKieu' data-x='${k}' class='${(k === 'google') === GG ? 'chon' : ''}' aria-pressed='${(k === 'google') === GG}'>${t}</button>`).join('')}</div></div>`;
 // Nhớ ở mie2_kieu của máy, không ghi vào sổ. Đang xem mẫu hoặc học thì chỉ nhớ trong lần mở này (sessionStorage). Khung nhập đang dở đã nhớ sẵn nên tải lại không mất.
 async function doiKieu(k) {
   if ((k === 'google') === GG) return;
